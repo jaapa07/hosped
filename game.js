@@ -69,6 +69,7 @@ const ATLAS = {
   objetos: { fw: 192, ax: 96, ay: 187, names: ['bau0', 'bau1', 'bau2', 'bau3', 'caixa0', 'caixa1', 'caixa2', 'caixa3', 'barril0', 'barril1', 'barril2', 'barril3', 'portal0', 'portal1', 'portal2', 'portal3'] },
   npcs: { fw: 192, ax: 96, ay: 187, names: ['mercador', 'ferreiro', 'enfermeira', 'chef', 'anciao', 'marinheiro', 'bardo', 'viajante', 'cientista', 'mecanico', 'astronauta', 'guia', 'bruxa', 'fantasma', 'monge', 'rei'] },
   interface: { fw: 128, ax: 64, ay: 64, names: ['esquerda', 'direita', 'cima', 'baixo', 'soco', 'corrida', 'defesa', 'especial', 'mochila', 'mapa_opcoes', 'ajustes', 'pausa', 'bloqueado', 'ok', 'caveira', 'trofeu'] },
+  equipamentos: { fw: 128, ax: 64, ay: 64, names: ['elmo_bronze', 'torso_bronze', 'luvas_bronze', 'botas_bronze', 'elmo_prata', 'torso_prata', 'luvas_prata', 'botas_prata', 'mascara_ninja', 'colete_ninja', 'luvas_ninja', 'botas_ninja', 'coroa_ouro', 'torso_ouro', 'luvas_ouro', 'botas_ouro'] },
   decoracao: { fw: 192, ax: 96, ay: 187, names: ['poste', 'cone', 'pneus', 'hidrante', 'lanterna', 'luminaria', 'bonsai', 'estatua', 'terminal', 'gerador', 'antena', 'tanque', 'ancora', 'palmeira', 'lapide', 'braseiro'] },
 };
 
@@ -121,6 +122,59 @@ function matchRes(r, seq) {
   return want.every((w, k) => r.seq ? tail[k] === w : heroById(tail[k]).f === w);
 }
 
+// poderes das almas (pacote 06) e missões de memória (pacote 07)
+const POWERS = [
+  {"id": 1, "alma": "Rocco", "poder": "Roda em Brasa", "tipo": "avance", "efeito": "Avança em chamas e deixa um rastro no chão.", "mov": "Ombro em disparada", "dur": 0.58, "cd": 6},
+  {"id": 2, "alma": "Lia", "poder": "Falcão de Vento", "tipo": "onda", "efeito": "Solta um falcão que atravessa a fileira e lança os inimigos ao ar.", "mov": "Voadora em diagonal", "dur": 0.74, "cd": 7},
+  {"id": 3, "alma": "Bento", "poder": "Dínamo de Bronze", "tipo": "orbita", "efeito": "Uma engrenagem gira ao redor do corpo e atordoa no terceiro contato.", "mov": "Martelada no chão", "dur": 0.82, "cd": 9},
+  {"id": 4, "alma": "Nilo", "poder": "Vendaval Âmbar", "tipo": "vortice", "efeito": "Cria um redemoinho que reúne inimigos à frente.", "mov": "Chute giratório", "dur": 0.65, "cd": 8},
+  {"id": 5, "alma": "Yumi", "poder": "Corvo do Vazio", "tipo": "teleporte", "efeito": "Atravessa a sombra do alvo e reaparece atrás dele.", "mov": "Salto mortal", "dur": 0.55, "cd": 7},
+  {"id": 6, "alma": "Ren", "poder": "Lua Escarlate", "tipo": "arco", "efeito": "Após defender, libera uma meia-lua que repele inimigos.", "mov": "Varredura com o braço", "dur": 0.61, "cd": 6},
+  {"id": 7, "alma": "Tao", "poder": "Lótus do Amanhecer", "tipo": "cura", "efeito": "Abre um lótus que restaura vida em três pulsos.", "mov": "Levitação em lótus", "dur": 1.26, "cd": 16},
+  {"id": 8, "alma": "Eira", "poder": "Lobo Boreal", "tipo": "onda", "efeito": "Um lobo de gelo corre em linha reta e congela o primeiro alvo.", "mov": "Invocação ajoelhada", "dur": 0.95, "cd": 10},
+  {"id": 9, "alma": "Orion", "poder": "Eclipse Orbital", "tipo": "vortice", "efeito": "Um pequeno eclipse puxa os alvos e explode ao se fechar.", "mov": "Suspensão com braços ao alto", "dur": 1.12, "cd": 13},
+  {"id": 10, "alma": "Vega", "poder": "Pantera de Néon", "tipo": "salto", "efeito": "Salta em diagonal e descarrega eletricidade ao aterrissar.", "mov": "Joelhada felina", "dur": 0.57, "cd": 5},
+  {"id": 11, "alma": "M-11", "poder": "Campo Magnético", "tipo": "barreira", "efeito": "Ergue um campo que absorve impactos e devolve uma onda.", "mov": "Rotação de braços abertos", "dur": 1.05, "cd": 12},
+  {"id": 12, "alma": "Axiom", "poder": "Cometa Azul", "tipo": "avance", "efeito": "Dispara à frente como um cometa e atravessa o grupo.", "mov": "Mergulho horizontal", "dur": 0.44, "cd": 6},
+  {"id": 13, "alma": "Raja", "poder": "Rugido Solar", "tipo": "arco", "efeito": "Um rugido em cone quebra a guarda e empurra a primeira linha.", "mov": "Gancho ascendente", "dur": 0.66, "cd": 8},
+  {"id": 14, "alma": "Pip", "poder": "Salto Relâmpago", "tipo": "salto", "efeito": "Executa dois saltos curtos e deixa um raio entre as posições.", "mov": "Chute acrobático", "dur": 0.78, "cd": 7},
+  {"id": 15, "alma": "Bruno", "poder": "Queda de Granito", "tipo": "queda", "efeito": "Cai com força e envia pedras para ambos os lados.", "mov": "Salto com aterrissagem pesada", "dur": 0.94, "cd": 10},
+  {"id": 16, "alma": "Baltazar", "poder": "Maré Esmeralda", "tipo": "onda", "efeito": "Uma onda avança e arrasta os adversários até a borda da área.", "mov": "Mordida em avanço", "dur": 0.72, "cd": 9},
+  {"id": 17, "alma": "Faísca", "poder": "Caveira Fátua", "tipo": "orbita", "efeito": "Chamas verdes orbitam o corpo e saltam para alvos próximos.", "mov": "Grito com braços abertos", "dur": 0.86, "cd": 11},
+  {"id": 18, "alma": "Mira", "poder": "Enxame Rubro", "tipo": "dreno", "efeito": "Um enxame atravessa o alvo e retorna com parte da energia.", "mov": "Voo com a capa aberta", "dur": 1.08, "cd": 13},
+  {"id": 19, "alma": "Goran", "poder": "Punho da Tempestade", "tipo": "queda", "efeito": "Desce um punho elétrico sobre o alvo e espalha raios laterais.", "mov": "Golpe descendente de duas mãos", "dur": 0.84, "cd": 10},
+  {"id": 20, "alma": "Seth", "poder": "Selo do Escaravelho", "tipo": "barreira", "efeito": "O escaravelho protege o hospedeiro e impede uma queda fatal.", "mov": "Invocação com faixas", "dur": 1.19, "cd": 25},
+];
+const MISSIONS = [
+  {"id": 1, "nome": "Última entrega", "ev": "quebrar_caixa", "meta": 3, "r": 0, "obj": "Quebre 3 caixas", "d": ["Eu larguei minha oficina às pressas. Minha chave ainda está em uma daquelas caixas.", "Quebre 3 caixas. Volte e fale comigo.", "Escuta esse motor. Agora ele responde a você.", "Minha memória está com você. Use Roda em Brasa."]},
+  {"id": 2, "nome": "Sem turbulência", "ev": "esquiva_perfeita", "meta": 3, "r": 4, "obj": "Faça 3 esquivas perfeitas", "d": ["Eu reconhecia a mudança do vento segundos antes do impacto. Consegue sentir também?", "Faça 3 esquivas perfeitas. Volte e fale comigo.", "Você ouviu o vento. O céu é seu.", "Minha memória está com você. Use Falcão de Vento."]},
+  {"id": 3, "nome": "Luz no galpão", "ev": "ativar_gerador", "meta": 2, "r": 0, "obj": "Ligue 2 geradores", "d": ["A oficina ficou no escuro no dia em que parti. Ligue os dois geradores para mim.", "Ligue 2 geradores. Volte e fale comigo.", "Olha só. Ainda funciona.", "Minha memória está com você. Use Dínamo de Bronze."]},
+  {"id": 4, "nome": "Endereço apagado", "ev": "entregar_encomenda", "meta": 1, "r": 1, "obj": "Entregue o pacote ao mercador", "d": ["Leve meu pacote ao mercador de Neon. Diga que o atraso foi culpa do fim do mundo.", "Entregue o pacote ao mercador. Volte e fale comigo.", "Ele assinou? Ótimo. Posso descansar.", "Minha memória está com você. Use Vendaval Âmbar."]},
+  {"id": 5, "nome": "Passos de seda", "ev": "desviar_sem_dano", "meta": 4, "r": 2, "obj": "Faça 4 esquivas sem sofrer dano", "d": ["Um corvo me seguia até o templo. Nunca me viu ser atingida. Preserve a história.", "Faça 4 esquivas sem sofrer dano. Volte e fale comigo.", "Nem eu consegui acompanhar seus passos.", "Minha memória está com você. Use Corvo do Vazio."]},
+  {"id": 6, "nome": "O último sino", "ev": "defesa_perfeita", "meta": 3, "r": 2, "obj": "Acerte 3 defesas perfeitas", "d": ["Feche os olhos e ouça os passos. Defenda no instante em que o sino deveria tocar.", "Acerte 3 defesas perfeitas. Volte e fale comigo.", "Seu silêncio fez o sino soar.", "Minha memória está com você. Use Lua Escarlate."]},
+  {"id": 7, "nome": "Uma vida de cada vez", "ev": "curar_aliado", "meta": 2, "r": 2, "obj": "Cure 2 viajantes", "d": ["Passei tempo demais tentando salvar todos ao mesmo tempo. Comece com dois viajantes.", "Cure 2 viajantes. Volte e fale comigo.", "Uma flor para cada pessoa que voltou.", "Minha memória está com você. Use Lótus do Amanhecer."]},
+  {"id": 8, "nome": "Pegadas no gelo", "ev": "recolher_fragmento", "meta": 5, "r": 3, "obj": "Recolha 5 fragmentos", "d": ["O gelo guardou cinco pedaços do meu amuleto. O lobo ainda procura por eles.", "Recolha 5 fragmentos. Volte e fale comigo.", "Ele conhece seu cheiro agora.", "Minha memória está com você. Use Lobo Boreal."]},
+  {"id": 9, "nome": "Sinal de retorno", "ev": "ativar_terminal", "meta": 3, "r": 4, "obj": "Ative 3 terminais", "d": ["Os terminais ainda repetem minha última transmissão. Preciso saber se alguém respondeu.", "Ative 3 terminais. Volte e fale comigo.", "Era minha filha. Ela recebeu a mensagem.", "Minha memória está com você. Use Eclipse Orbital."]},
+  {"id": 10, "nome": "Pulso da rua", "ev": "combo_continuo", "meta": 12, "r": 1, "obj": "Faça um combo de 12", "d": ["A música de Neon ainda bate aqui dentro. Acerte doze golpes sem perder o ritmo.", "Faça um combo de 12. Volte e fale comigo.", "Agora a cidade inteira está dançando.", "Minha memória está com você. Use Pantera de Néon."]},
+  {"id": 11, "nome": "Peças de casa", "ev": "coletar_sucata", "meta": 6, "r": 5, "obj": "Recolha 6 sucatas", "d": ["Memória danificada. Seis peças compatíveis detectadas no laboratório.", "Recolha 6 sucatas. Volte e fale comigo.", "Reparo concluído. Obrigado por me tratar como alguém.", "Minha memória está com você. Use Campo Magnético."]},
+  {"id": 12, "nome": "Erro de origem", "ev": "atravessar_portal", "meta": 2, "r": 4, "obj": "Cruze 2 portais distintos", "d": ["Dois portais carregam a mesma assinatura que eu. Atravesse ambos e compare os registros.", "Cruze 2 portais distintos. Volte e fale comigo.", "Eu era a cópia. A escolha ainda é minha.", "Minha memória está com você. Use Cometa Azul."]},
+  {"id": 13, "nome": "Velho ringue", "ev": "nocautear_com_combo", "meta": 3, "r": 6, "obj": "Finalize 3 inimigos com combos", "d": ["No cais ninguém aplaudia um golpe de sorte. Termine três lutas com uma sequência.", "Finalize 3 inimigos com combos. Volte e fale comigo.", "Ouvi a torcida outra vez.", "Minha memória está com você. Use Rugido Solar."]},
+  {"id": 14, "nome": "Atalho nos telhados", "ev": "pousar_em_marca", "meta": 4, "r": 1, "obj": "Pouse nas 4 marcas", "d": ["Pintei quatro marcas amarelas por cima de Neon. Aposto que você erra a última.", "Pouse nas 4 marcas. Volte e fale comigo.", "Tudo bem. Você bateu meu tempo.", "Minha memória está com você. Use Salto Relâmpago."]},
+  {"id": 15, "nome": "Ponte provisória", "ev": "quebrar_barril", "meta": 4, "r": 3, "obj": "Quebre 4 barris", "d": ["Os barris abandonados têm madeira suficiente para consertar a ponte. Vamos abrir caminho.", "Quebre 4 barris. Volte e fale comigo.", "Já consigo ver a outra margem.", "Minha memória está com você. Use Queda de Granito."]},
+  {"id": 16, "nome": "Tesouro da tripulação", "ev": "abrir_bau", "meta": 3, "r": 6, "obj": "Abra 3 baús", "d": ["Prometi dividir o ouro. Abra três baús e deixe que os nomes gravados contem a história.", "Abra 3 baús. Volte e fale comigo.", "Cada um recebeu sua parte. Até eu.", "Minha memória está com você. Use Maré Esmeralda."]},
+  {"id": 17, "nome": "Luzes do cortejo", "ev": "acender_braseiro", "meta": 3, "r": 7, "obj": "Acenda 3 braseiros", "d": ["Ninguém acendeu os braseiros quando desapareci. Pode fazer isso por mim?", "Acenda 3 braseiros. Volte e fale comigo.", "Desta vez eu vi o caminho.", "Minha memória está com você. Use Caveira Fátua."]},
+  {"id": 18, "nome": "O preço da noite", "ev": "coletar_essencia", "meta": 5, "r": 7, "obj": "Colete 5 essências", "d": ["Cinco ecos ficaram nas torres. Traga-os de volta antes que eu esqueça de quem eram.", "Colete 5 essências. Volte e fale comigo.", "Lembro de cada rosto. Inclusive do seu.", "Minha memória está com você. Use Enxame Rubro."]},
+  {"id": 19, "nome": "Trovão contido", "ev": "interromper_carga", "meta": 3, "r": 5, "obj": "Interrompa 3 investidas", "d": ["Eu sempre avançava primeiro. Mostre que você sabe interromper uma investida.", "Interrompa 3 investidas. Volte e fale comigo.", "Você sabe quando parar. Eu nunca soube.", "Minha memória está com você. Use Punho da Tempestade."]},
+  {"id": 20, "nome": "O nome sob as faixas", "ev": "ativar_selo", "meta": 3, "r": 7, "obj": "Ative 3 selos", "d": ["Meu nome foi dividido em três selos. Ative-os e diga meu nome quando voltar.", "Ative 3 selos. Volte e fale comigo.", "Seth. Ainda soa como meu nome.", "Minha memória está com você. Use Selo do Escaravelho."]},
+];
+const POWER_BY_ID = Object.fromEntries(POWERS.map(p => [p.id, p]));
+const MISSION_BY_ID = Object.fromEntries(MISSIONS.map(m => [m.id, m]));
+const ALMA = id => POWER_BY_ID[id].alma;
+const pad2 = n => String(n).padStart(2, '0');
+// fases normalizadas do especial (pacote 06): preparo, impulso, ápice, retorno
+const PH = { impulso: 0.22, ativar: 0.48, retorno: 0.79 };
+const MSTATE = { disponivel: 'Disponível', ativa: 'Em andamento', retorno: 'Volte e fale comigo', concluida: 'Poder liberado', oculta: 'Ainda não conversa' };
+
 const rand = (a, b) => a + Math.random() * (b - a);
 const randi = (a, b) => Math.floor(rand(a, b + 1));
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -141,7 +195,15 @@ function needMet(n, souls) {
 
 // ================================================================ salvar
 const SAVE_KEY = 'hospedeiro_save_v1';
-const DEFAULT_SAVE = () => ({ cleared: [], known: [13], book: [], coins: 0, mute: false });
+const DEFAULT_SAVE = () => ({ cleared: [], known: [13], book: [], coins: 0, mute: false, former: [], missions: {}, powers: [], lastWin: null });
+// estado da missão de memória de uma alma
+function mState(id) {
+  if (!save.known.includes(id)) return 'oculta';
+  const m = save.missions[id]; if (m) return m.s;
+  return save.former.includes(id) ? 'disponivel' : 'oculta';
+}
+function mData(id) { return save.missions[id] || (save.missions[id] = { s: 'disponivel', n: 0, seen: [] }); }
+const hasPower = id => save.powers.includes(id);
 let save = DEFAULT_SAVE();
 try {
   const s = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -155,7 +217,7 @@ function isUnlocked(r) {
 }
 
 // ================================================================ imagens
-const IMG = { hero: {}, atk: {}, minion: {}, fx: {}, stage: {}, stageFlip: {}, island: {}, mundo: {} };
+const IMG = { hero: {}, atk: {}, minion: {}, fx: {}, stage: {}, stageFlip: {}, island: {}, mundo: {}, dis: {}, mov: {}, mag: {}, gol: {}, ret: {}, sig: {} };
 const tintCache = new Map();
 function loadImg(src) {
   return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(src); im.src = src; });
@@ -188,7 +250,24 @@ async function loadAll() {
     add(`assets/cenarios/${r.i}.webp`, im => { IMG.stage[r.i] = im; IMG.stageFlip[r.i] = flipped(im); });
     add(`assets/ilhas/${r.i}.webp`, im => IMG.island[r.i] = im);
   });
+  HEROES.forEach(h => add(`assets/almas/retratos/${pad2(h.id)}.webp`, im => IMG.ret[h.id] = im));
+  ['espirito', 'selo', 'missoes', 'vinculos'].forEach(k => add(`assets/almas/sinais/${k}.webp`, im => IMG.sig[k] = im));
   await Promise.all(jobs);
+}
+// segunda leva (especiais e dissolução), carregada em segundo plano depois do título
+let extraLoaded = false;
+function loadExtra() {
+  const jobs = [];
+  const add = (src, cb) => jobs.push(loadImg(src).then(cb).catch(() => {}));
+  HEROES.forEach(h => {
+    const n = pad2(h.id);
+    add(`assets/especiais/movimentos/${n}.webp`, im => IMG.mov[h.id] = im);
+    add(`assets/especiais/magias/${n}.webp`, im => IMG.mag[h.id] = im);
+    add(`assets/especiais/golpes/${n}.webp`, im => IMG.gol[h.id] = im);
+    add(`assets/dissolucao/${n}.webp`, im => IMG.dis['h' + h.id] = im);
+  });
+  Object.keys(MINIONS).forEach(k => add(`assets/dissolucao/${k}.webp`, im => IMG.dis[k] = im));
+  return Promise.all(jobs).then(() => { extraLoaded = true; });
 }
 
 // ================================================================ áudio
@@ -197,6 +276,7 @@ const BUF = {};
 const SOUND_NAMES = ['alarme', 'bau', 'bloqueado', 'chave', 'confirmar', 'cura', 'defesa', 'derrota', 'esquiva', 'gelo',
   'golpe1', 'golpe2', 'golpe3', 'impacto1', 'impacto2', 'impacto3', 'item', 'missao', 'moeda', 'nivel', 'portal',
   'pouso', 'quebra', 'salto', 'selecionar', 'vitoria', 'voltar'];
+const SOUND_EXTRA = ['absorver', 'aceitar', 'concluir', 'dissolver', 'invocar', 'reviver'];
 const decode = buf => new Promise((res, rej) => AC.decodeAudioData(buf, res, rej));
 function audio() {
   if (!AC) {
@@ -205,7 +285,10 @@ function audio() {
       master = AC.createGain(); master.gain.value = save.mute ? 0 : 1; master.connect(AC.destination);
       musicGain = AC.createGain(); musicGain.gain.value = 0.42; musicGain.connect(master);
       sfxGain = AC.createGain(); sfxGain.gain.value = 0.85; sfxGain.connect(master);
-      SOUND_NAMES.forEach(n => fetch(`assets/sons/${n}.mp3`).then(r => r.arrayBuffer()).then(decode).then(b => { BUF[n] = b; }).catch(() => {}));
+      const get = (n, src) => fetch(src).then(r => r.arrayBuffer()).then(decode).then(b => { BUF[n] = b; }).catch(() => {});
+      SOUND_NAMES.forEach(n => get(n, `assets/sons/${n}.mp3`));
+      SOUND_EXTRA.forEach(n => get(n, `assets/especiais/sons/${n}.mp3`));
+      HEROES.forEach(h => get('p' + pad2(h.id), `assets/especiais/sons/${pad2(h.id)}.mp3`));
     } catch (e) { AC = null; return null; }
   }
   if (AC.state === 'suspended') AC.resume();
@@ -240,7 +323,13 @@ const SFX = {
   hit: () => play('impacto' + randi(1, 3), 0.7, rand(0.95, 1.1)) || noise(0.12, 0.3, 700),
   heavy: () => { play('impacto' + randi(1, 3), 0.95, 0.8) || noise(0.2, 0.4, 500); tone(90, 0.18, 'sawtooth', 0.06, -50); },
   hurt: () => tone(220, 0.15, 'sawtooth', 0.07, -120),
-  possess: () => { play('portal', 0.7, 1.15); tone(300, 0.5, 'sine', 0.08, 900); },
+  possess: () => { play('absorver', 0.8) || play('portal', 0.7, 1.15); },
+  reborn: () => play('reviver', 0.6),
+  dissolve: () => play('dissolver', 0.55, rand(0.95, 1.1)),
+  accept: () => play('aceitar', 0.8),
+  done: () => play('concluir', 0.85),
+  power: id => play('p' + pad2(id), 0.8) || SFX.special(),
+  guard: () => play('defesa', 0.7),
   special: () => { play('impacto3', 0.6, 0.7); tone(160, 0.35, 'sawtooth', 0.07, 500); },
   ko: () => tone(400, 0.4, 'triangle', 0.09, -330),
   spirit: () => tone(700, 0.6, 'sine', 0.1, -500),
@@ -258,7 +347,7 @@ const SFX = {
   res: () => play('nivel', 0.8),
   quest: () => play('missao', 0.8),
   alarm: () => play('alarme', 0.4),
-  eco: () => { play('esquiva', 0.6, 0.7); tone(520, 0.45, 'sine', 0.07, -260); },
+  eco: () => { play('invocar', 0.6) || play('esquiva', 0.6, 0.7); },
   win: () => play('vitoria', 0.8),
   lose: () => play('derrota', 0.8),
 };
@@ -294,7 +383,7 @@ const pressed = {};
 const KEYMAP = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
   KeyJ: 'attack', KeyZ: 'attack', KeyK: 'jump', KeyX: 'jump', Space: 'jump', KeyL: 'special', KeyC: 'special',
-  KeyE: 'possess', KeyV: 'possess', KeyU: 'eco', KeyQ: 'eco', Escape: 'pause', KeyP: 'pause', Enter: 'confirm',
+  KeyE: 'possess', KeyV: 'possess', KeyU: 'eco', KeyQ: 'eco', KeyI: 'guard', ShiftLeft: 'guard', ShiftRight: 'guard', KeyO: 'guard', Escape: 'pause', KeyP: 'pause', Enter: 'confirm',
 };
 addEventListener('keydown', e => {
   const k = KEYMAP[e.code]; if (!k) return;
@@ -313,10 +402,11 @@ function toGame(cx, cy) { return { x: (cx - viewOX) / viewScale, y: (cy - viewOY
 function touchButtons() {
   return [
     { k: 'attack',  x: W - 92,  y: H - 92,  r: 46, label: 'SOCO',    col: '#ff5d5d', icon: 'soco' },
-    { k: 'jump',    x: W - 196, y: H - 60,  r: 34, label: 'PULO',    col: '#5dd2ff', icon: 'corrida' },
-    { k: 'special', x: W - 182, y: H - 156, r: 34, label: 'ESPEC',   col: '#ffd25d', icon: 'especial' },
-    { k: 'eco',     x: W - 128, y: H - 228, r: 30, label: 'ECO',     col: '#9c8cff' },
-    { k: 'possess', x: W - 54,  y: H - 200, r: 32, label: 'POSSUIR', col: '#b36bff' },
+    { k: 'jump',    x: W - 200, y: H - 58,  r: 34, label: 'PULO',    col: '#5dd2ff', icon: 'corrida' },
+    { k: 'special', x: W - 198, y: H - 150, r: 32, label: 'ESPEC',   col: '#ffd25d', icon: 'especial' },
+    { k: 'guard',   x: W - 112, y: H - 198, r: 30, label: 'DEFESA',  col: '#5dffa8', icon: 'defesa' },
+    { k: 'eco',     x: W - 204, y: H - 236, r: 28, label: 'ECO',     col: '#9c8cff' },
+    { k: 'possess', x: W - 44,  y: H - 200, r: 30, label: 'POSSUIR', col: '#b36bff' },
   ];
 }
 
@@ -331,7 +421,6 @@ function handleDown(id, gx, gy) {
     }
     if (gx < W * 0.5 && !touch.stick) { touch.stick = { id, ox: gx, oy: gy, x: gx, y: gy }; return; }
   }
-  if (scene === 'title') goMap();
 }
 function handleMove(id, gx, gy) { if (touch.stick && touch.stick.id === id) { touch.stick.x = gx; touch.stick.y = gy; } }
 function handleUp(id) {
@@ -389,8 +478,28 @@ function lighten(hex) {
   const n = parseInt(hex.slice(1), 16);
   return `rgb(${Math.min(255, (n >> 16) + 40)},${Math.min(255, ((n >> 8) & 255) + 40)},${Math.min(255, (n & 255) + 40)})`;
 }
-function button(label, x, y, w, h, cb, { col = '#7b4dff', size = 16 } = {}) {
+function button(label, x, y, w, h, cb, { col = '#7b4dff', size = 16, style = null } = {}) {
   const hover = mouse.x >= x && mouse.x <= x + w && mouse.y >= y && mouse.y <= y + h;
+  uiButtons.push({ x, y, w, h, cb });
+  if (style === 'primary') {
+    // botão dourado do pacote de menus
+    roundRect(x, y + 4, w, h, 5, '#ad5833');
+    const gr = ctx.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, hover ? '#fff1c4' : '#ffe299'); gr.addColorStop(1, hover ? '#ffe0a0' : '#ffb659');
+    roundRect(x, y, w, h, 5, gr);
+    text(label, x + 18, y + h / 2 + 1, { size, color: '#251429', base: 'middle', shadow: false });
+    text('→', x + w - 18, y + h / 2 + 1, { size, color: '#251429', base: 'middle', align: 'right', shadow: false });
+    return;
+  }
+  if (style === 'flat') {
+    text(label, x + w / 2, y + h / 2 + 1, { size, align: 'center', base: 'middle', color: hover ? '#ffd491' : '#fff6eb' });
+    return;
+  }
+  if (style === 'ghost') {
+    roundRect(x, y, w, h, 5, hover ? 'rgba(72,52,85,0.95)' : 'rgba(16,13,32,0.85)', 'rgba(255,255,255,0.28)');
+    text(label, x + w / 2, y + h / 2 + 1, { size, align: 'center', base: 'middle' });
+    return;
+  }
+  uiButtons.pop();
   roundRect(x, y + 3, w, h, 10, 'rgba(0,0,0,0.5)');
   roundRect(x, y, w, h, 10, hover ? lighten(col) : col, 'rgba(255,255,255,0.35)');
   text(label, x + w / 2, y + h / 2 + 1, { size, align: 'center', base: 'middle' });
@@ -417,6 +526,15 @@ function drawSprite(img, key, frame, x, y, scale, facing, o = {}, fw = FRAME, ax
   if (o.flash > 0) { ctx.globalAlpha = alpha * o.flash; ctx.drawImage(tinted(img, '#ffffff', key), sx, sy, fw, fw, -ax, -ay, fw, fw); }
   ctx.restore();
 }
+// retrato da alma (pacote 07), quadrado de lado s
+function drawPortrait(id, x, y, s, o = {}) {
+  const im = IMG.ret[id];
+  if (!im) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, s, s); ctx.clip(); drawHero(id, 0, x + s / 2, y + s * 2.1, s / 95, 1, o); ctx.restore(); return; }
+  ctx.save(); ctx.globalAlpha = o.alpha === undefined ? 1 : o.alpha;
+  ctx.drawImage(im, x, y, s, s);
+  if (o.tint && o.tintA) { ctx.globalAlpha *= o.tintA; ctx.drawImage(tinted(im, o.tint, 'r' + id), x, y, s, s); }
+  ctx.restore();
+}
 const drawHero = (id, frame, x, y, scale, facing, o) => drawSprite(IMG.hero[id], 'h' + id, frame, x, y, scale, facing, o);
 function drawAtlas(atlas, name, x, y, scale, o = {}, facing = 1) {
   const A = ATLAS[atlas], fr = A.names.indexOf(name);
@@ -433,7 +551,15 @@ function burst(x, y, z, col, n = 10, spd = 160, size = 3, life = 0.5) {
 }
 function ring(x, y, col, r = 120, life = 0.35) { particles.push({ ring: true, x, y, z: 0, r, col, life, max: life }); }
 function popup(x, y, str, col = '#fff', size = 16) { popups.push({ x, y, str, col, size, life: 0.9, max: 0.9 }); }
-function fx(name, x, y, z = 0, scale = 0.45) { fxs.push({ name, x, y, z, scale, t: 0 }); }
+function fx(name, x, y, z = 0, scale = 0.45) { fxs.push({ img: IMG.fx[name], key: 'f' + name, x, y, z, scale, t: 0, dur: 0.34, facing: 1 }); }
+// camada de magia do especial (pacote 06), quadros 1..3 em dur segundos
+function mfx(id, x, y, z, scale, facing = 1, dur = 0.36, from = 1) { fxs.push({ img: IMG.mag[id], key: 'mg' + id, x, y, z, scale, t: 0, dur, facing, from }); }
+// dissolução (pacote 05): 16 quadros de 256 px, âncora (128,216); rev = renascimento
+let dissolves = [];
+function dissolve(key, x, y, scale, facing, rev = false, fps = 16) {
+  if (!IMG.dis[key]) { if (!rev) fx('poeira', x, y, 20, 0.6); return; }
+  dissolves.push({ key, x, y, scale, facing, rev, fps, t: 0 });
+}
 
 function updateParticles(dt) {
   for (const p of particles) {
@@ -446,7 +572,9 @@ function updateParticles(dt) {
   for (const p of popups) { p.life -= dt; p.y -= 40 * dt; }
   popups = popups.filter(p => p.life > 0);
   for (const f of fxs) f.t += dt;
-  fxs = fxs.filter(f => f.t < 0.34);
+  fxs = fxs.filter(f => f.t < f.dur);
+  for (const d of dissolves) d.t += dt;
+  dissolves = dissolves.filter(d => d.t * d.fps < 16);
 }
 
 function updateAmbient(dt, kind) {
@@ -531,13 +659,25 @@ function pose(f) {
     return [IMG.minion[k], 'm' + k, fr];
   }
   const id = f.heroId, A = [IMG.atk[id], 'a' + id], B = [IMG.hero[id], 'h' + id];
+  // golpes (pacote 06): 0 dano, 1 guarda, 2 concentração, 3 lançamento
+  const G = IMG.gol[id] ? [IMG.gol[id], 'g' + id] : null;
   switch (f.state) {
     case 'run': case 'enter': case 'leave': return [...B, 1 + Math.floor(f.anim * 11) % 6];
-    case 'jump': case 'airatk': case 'down': return [...B, 7];
+    case 'dodge': return [...B, 3];
+    case 'jump': case 'airatk': return [...B, 7];
+    case 'down': return G ? [...G, 0] : [...B, 7];
     case 'attack': return [...A, f.t < 0.05 ? 1 : (f.t < 0.16 ? 2 : 3)];
-    case 'windup': case 'hurt': return [...A, 1];
+    case 'windup': return [...A, 1];
+    case 'hurt': return G ? [...G, 0] : [...A, 1];
+    case 'guard': return G ? [...G, 1] : [...A, 1];
     case 'recover': return f.t < 0.18 ? [...A, 3] : [...B, 0];
-    case 'dash': case 'cast': return [...A, 2];
+    case 'dash': return [...A, 2];
+    case 'cast': return G ? [...G, f.t < 0.12 ? 2 : 3] : [...A, 2];
+    case 'power': {
+      const P = POWER_BY_ID[id], k = f.t / P.dur;
+      if (!IMG.mov[id]) return [...A, 2];
+      return [IMG.mov[id], 'v' + id, k < PH.impulso ? 0 : k < PH.ativar ? 1 : k < PH.retorno ? 2 : 3];
+    }
     default: return [...B, 0];
   }
 }
@@ -578,10 +718,14 @@ function startStage(regionI, heroId) {
     tutorial: region.i === 6 && !save.cleared.includes(6),
     guard: { x: gx, y: region.band[0] + 6, chestX: gx + 86, opened: false, chestT: 0, greeted: false, near: false },
     props: [], decor: [],
+    effects: [], mobjs: [], potions: 0, pkg: false,
+    streak: 0, streakT: 0, maxStreak: 0, dodgeStreak: 0,
+    powerCd: 0, scarab: 0, shield: null, parryT: 0,
   };
   // caixas e barris
   const propSpots = [zones[0].x + 500, zones[0].x + ZW + 120, gx - 170, zones[1].x + ZW + 200, zones[1].x + ZW + 420, zones[2].x + 300];
-  propSpots.forEach(x => game.props.push({ type: Math.random() < 0.5 ? 'caixa' : 'barril', x, y: rand(region.band[0] + 8, region.band[1] - 6), hp: 2, frame: 0, t: 0 }));
+  const propType = () => region.i === 0 ? 'caixa' : region.i === 3 ? 'barril' : (Math.random() < 0.5 ? 'caixa' : 'barril');
+  propSpots.forEach(x => game.props.push({ type: propType(), x, y: rand(region.band[0] + 8, region.band[1] - 6), hp: 2, frame: 0, t: 0 }));
   // decoração de fundo
   for (let x = 120; x < length; x += rand(280, 460)) {
     if (Math.abs(x - gx) < 200) continue;
@@ -589,12 +733,79 @@ function startStage(regionI, heroId) {
   }
   gainMark(game.player.faction, true);
   refreshSouls(true);
-  particles = []; popups = []; ambient = []; fxs = [];
+  for (const m of MISSIONS) if (m.r === region.i && mState(m.id) === 'ativa') spawnMissionObjects(m);
+  particles = []; popups = []; ambient = []; fxs = []; dissolves = [];
   scene = 'stage'; sceneT = 0;
   setMusic(region.music);
   showBanner(region.nome, 2.2);
   if (game.tutorial) showTip('Mova-se para a direita. Nocauteie inimigos e POSSUA os corpos caídos!', 6);
 }
+
+// ---------------------------------------------------------------- missões de memória (pacote 07)
+// alvos que a cena precisa ter enquanto a missão estiver ativa
+const MISSION_OBJ = {
+  ativar_gerador: { kind: 'gerador' }, ativar_terminal: { kind: 'terminal' }, acender_braseiro: { kind: 'braseiro' },
+  ativar_selo: { kind: 'selo' }, pousar_em_marca: { kind: 'marca' }, atravessar_portal: { kind: 'portal' },
+  curar_aliado: { kind: 'viajante' }, abrir_bau: { kind: 'bau', n: 2 }, entregar_encomenda: { kind: 'mercador', n: 1 },
+  recolher_fragmento: { pick: 'fragmento' }, coletar_sucata: { pick: 'sucata' },
+};
+function stageSlots(n, seed = 0) {
+  const g = game, a = 380, b = g.zones[2].x - 60, out = [];
+  for (let k = 0; k < n; k++) {
+    let x = a + (b - a) * ((k + 0.2 + ((seed * 0.618) % 1) * 0.6) / n);
+    if (Math.abs(x - g.guard.x) < 230) x = g.guard.x + 260;
+    out.push(x);
+  }
+  return out;
+}
+function spawnMissionObjects(m) {
+  const g = game, band = g.region.band, md = mData(m.id), def = MISSION_OBJ[m.ev];
+  if (!def) return;
+  const n = def.n || m.meta, minX = g.camX + W + 40;
+  const xs = stageSlots(n, m.id).map(x => g.camX > 0 ? clamp(Math.max(x, minX + (x - 380) * 0.3), 0, g.zones[2].x - 40) : x);
+  if (def.pick) {
+    xs.forEach((x, k) => {
+      const mid = m.id + '_' + k; if (md.seen.includes(mid)) return;
+      const sprite = def.pick === 'sucata' ? ['elmo_bronze', 'torso_bronze', 'luvas_bronze', 'botas_bronze', 'luvas_prata', 'botas_prata'][k % 6] : 'fragmento';
+      g.pickups.push({ x, y: rand(band[0] + 6, band[1] - 6), t: 0, kind: 'missao', ev: m.ev, mid, sprite, atlas: def.pick === 'sucata' ? 'equipamentos' : 'itens', vz: 0, z: 0, keep: true });
+    });
+    return;
+  }
+  if (def.kind === 'mercador') {
+    if (md.n >= m.meta) return;
+    g.pickups.push({ x: Math.max(minX - W + 300, 520), y: (band[0] + band[1]) / 2, t: 0, kind: 'pacote', sprite: 'bolsa', vz: 0, z: 0, keep: true });
+    g.mobjs.push({ kind: 'mercador', ev: m.ev, mid: m.id + '_0', x: g.zones[2].x - 140, y: band[0] + 10, done: false, t: 0 });
+    return;
+  }
+  xs.forEach((x, k) => {
+    const mid = m.id + '_' + k;
+    const y = def.kind === 'marca' || def.kind === 'selo' || def.kind === 'viajante' ? rand(band[0] + 10, band[1] - 8) : band[0] + 4;
+    g.mobjs.push({ kind: def.kind, ev: m.ev, mid, x, y, done: md.seen.includes(mid), t: 9 });
+  });
+  if (m.ev === 'curar_aliado') xs.forEach(x => dropItem(x - 160, (band[0] + band[1]) / 2, 'pocao'));
+}
+// conta um evento para as missões ativas desta ilha
+function mEvent(ev, o = {}) {
+  const g = game; if (!g) return;
+  for (const m of MISSIONS) {
+    if (m.ev !== ev || m.r !== g.region.i || mState(m.id) !== 'ativa') continue;
+    const md = mData(m.id), before = md.n;
+    if (o.id !== undefined) { if (md.seen.includes(o.id)) continue; md.seen.push(o.id); md.n = md.seen.length; }
+    else if (o.set !== undefined) md.n = Math.max(md.n, o.set);
+    else md.n++;
+    md.n = Math.min(md.n, m.meta);
+    if (md.n === before) continue;
+    const p = g.spirit || g.player;
+    popup(p.x, p.y - 160, `${m.nome}: ${md.n}/${m.meta}`, '#9fe6ff', 13);
+    if (md.n >= m.meta) {
+      md.s = 'retorno'; SFX.done();
+      showBanner('MEMÓRIA RECUPERADA', 2.2);
+      showTip(`${ALMA(m.id)} quer falar com você. Abra o Diário (pausa) para liberar ${POWER_BY_ID[m.id].poder}.`, 6, true);
+    }
+    persist();
+  }
+}
+function missionsHere() { return game ? MISSIONS.filter(m => m.r === game.region.i && mState(m.id) === 'ativa') : []; }
 
 function showTip(s, t = 4, now = false) {
   const g = game; if (!g) return;
@@ -667,11 +878,45 @@ function disguised(e) {
 // ---------------------------------------------------------------- dano
 function playerDmg(base) { return base * (hasMark('sucata') ? 1.2 : 1) * (hasRes('selva') ? 1.3 : 1); }
 function damage(target, amount, from, { kb = 60, knockdown = false, stun = 0.28, heavy = false } = {}) {
-  if (!target.alive || target.invul > 0) return false;
+  if (!target.alive) return false;
   const g = game;
+  if (target.isPlayer && target.state === 'dodge') {
+    // esquiva perfeita: o golpe passou durante a esquiva
+    if (!target.dodgeHit) {
+      target.dodgeHit = true; g.dodgeStreak++;
+      popup(target.x, target.y - 120, 'ESQUIVA PERFEITA', '#9fe6ff', 14); SFX.dodge();
+      mEvent('esquiva_perfeita'); mEvent('desviar_sem_dano', { set: g.dodgeStreak });
+    }
+    return false;
+  }
+  if (target.invul > 0) return false;
   if (target.isPlayer) {
     const dodge = (hasMark('oriente') ? 0.2 : 0) + (hasRes('zen') ? 0.25 : 0);
     if (Math.random() < dodge) { popup(target.x, target.y - 110, 'ESQUIVA', '#c77dff'); target.invul = 0.3; SFX.dodge(); return false; }
+    // escudo do Campo Magnético absorve
+    if (g.shield && g.shield.owner === target) {
+      g.shield.absorbed += amount; popup(target.x, target.y - 120, 'ABSORVIDO', '#7dffd8', 13); SFX.guard();
+      burst(target.x, target.y, 60, '#7dffd8', 6, 160, 3, 0.3); return false;
+    }
+    const front = from && (Math.sign(from.x - target.x) || target.facing) === target.facing;
+    if (target.state === 'guard' && front) {
+      if (target.guardT < 0.22) {
+        popup(target.x, target.y - 120, 'DEFESA PERFEITA', '#5dffa8', 15); SFX.guard(); g.hitstop = 0.08;
+        fx('impacto', target.x + target.facing * 24, target.y, 70, 0.45);
+        g.fury = Math.min(100, g.fury + 15); g.parryT = 3;
+        if (from.state && from.alive && !from.boss) { from.state = 'hurt'; from.t = 0; from.stun = 1.0; from.vx = target.facing * 160; }
+        mEvent('defesa_perfeita');
+        return false;
+      }
+      amount *= 0.25; kb *= 0.3; knockdown = false; stun = 0; SFX.guard();
+    }
+  }
+  if (from && from.isPlayer && !target.isPlayer) {
+    if (target.state === 'windup' || (target.state === 'dash' && target.boss) || (target.state === 'power' && target.t < POWER_BY_ID[target.heroId].dur * PH.ativar)) {
+      popup(target.x, target.y - 140, 'INTERROMPIDO', '#ffb35d', 13); mEvent('interromper_carga');
+    }
+    g.streak++; g.streakT = 1.5; g.maxStreak = Math.max(g.maxStreak, g.streak);
+    mEvent('combo_continuo', { set: g.streak });
   }
   amount = Math.round(amount);
   target.hp -= amount; target.flash = 1; target.frozen = 0;
@@ -685,7 +930,12 @@ function damage(target, amount, from, { kb = 60, knockdown = false, stun = 0.28,
   popup(target.x + rand(-10, 10), target.y - 120 * sc, String(amount), target.isPlayer ? '#ff6b6b' : '#ffe76b', heavy ? 20 : 16);
   heavy ? SFX.heavy() : SFX.hit();
   if (target.isPlayer) {
-    g.fury = Math.min(100, g.fury + 5); target.invul = 0.45; SFX.hurt();
+    g.fury = Math.min(100, g.fury + 5); target.invul = 0.45; SFX.hurt(); g.dodgeStreak = 0;
+    if (target.hp <= 0 && g.scarab > 0) {
+      g.scarab = 0; target.hp = 1; target.invul = 1.5;
+      showBanner('SELO DO ESCARAVELHO', 1.4); ring(target.x, target.y, '#ffd25d', 150, 0.6); SFX.power(20);
+      return true;
+    }
     if (hasRes('bushido') && from && from.alive && !from.isGhost) g.queued.push({ t: 0.12, fn: () => {
       if (!from.alive || g.spirit) return;
       const p = g.player;
@@ -702,6 +952,8 @@ function damage(target, amount, from, { kb = 60, knockdown = false, stun = 0.28,
     }
   }
   if (target.hp <= 0) { knockOut(target, dir, from); return true; }
+  if (target.isPlayer && target.state === 'guard') return true;
+  if (target.state === 'power' && target.boss) return true;
   if (knockdown && !target.boss) { target.state = 'down'; target.t = 0; target.vz = 220; target.z = Math.max(target.z, 1); }
   else if (!(target.boss && Math.random() < 0.6)) { target.state = 'hurt'; target.t = 0; target.stun = stun; }
   return true;
@@ -714,8 +966,15 @@ function knockOut(f, dir, from) {
   const g = game;
   f.hp = 0; f.vz = 200; f.z = Math.max(1, f.z); f.vx = dir * 140; f.t = 0;
   if (f.isPlayer) { f.state = 'dead'; loseBody(false); return; }
-  f.state = 'ko'; f.koTime = f.minion ? 0.8 : (f.boss ? 16 : 8);
+  if (from && from.isPlayer && g.streak >= 3 && !f.minion) mEvent('nocautear_com_combo');
+  if (f.minion) {
+    // lacaio sem alma: vira pó na hora
+    f.state = 'dead'; f.koTime = 0; f.vz = 0; f.z = 0;
+    dissolve(f.minion, f.x, f.y, f.scale, f.facing); SFX.dissolve();
+  } else { f.state = 'ko'; f.koTime = f.boss ? 16 : 8; }
   SFX.ko();
+  if (g.region.i === 7 && missionsHere().some(m => m.ev === 'coletar_essencia') && Math.random() < 0.8)
+    g.pickups.push({ x: f.x, y: clamp(f.y, g.region.band[0], g.region.band[1]), t: 0, kind: 'missao', ev: 'coletar_essencia', sprite: 'gema', atlas: 'itens', vz: 180, z: 10 });
   if (from && from.isPlayer && hasRes('maldicao')) g.queued.push({ t: 0.25, fn: () => curse(f.x, f.y) });
   if (f.boss) {
     g.bossDown = true; g.endT = 20;
@@ -737,8 +996,10 @@ function dropItem(x, y, kind) {
 }
 function loseBody(decayed) {
   const g = game, p = g.player;
-  g.corpses.push({ heroId: p.heroId, x: p.x, y: p.y, facing: p.facing, t: 0, scale: p.scale });
-  g.lastBody = p.heroId;
+  dissolve('h' + p.heroId, p.x, p.y, p.scale, p.facing); SFX.dissolve();
+  if (!IMG.dis['h' + p.heroId]) g.corpses.push({ heroId: p.heroId, x: p.x, y: p.y, facing: p.facing, t: 0, scale: p.scale });
+  noteFormer(p.heroId);
+  g.lastBody = p.heroId; g.shield = null;
   g.spirit = { x: p.x, y: p.y, z: 40, t: 8, max: 8, invul: 0.6 };
   showBanner(decayed ? 'SEU CORPO APODRECEU' : 'CORPO DESTRUÍDO', 1.8);
   showTip('Você é só espírito! Encoste num corpo caído e POSSUA antes que o tempo acabe.', 5, true);
@@ -755,6 +1016,12 @@ function possessTarget() {
   }
   return best;
 }
+// a alma de um corpo que você deixou passa a conversar no Diário
+function noteFormer(id) {
+  if (!id || save.former.includes(id)) return;
+  save.former.push(id); persist();
+  game.queued.push({ t: 1.2, fn: () => showTip(`A alma de ${ALMA(id)} (${heroById(id).nome}) agora fala com você no Diário. Pausa → Diário.`, 5) });
+}
 function possess(e) {
   const g = game, p = g.player;
   const leaving = g.spirit ? g.lastBody : p.heroId;
@@ -764,10 +1031,14 @@ function possess(e) {
     g.enemies.push(old);
   }
   // a alma do corpo que você deixou entra na corrente
-  if (leaving) { g.chain.unshift(leaving); g.chain = g.chain.slice(0, CHAIN_MAX); }
+  if (leaving) { g.chain.unshift(leaving); g.chain = g.chain.slice(0, CHAIN_MAX); noteFormer(leaving); }
+  g.shield = null; g.powerCd = 0;
   p.setBody(e.heroId);
   p.maxHp = p.cls.hp; p.hp = Math.round(p.maxHp * (e.boss ? 1 : 0.75)); p.ghostHp = p.hp;
-  p.x = e.x; p.y = e.y; p.z = 0; p.vx = p.vy = p.vz = 0; p.state = 'idle'; p.t = 0; p.invul = 1; p.flash = 1;
+  p.x = e.x; p.y = e.y; p.z = 0; p.vx = p.vy = p.vz = 0; p.state = 'idle'; p.t = 0; p.invul = 1; p.flash = 0;
+  // renascimento: o pó se junta no novo corpo
+  p.reborn = IMG.dis['h' + e.heroId] ? 0.5 : 0;
+  if (p.reborn) { dissolve('h' + e.heroId, p.x, p.y, p.scale, p.facing, true, 32); SFX.reborn(); }
   g.enemies = g.enemies.filter(o => o !== e);
   g.spirit = null; g.possessed++;
   if (!save.known.includes(e.heroId)) { save.known.push(e.heroId); persist(); popup(p.x, p.y - 150, 'NOVO CORPO NA COLEÇÃO!', '#b8ff6b', 15); }
@@ -777,6 +1048,340 @@ function possess(e) {
   gainMark(p.faction);
   refreshSouls(false);
   if (g.tutorial && g.possessed === 2) showTip('A alma do corpo anterior fica com você (CORRENTE no topo). Aperte ECO para invocá-la!', 6);
+}
+
+// ---------------------------------------------------------------- poderes das almas (pacote 06)
+// o caster é um lutador (jogador ou chefe) ou o fantasma do Eco; owner é o lado que se beneficia
+function foesOf(owner) {
+  const g = game;
+  if (owner.isPlayer) return g.enemies.filter(e => e.alive && !disguised(e));
+  return g.spirit ? [] : [g.player];
+}
+function powerBase(c) {
+  const cls = CLASSES[heroById(c.heroId).c];
+  return (c.isGhost || c.isPlayer) ? playerDmg(cls.dano) : cls.dano * c.dmgMul * 0.75;
+}
+function startPower(c) {
+  const P = POWER_BY_ID[c.heroId];
+  c.state = 'power'; c.t = 0; c.vx = 0;
+  c.pw = { P, fired: false, hit: new Set(), hops: 0, air: false };
+  SFX.power(P.id);
+  if (!c.isGhost) game.shake = Math.max(game.shake, 3);
+}
+function spawnBolt(x1, y1, x2, y2, col = '#bfe8ff') { game.effects.push({ type: 'bolt', x1, y1, x2, y2, col, t: 0, life: 0.28 }); }
+function landSlam(c, P, owner, foes, base, sc) {
+  const g = game;
+  g.shake = 9; fx('poeira', c.x, c.y, 8, 0.6);
+  mfx(P.id, c.x, c.y, 40 * sc, 0.6, c.facing, 0.4, 1);
+  const r = (P.id === 14 ? 95 : 135) * sc;
+  for (const t of foes) if (Math.hypot(t.x - c.x, (t.y - c.y) * 1.8) < r) damage(t, base * (P.id === 14 ? 1 : 1.9), c, { kb: 240, knockdown: P.id !== 14, heavy: true });
+  ring(c.x, c.y, P.id === 15 ? '#c9a46a' : '#bfe8ff', r * 1.2, 0.45);
+  if (P.id === 15) [-1, 1].forEach(d => g.effects.push({ type: 'proj', id: 15, rock: true, x: c.x + d * 30, y: c.y, z: 20, vx: d * 430, t: 0, life: 0.6, owner, from: c, base, hit: new Set() }));
+  if (P.id === 19) {
+    let best = null, bd = 320;
+    for (const t of foes) { const d = Math.abs(t.x - c.x); if (d < bd && t.alive) { bd = d; best = t; } }
+    if (best) { spawnBolt(best.x, best.y - 260, best.x, best.y - 30); damage(best, base * 1.6, c, { kb: 120, heavy: true, stun: 0.8 }); }
+    for (const t of foes) if (t !== best && Math.abs(t.x - c.x) < 230 && Math.abs(t.y - c.y) < 40) { spawnBolt(c.x, c.y - 40, t.x, t.y - 40); damage(t, base * 0.8, c, { kb: 80, stun: 0.5 }); }
+  }
+  if (P.id === 14 && c.pw.lastX !== undefined) {
+    const a = Math.min(c.pw.lastX, c.x), b = Math.max(c.pw.lastX, c.x);
+    spawnBolt(c.pw.lastX, c.y - 30, c.x, c.y - 30, '#fff3a0');
+    for (const t of foes) if (t.x > a - 20 && t.x < b + 20 && Math.abs(t.y - c.y) < 34) damage(t, base * 1.1, c, { kb: 60, stun: 0.6 });
+  }
+}
+function powerTick(c, dt) {
+  const g = game, pw = c.pw, P = pw.P, owner = c.isGhost ? g.player : c;
+  if (c.isGhost && (c.z > 0 || c.vz > 0)) { c.vz -= 1150 * dt; c.z += c.vz * dt; if (c.z < 0) { c.z = 0; c.vz = 0; } }
+  const k = c.t / P.dur, foes = foesOf(owner), base = powerBase(c), sc = (c.scale || BASE_SCALE) / BASE_SCALE;
+  const fireNow = !pw.fired && k >= PH.ativar;
+  const moving = k >= PH.impulso && k < PH.retorno;
+  if (!c.isGhost && moving && ['avance', 'teleporte', 'salto', 'queda'].includes(P.tipo)) c.invul = Math.max(c.invul, 0.08);
+  switch (P.tipo) {
+    case 'avance':
+      if (moving) {
+        c.x += c.facing * 760 * dt;
+        for (const t of foes) if (!pw.hit.has(t) && Math.abs(t.x - c.x) < 54 && Math.abs(t.y - c.y) < 28) { pw.hit.add(t); damage(t, base * 2, c, { kb: 280, knockdown: true, heavy: true }); }
+        if (P.id === 1 && Math.random() < 0.5) g.effects.push({ type: 'trail', id: 1, x: c.x - c.facing * 24, y: c.y, t: 0, life: 1.6, owner, from: c, base, cd: new Map() });
+        if (!c.isGhost) hitProps(c, 50);
+      }
+      if (fireNow) pw.fired = true;
+      break;
+    case 'onda':
+      if (fireNow) { pw.fired = true; g.effects.push({ type: 'proj', id: P.id, x: c.x + c.facing * 40, y: c.y, z: 55 * sc, vx: c.facing * 560, t: 0, life: 0.95, owner, from: c, base, hit: new Set() }); }
+      break;
+    case 'dreno':
+      if (fireNow) { pw.fired = true; g.effects.push({ type: 'proj', id: P.id, x: c.x + c.facing * 40, y: c.y, z: 60 * sc, vx: c.facing * 540, t: 0, life: 1.1, owner, from: c, base, hit: new Set(), back: true }); }
+      break;
+    case 'orbita':
+      if (fireNow) { pw.fired = true; g.effects.push({ type: 'orbit', id: P.id, anchor: c.isGhost ? owner : c, t: 0, life: 3.5, owner, from: c, base, cd: new Map(), cnt: new Map() }); }
+      break;
+    case 'vortice':
+      if (fireNow) { pw.fired = true; g.effects.push({ type: 'vortex', id: P.id, x: c.x + c.facing * 150 * sc, y: c.y, t: 0, life: P.id === 9 ? 1.4 : 1.6, owner, from: c, base, tick: 0 }); }
+      break;
+    case 'teleporte':
+      if (fireNow) {
+        pw.fired = true;
+        let best = null, bd = 460;
+        for (const t of foes) { const d = Math.abs(t.x - c.x) + Math.abs(t.y - c.y); if (d < bd) { bd = d; best = t; } }
+        mfx(P.id, c.x, c.y, 60 * sc, 0.5, c.facing, 0.36, 1);
+        if (best) {
+          const side = Math.sign(best.x - c.x) || c.facing;
+          c.x = best.x + side * 58; c.y = best.y; c.facing = -side;
+          damage(best, base * 2.4, c, { kb: 260, heavy: true, stun: 1 });
+        } else c.x += c.facing * 170;
+        mfx(P.id, c.x, c.y, 60 * sc, 0.55, c.facing, 0.36, 2);
+      }
+      break;
+    case 'arco':
+      if (fireNow) {
+        pw.fired = true;
+        const bonus = P.id === 6 && owner.isPlayer && g.parryT > 0 ? 1.7 : 1;
+        if (bonus > 1) popup(c.x, c.y - 150, 'LUA PLENA', '#ff6b6b', 14);
+        mfx(P.id, c.x + c.facing * 72 * sc, c.y, 55 * sc, 0.6, c.facing, 0.4, 1);
+        for (const t of foes) {
+          const dx = (t.x - c.x) * c.facing;
+          if (dx > -20 && dx < 185 * sc && Math.abs(t.y - c.y) < 50) damage(t, base * 1.8 * bonus, c, { kb: 360, heavy: true, stun: P.id === 13 ? 1.4 : 0.4, knockdown: P.id === 6 });
+        }
+        if (!c.isGhost) hitProps(c, 150);
+        g.shake = 8;
+      }
+      break;
+    case 'cura':
+      if (fireNow) { pw.fired = true; g.effects.push({ type: 'heal', id: P.id, anchor: owner, t: 0, life: 1.2, pulses: 0, owner }); }
+      break;
+    case 'barreira':
+      if (fireNow) {
+        pw.fired = true;
+        if (P.id === 11) {
+          g.effects.push({ type: 'shield', id: 11, anchor: owner, t: 0, life: 3, owner, from: c, base });
+          if (owner.isPlayer) g.shield = { owner, absorbed: 0 }; else owner.invul = 3;
+        } else {
+          if (owner.isPlayer) { g.scarab = 20; showTip('Selo do Escaravelho: impede uma queda fatal nos próximos 20 s.', 3.5); }
+          else owner.invul = 2;
+          mfx(20, owner.x, owner.y, 70 * sc, 0.6, 1, 0.6, 1);
+        }
+      }
+      break;
+    case 'salto': case 'queda': {
+      const starts = P.id === 14 ? [PH.impulso, 0.56] : [PH.impulso];
+      if (pw.hops < starts.length && k >= starts[pw.hops] && c.z <= 0.5) {
+        pw.lastX = c.x; c.vz = P.tipo === 'queda' ? 560 : (P.id === 14 ? 300 : 420); c.z = 1; pw.hops++; pw.air = true;
+      }
+      if (pw.air) c.x += c.facing * (P.tipo === 'queda' ? 140 : 330) * dt;
+      if (pw.air && c.z <= 0 && pw.hops > 0 && c.t > P.dur * PH.impulso + 0.05) { pw.air = false; landSlam(c, P, owner, foes, base, sc); }
+      if (fireNow) pw.fired = true;
+      break;
+    }
+  }
+}
+// efeitos que continuam depois do gesto (projéteis, órbitas, vórtices, curas, escudos)
+function updateEffects(dt) {
+  const g = game;
+  for (const ef of g.effects) {
+    ef.t += dt;
+    const foes = ef.owner ? foesOf(ef.owner) : [];
+    switch (ef.type) {
+      case 'trail':
+        for (const t of foes) {
+          if (Math.abs(t.x - ef.x) < 30 && Math.abs(t.y - ef.y) < 18 && (ef.cd.get(t) || 0) <= g.t) { ef.cd.set(t, g.t + 0.45); damage(t, ef.base * 0.3, ef.from, { kb: 20, stun: 0.15 }); }
+        }
+        if (Math.random() < 0.3) particles.push({ x: ef.x + rand(-10, 10), y: ef.y, z: 4, vx: 0, vy: 0, vz: rand(30, 70), g: 0, life: 0.4, max: 0.4, col: '#ff8a3d', size: 3 });
+        break;
+      case 'proj': {
+        if (ef.back && ef.t > ef.life * 0.45 && !ef.returning) { ef.returning = true; ef.hit = new Set(); }
+        if (ef.returning) {
+          const a = ef.owner; ef.vx = Math.sign(a.x - ef.x) * 600;
+          if (Math.abs(a.x - ef.x) < 30) ef.t = ef.life;
+        }
+        ef.x += ef.vx * dt;
+        for (const t of foes) {
+          if (ef.hit.has(t) || Math.abs(t.x - ef.x) > 38 || Math.abs(t.y - ef.y) > 26) continue;
+          ef.hit.add(t);
+          if (ef.rock) damage(t, ef.base, ef.from, { kb: 200, heavy: true });
+          else if (ef.id === 2) { if (damage(t, ef.base * 1.6, ef.from, { kb: 160, knockdown: true, heavy: true })) t.vz = 380; }
+          else if (ef.id === 8) { if (damage(t, ef.base * 1.5, ef.from, { kb: 40, heavy: true }) && t.alive) { t.frozen = 2.5; fx('gelo', t.x, t.y, 60, 0.55); SFX.ice(); } ef.t = ef.life - 0.12; ef.vx *= 0.1; }
+          else if (ef.id === 16) { damage(t, ef.base * 1.2, ef.from, { kb: 0, stun: 0.9 }); (ef.drag = ef.drag || []).push(t); }
+          else if (ef.id === 18) {
+            const before = t.hp; damage(t, ef.base * 1.2, ef.from, { kb: 60 });
+            const heal = Math.round(Math.max(0, before - Math.max(0, t.hp)) * 0.4), o = ef.owner;
+            if (heal > 0 && !(o.isPlayer && g.spirit)) { o.hp = Math.min(o.maxHp, o.hp + heal); popup(o.x, o.y - 140, '+' + heal, '#ff6b9b', 14); }
+          } else damage(t, ef.base * 1.4, ef.from, { kb: 200, heavy: true });
+        }
+        if (ef.drag) for (const t of ef.drag) if (t.alive || t.state === 'ko') { t.x = ef.x + Math.sign(ef.vx) * 26; t.state = t.alive ? 'hurt' : t.state; t.stun = Math.max(t.stun || 0, 0.3); }
+        if (!ef.owner.isPlayer && g.spirit && Math.abs(g.spirit.x - ef.x) < 30 && Math.abs(g.spirit.y - ef.y) < 26) hitSpirit();
+        break;
+      }
+      case 'orbit': {
+        const an = ef.anchor, a = ef.t * 6.5;
+        ef.x = an.x + Math.cos(a) * 72; ef.y = an.y + Math.sin(a) * 20; ef.z = 50;
+        for (const t of foes) {
+          if (Math.abs(t.x - ef.x) > 36 || Math.abs(t.y - ef.y) > 24 || (ef.cd.get(t) || 0) > g.t) continue;
+          ef.cd.set(t, g.t + 0.45);
+          if (!damage(t, ef.base * 0.6, ef.from, { kb: 90 })) continue;
+          if (ef.id === 3) {
+            const n = (ef.cnt.get(t) || 0) + 1; ef.cnt.set(t, n);
+            if (n === 3 && t.alive) { t.state = 'hurt'; t.stun = 1.5; popup(t.x, t.y - 130, 'ATORDOADO', '#ffd25d', 13); }
+          } else if (ef.id === 17) {
+            const other = foes.find(o => o !== t && o.alive && Math.hypot(o.x - t.x, o.y - t.y) < 230);
+            if (other) { spawnBolt(t.x, t.y - 50, other.x, other.y - 50, '#8dff6a'); damage(other, ef.base * 0.5, ef.from, { kb: 40 }); }
+          }
+        }
+        if (ef.anchor.isPlayer && g.spirit) ef.t = ef.life;
+        break;
+      }
+      case 'vortex':
+        for (const t of foes) {
+          const dx = ef.x - t.x, dy = ef.y - t.y;
+          if (Math.hypot(dx, dy * 1.6) < 240 && (t.alive || !t.isPlayer)) { if (!t.boss) { t.x += Math.sign(dx) * Math.min(Math.abs(dx), 150 * dt); t.y += Math.sign(dy) * Math.min(Math.abs(dy), 60 * dt); } }
+        }
+        ef.tick -= dt;
+        if (ef.tick <= 0) { ef.tick = 0.3; for (const t of foes) if (Math.hypot(t.x - ef.x, (t.y - ef.y) * 1.6) < 90) damage(t, ef.base * 0.25, ef.from, { kb: 0, stun: 0.35 }); }
+        if (ef.id === 9 && ef.t >= ef.life - dt) {
+          ring(ef.x, ef.y, '#7dffd8', 170, 0.5); g.shake = 9; SFX.heavy();
+          for (const t of foes) if (Math.hypot(t.x - ef.x, (t.y - ef.y) * 1.6) < 150) damage(t, ef.base * 2, ef.from, { kb: 300, knockdown: true, heavy: true });
+        }
+        break;
+      case 'heal': {
+        const want = Math.min(3, Math.floor(ef.t / 0.4) + 1), an = ef.anchor;
+        while (ef.pulses < want) {
+          ef.pulses++;
+          if (an.isPlayer && g.spirit) break;
+          const h = Math.round(an.maxHp * 0.12); an.hp = Math.min(an.maxHp, an.hp + h);
+          popup(an.x, an.y - 140, '+' + h, '#8dff6a', 15); fx('cura', an.x, an.y, 60, 0.5); SFX.heal();
+          if (an.isPlayer) for (const o of g.mobjs) if (o.kind === 'viajante' && !o.done && Math.abs(o.x - an.x) < 140) cureTraveler(o);
+        }
+        break;
+      }
+      case 'shield':
+        if (ef.t >= ef.life - dt || (ef.owner.isPlayer && g.spirit)) {
+          const ab = g.shield && g.shield.owner === ef.owner ? g.shield.absorbed : 0;
+          if (ef.owner.isPlayer) g.shield = null;
+          ring(ef.anchor.x, ef.anchor.y, '#7dffd8', 190, 0.5); g.shake = 7;
+          for (const t of foes) if (Math.hypot(t.x - ef.anchor.x, (t.y - ef.anchor.y) * 1.6) < 175) damage(t, ef.base * clamp(1 + ab / 20, 1, 3), ef.from, { kb: 300, knockdown: true, heavy: true });
+          ef.t = ef.life;
+        }
+        break;
+    }
+  }
+  g.effects = g.effects.filter(ef => ef.t < ef.life);
+}
+function drawEffect(ef) {
+  const g = game, img = IMG.mag[ef.id], cx = g.camX;
+  const fr3 = (t, life, a = 0.1, b = 0.15) => t < a ? 1 : (t > life - b ? 3 : 2);
+  switch (ef.type) {
+    case 'trail': drawSprite(img, 'mg1', 3, ef.x - cx, ef.y - 6, 0.22, 1, { alpha: clamp(1 - ef.t / ef.life, 0, 1) * 0.8 }, 192, 96, 96); break;
+    case 'proj':
+      if (ef.rock) { ctx.fillStyle = '#8a6a44'; ctx.beginPath(); ctx.arc(ef.x - cx, ef.y - ef.z - Math.sin(ef.t * 12) * 6, 7, 0, Math.PI * 2); ctx.fill(); break; }
+      drawSprite(img, 'mg' + ef.id, fr3(ef.t, ef.life), ef.x - cx, ef.y - ef.z, 0.5, Math.sign(ef.vx) || 1, {}, 192, 96, 96); break;
+    case 'orbit': drawSprite(img, 'mg' + ef.id, 2, ef.x - cx, ef.y - ef.z, 0.32, 1, { rot: ef.t * 8 }, 192, 96, 96); break;
+    case 'vortex': drawSprite(img, 'mg' + ef.id, fr3(ef.t, ef.life, 0.15, 0.2), ef.x - cx, ef.y - 50, 0.6, 1, { rot: Math.sin(ef.t * 6) * 0.1 }, 192, 96, 96); break;
+    case 'heal': drawSprite(img, 'mg' + ef.id, Math.min(3, 1 + Math.floor(ef.t / ef.life * 3)), ef.anchor.x - cx, ef.anchor.y - 50, 0.55, 1, { alpha: 0.9 }, 192, 96, 96); break;
+    case 'shield': drawSprite(img, 'mg' + ef.id, 2, ef.anchor.x - cx, ef.anchor.y - 55, 0.62, 1, { alpha: 0.45 + 0.2 * Math.sin(ef.t * 10) }, 192, 96, 96); break;
+    case 'bolt': {
+      ctx.strokeStyle = ef.col; ctx.globalAlpha = clamp(1 - ef.t / ef.life, 0, 1); ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(ef.x1 - cx, ef.y1);
+      for (let i = 1; i <= 6; i++) { const k = i / 6; ctx.lineTo(lerp(ef.x1, ef.x2, k) - cx + (i < 6 ? rand(-9, 9) : 0), lerp(ef.y1, ef.y2, k) + (i < 6 ? rand(-9, 9) : 0)); }
+      ctx.stroke(); ctx.globalAlpha = 1; break;
+    }
+  }
+}
+function effectY(ef) { return ef.type === 'bolt' ? Math.max(ef.y1, ef.y2) : ef.anchor ? ef.anchor.y + 2 : ef.y; }
+
+// ---------------------------------------------------------------- objetos de missão na cena
+function activateObj(o) {
+  const g = game; if (o.done) return;
+  o.done = true; o.t = 0;
+  switch (o.kind) {
+    case 'gerador': case 'terminal': burst(o.x, o.y, 70, '#9fe6ff', 16, 200, 3, 0.6); SFX.quest(); break;
+    case 'braseiro': burst(o.x, o.y, 60, '#ff8a3d', 18, 160, 3, 0.7); SFX.special(); break;
+    case 'selo': ring(o.x, o.y, '#7dffd8', 90, 0.6); SFX.quest(); break;
+    case 'marca': ring(o.x, o.y, '#ffd25d', 60, 0.5); SFX.coin(); break;
+    case 'bau': SFX.chest(); for (let i = 0; i < 3; i++) dropItem(o.x + rand(-20, 30), o.y + 10, 'moeda'); break;
+    case 'portal': SFX.possess(); break;
+    case 'mercador': SFX.quest(); g.coins += 3; popup(o.x, o.y - 140, 'Entregue! +3 moedas', '#ffd25d', 14); break;
+  }
+  mEvent(o.ev, { id: o.mid });
+}
+function cureTraveler(o) {
+  if (o.done) return;
+  activateObj(o); fx('cura', o.x, o.y, 40, 0.5); SFX.heal();
+  popup(o.x, o.y - 120, 'Obrigado, viajante de almas!', '#8dff6a', 13);
+}
+function hitMissionObjs(a, reach) {
+  for (const o of game.mobjs) {
+    if (o.done || !['gerador', 'terminal', 'braseiro', 'selo', 'bau'].includes(o.kind)) continue;
+    const dx = (o.x - a.x) * a.facing;
+    if (dx > -20 && dx < reach + 10 && Math.abs(o.y - a.y) < 46) activateObj(o);
+  }
+}
+function updateMissionObjects(dt) {
+  const g = game; if (g.spirit) return;
+  const p = g.player;
+  for (const o of g.mobjs) {
+    o.t += dt;
+    if (o.done) continue;
+    const near = Math.abs(o.x - p.x) < 60 && Math.abs(o.y - p.y) < 34;
+    if (o.kind === 'portal' && near && p.state !== 'power') {
+      activateObj(o);
+      const to = clamp(p.x + 280, g.camX + 40, g.locked ? g.camX + W - 40 : g.length - 60);
+      burst(p.x, p.y, 50, '#9fe6ff', 20, 200, 3, 0.5); p.x = to; burst(p.x, p.y, 50, '#9fe6ff', 20, 200, 3, 0.5);
+      p.invul = Math.max(p.invul, 0.4);
+    }
+    if (o.kind === 'mercador' && near && g.pkg) { g.pkg = false; activateObj(o); }
+    if (o.kind === 'viajante' && near && pressed.attack) {
+      if (g.potions > 0) { g.potions--; cureTraveler(o); }
+      else popup(o.x, o.y - 110, 'Precisa de uma poção', '#ffb0b0', 12);
+    }
+  }
+}
+function drawMObj(o) {
+  const g = game, x = o.x - g.camX;
+  const bob = Math.sin(g.t * 4 + o.x) * 3;
+  switch (o.kind) {
+    case 'gerador': case 'terminal':
+      drawAtlas('decoracao', o.kind, x, o.y, 0.5, o.done ? { tint: '#7dffd8', tintA: 0.25 + 0.15 * Math.sin(g.t * 6) } : { tint: '#101020', tintA: 0.45 });
+      if (!o.done) drawAtlas('interface', 'soco', x, o.y - 120 + bob, 0.14);
+      break;
+    case 'braseiro':
+      drawAtlas('decoracao', 'braseiro', x, o.y, 0.5, o.done ? {} : { tint: '#1a1020', tintA: 0.6 });
+      if (o.done && Math.random() < 0.5) particles.push({ x: o.x + rand(-8, 8), y: o.y, z: rand(60, 75), vx: 0, vy: 0, vz: rand(30, 60), g: 0, life: 0.5, max: 0.5, col: Math.random() < 0.5 ? '#ffb13b' : '#ff5d2b', size: 3 });
+      if (!o.done) drawAtlas('interface', 'soco', x, o.y - 110 + bob, 0.14);
+      break;
+    case 'selo': {
+      const fr = o.done ? Math.min(3, Math.floor(o.t * 9)) : 0;
+      ctx.save(); ctx.translate(x, o.y - 6); ctx.scale(1, 0.45);
+      drawSprite(IMG.sig.selo, 'sselo', fr, 0, 0, 0.6, 1, {}, 128, 64, 64);
+      ctx.restore();
+      if (!o.done) drawAtlas('interface', 'soco', x, o.y - 60 + bob, 0.12);
+      break;
+    }
+    case 'marca':
+      ctx.fillStyle = o.done ? 'rgba(255,210,93,0.25)' : `rgba(255,210,93,${0.35 + 0.2 * Math.sin(g.t * 6)})`;
+      ctx.beginPath(); ctx.ellipse(x, o.y, 30, 9, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffd25d'; ctx.lineWidth = 2; ctx.stroke();
+      if (!o.done) drawAtlas('interface', 'cima', x, o.y - 40 + bob, 0.14);
+      break;
+    case 'portal': {
+      const fr = o.done ? 3 : 2 + Math.floor(g.t * 6) % 2;
+      drawAtlas('objetos', 'portal' + fr, x, o.y + 6, 0.38, { alpha: o.done ? 0.45 : 1 });
+      break;
+    }
+    case 'bau':
+      drawAtlas('objetos', 'bau' + (o.done ? Math.min(3, Math.floor(o.t * 6)) : 0), x, o.y + 4, 0.34);
+      if (!o.done) drawAtlas('interface', 'soco', x, o.y - 70 + bob, 0.12);
+      break;
+    case 'mercador':
+      drawAtlas('npcs', 'mercador', x, o.y, 0.5);
+      if (!o.done) { drawAtlas('itens', 'bolsa', x, o.y - 130 + bob, 0.2); if (g.pkg) text('entregue o pacote', x, o.y - 100, { size: 11, align: 'center', color: '#ffd25d' }); }
+      break;
+    case 'viajante':
+      if (o.done) drawAtlas('npcs', 'viajante', x, o.y, 0.5);
+      else {
+        drawAtlas('npcs', 'viajante', x + 52, o.y - 18, 0.5, { rot: -Math.PI / 2, tint: '#3a2048', tintA: 0.35 });
+        drawAtlas('itens', 'pocao_vermelha', x, o.y - 80 + bob, 0.18);
+      }
+      break;
+  }
 }
 
 // ---------------------------------------------------------------- especiais e eco
@@ -811,6 +1416,15 @@ function useEco() {
   if (!id) { popup(p.x, p.y - 130, 'nenhuma alma na corrente', '#bbb', 12); return; }
   if (g.ecoCd > 0) { popup(p.x, p.y - 130, `Eco em ${g.ecoCd.toFixed(1)}s`, '#bbb', 12); return; }
   const h = heroById(id);
+  if (hasPower(id) && IMG.mov[id]) {
+    // a alma liberada usa o próprio poder
+    const P = POWER_BY_ID[id];
+    g.ecoCd = Math.max(ECO_CD, P.cd);
+    const gh = { heroId: id, f: h.f, x: p.x - p.facing * 16, y: p.y, z: 0, vz: 0, facing: p.facing, t: 0, isPlayer: true, isGhost: true, power: true, scale: p.scale };
+    startPower(gh); g.ghosts.push(gh);
+    SFX.eco(); popup(p.x, p.y - 150, `ECO: ${P.poder}`, '#cfc4ff', 15);
+    return;
+  }
   g.ecoCd = ECO_CD;
   g.ghosts.push({ heroId: id, f: h.f, x: p.x - p.facing * 16, y: p.y, facing: p.facing, t: 0, hit: new Set(), isPlayer: true, isGhost: true,
     dmg: playerDmg(CLASSES[h.c].dano * 1.6) });
@@ -821,6 +1435,11 @@ function updateGhosts(dt) {
   const g = game;
   for (const gh of g.ghosts) {
     gh.t += dt;
+    if (gh.power) {
+      powerTick(gh, dt);
+      if (Math.random() < 0.6) particles.push({ x: gh.x + rand(-14, 14), y: gh.y, z: rand(20, 100), vx: 0, vy: 0, vz: 10, g: 0, life: 0.4, max: 0.4, col: '#b9a7ff', size: 3 });
+      continue;
+    }
     if (gh.t < 0.45) gh.x += gh.facing * 330 * dt;
     if (Math.random() < 0.8) particles.push({ x: gh.x + rand(-14, 14), y: gh.y, z: rand(20, 100), vx: -gh.facing * 40, vy: 0, vz: 10, g: 0, life: 0.4, max: 0.4, col: '#b9a7ff', size: 3 });
     if (gh.t > 0.06 && gh.t < 0.45) {
@@ -837,7 +1456,7 @@ function updateGhosts(dt) {
       hitProps(gh, 85);
     }
   }
-  g.ghosts = g.ghosts.filter(gh => gh.t < 0.6);
+  g.ghosts = g.ghosts.filter(gh => gh.power ? (gh.t < gh.pw.P.dur + 0.3 || gh.pw.air) : gh.t < 0.6);
 }
 
 // ---------------------------------------------------------------- update da partida
@@ -855,6 +1474,8 @@ function updateStage(dt) {
   for (const q of g.queued) { q.t -= dt; if (q.t <= 0 && !q.done) { q.done = true; q.fn(); } }
   g.queued = g.queued.filter(q => !q.done);
   g.ecoCd = Math.max(0, g.ecoCd - dt * (hasRes('exorcismo') ? 2 : 1));
+  g.powerCd = Math.max(0, g.powerCd - dt); g.scarab = Math.max(0, g.scarab - dt); g.parryT -= dt;
+  g.streakT -= dt; if (g.streakT <= 0) g.streak = 0;
 
   if (g.spirit) updateSpirit(dt); else updatePlayer(dt);
   if (g.over && scene !== 'stage') return;
@@ -895,11 +1516,14 @@ function updateStage(dt) {
   let attackers = g.enemies.filter(e => e.state === 'windup' || e.state === 'attack').length;
   for (const e of g.enemies) if (updateEnemy(e, dt, attackers)) attackers++;
   g.enemies = g.enemies.filter(e => {
-    if (e.state === 'ko' && e.koTime <= 0) { if (e.minion) fx('poeira', e.x, e.y, 20, 0.55); return false; }
+    if (e.state === 'dead') return false;
+    if (e.state === 'ko' && e.koTime <= 0) { dissolve('h' + e.heroId, e.x, e.y, e.scale, e.facing); SFX.dissolve(); return false; }
     return !(e.state === 'leave' && (e.x < g.camX - 150 || e.x > g.camX + W + 150));
   });
 
   updateGhosts(dt);
+  updateEffects(dt);
+  updateMissionObjects(dt);
 
   // projéteis
   for (const pr of g.projectiles) {
@@ -920,7 +1544,7 @@ function updateStage(dt) {
     if (it.z > 0 || it.vz > 0) { it.vz -= 600 * dt; it.z += it.vz * dt; if (it.z < 0) { it.z = 0; it.vz = 0; } }
     if (!g.spirit && it.t > 0.4 && Math.abs(it.x - g.player.x) < 30 && Math.abs(it.y - g.player.y) < 22) collect(it);
   }
-  g.pickups = g.pickups.filter(it => it.t < 14);
+  g.pickups = g.pickups.filter(it => it.t < 14 || (it.keep && it.t < 90));
 
   for (const pr of g.props) if (pr.hp <= 0) { pr.t += dt; if (pr.t > 0.25) pr.frame = 3; }
   updateGuard(dt);
@@ -943,6 +1567,14 @@ function updateStage(dt) {
 function collect(it) {
   const g = game, p = g.player;
   it.t = 99;
+  if (it.kind === 'missao') {
+    SFX.coin(); burst(it.x, it.y, 30, '#9fe6ff', 8, 120, 3, 0.4);
+    mEvent(it.ev, { id: it.mid || ('e' + Math.random()) }); return;
+  }
+  if (it.kind === 'pacote') { g.pkg = true; SFX.quest(); showTip('Pacote recolhido! Leve até o mercador no fim da rua.', 4, true); return; }
+  if (it.kind === 'pocao' && missionsHere().some(m => m.ev === 'curar_aliado')) {
+    g.potions++; SFX.coin(); popup(p.x, p.y - 140, 'Poção guardada (para os viajantes)', '#ff9b9b', 13); return;
+  }
   if (it.kind === 'moeda') { g.coins++; popup(p.x, p.y - 140, '+1 moeda', '#ffd25d', 13); SFX.coin(); return; }
   const h = Math.round(p.maxHp * (it.kind === 'pocao' ? 0.4 : 0.18));
   p.hp = Math.min(p.maxHp, p.hp + h); popup(p.x, p.y - 140, '+' + h, '#8dff6a'); fx('cura', p.x, p.y, 60, 0.45); SFX.heal();
@@ -962,7 +1594,7 @@ function updateGuard(dt) {
   const nearChest = Math.abs(p.x - gd.chestX) < 60 && Math.abs(p.y - gd.y) < 40;
   if (nearChest && (pressed.attack || pressed.possess)) {
     if (needMet(r.npc.need, souls())) {
-      gd.opened = true; gd.chestT = 0;
+      gd.opened = true; gd.chestT = 0; mEvent('abrir_bau', { id: 'guard' });
       SFX.chest(); g.queued.push({ t: 0.3, fn: () => SFX.quest() });
       p.hp = p.maxHp; g.fury = 100; g.coins += 5;
       fx('cura', p.x, p.y, 60, 0.55);
@@ -979,6 +1611,7 @@ function updatePlayer(dt) {
   p.t += dt; p.anim += dt;
   p.cool -= dt; p.invul -= dt; p.flash = Math.max(0, p.flash - dt * 6); p.comboT -= dt;
   p.ghostHp = lerp(p.ghostHp, p.hp, dt * 3);
+  if (p.reborn > 0) p.reborn -= dt;
   if (p.state === 'dead') return;
 
   // apodrecimento
@@ -993,7 +1626,11 @@ function updatePlayer(dt) {
 
   if (p.z > 0 || p.vz > 0) {
     p.vz -= 1150 * dt; p.z += p.vz * dt;
-    if (p.z <= 0) { p.z = 0; p.vz = 0; p.land = 0.12; SFX.land(); fx('poeira', p.x, p.y, 8, 0.35); if (p.state === 'jump' || p.state === 'airatk') p.state = 'idle'; }
+    if (p.z <= 0) {
+      p.z = 0; p.vz = 0; p.land = 0.12; SFX.land(); fx('poeira', p.x, p.y, 8, 0.35);
+      if (p.state === 'jump' || p.state === 'airatk') p.state = 'idle';
+      for (const o of g.mobjs) if (o.kind === 'marca' && !o.done && Math.abs(o.x - p.x) < 40 && Math.abs(o.y - p.y) < 22) activateObj(o);
+    }
   }
   if (p.land > 0) p.land -= dt;
 
@@ -1015,12 +1652,38 @@ function updatePlayer(dt) {
         }
       }
       if (pressed.special && !air) {
-        if (g.fury >= specCost) { g.fury -= specCost; useSpecial(p, false); }
+        if (hasPower(p.heroId) && IMG.mov[p.heroId]) {
+          if (g.powerCd <= 0) { g.powerCd = POWER_BY_ID[p.heroId].cd; startPower(p); }
+          else popup(p.x, p.y - 130, `${POWER_BY_ID[p.heroId].poder} em ${g.powerCd.toFixed(1)}s`, '#bbb', 12);
+        } else if (g.fury >= specCost) { g.fury -= specCost; useSpecial(p, false); }
         else popup(p.x, p.y - 130, `fúria insuficiente (${specCost})`, '#bbb', 12);
       }
       if (pressed.eco) useEco();
+      if (pressed.guard && !air && p.state !== 'power') {
+        if (Math.hypot(ax.x, ax.y) > 0.5) {
+          p.state = 'dodge'; p.t = 0; p.dodgeHit = false; p.dodgeDir = { x: ax.x, y: ax.y };
+          if (Math.abs(ax.x) > 0.1) p.facing = Math.sign(ax.x);
+          SFX.jump();
+        } else { p.state = 'guard'; p.t = 0; p.guardT = 0; }
+      }
       break;
     }
+    case 'guard':
+      p.guardT += dt;
+      if (!keys.guard) p.state = 'idle';
+      if (pressed.attack) { p.state = 'idle'; p.cool = 0; }
+      break;
+    case 'dodge': {
+      const dd = p.dodgeDir;
+      p.x += dd.x * 430 * dt; p.y += dd.y * 230 * dt;
+      if (Math.random() < 0.8) particles.push({ x: p.x - p.facing * 10, y: p.y, z: rand(10, 80), vx: 0, vy: 0, vz: 0, g: 0, life: 0.25, max: 0.25, col: FACTIONS[p.faction].cor, size: 3 });
+      if (p.t > 0.3) { p.state = 'idle'; p.cool = 0.12; }
+      break;
+    }
+    case 'power':
+      powerTick(p, dt);
+      if (p.t >= p.pw.P.dur && !p.pw.air) p.state = 'idle';
+      break;
     case 'attack': {
       if (!p.hitDone && p.t >= 0.06) {
         p.hitDone = true;
@@ -1048,7 +1711,7 @@ function updatePlayer(dt) {
       break;
     }
     case 'cast': if (p.t > 0.3) p.state = 'idle'; break;
-    case 'hurt': p.stun -= dt; if (p.stun <= 0) p.state = 'idle'; break;
+    case 'hurt': p.stun -= dt; if (p.stun <= 0) p.state = (keys.guard ? 'guard' : 'idle'); p.guardT = 1; break;
     case 'down': if (p.z <= 0 && p.t > 0.7) p.state = 'idle'; break;
   }
   p.x += p.vx * dt; p.vx *= Math.pow(0.0008, dt);
@@ -1064,6 +1727,7 @@ function updatePlayer(dt) {
 }
 
 function hitProps(a, reach) {
+  hitMissionObjs(a, reach);
   for (const pr of game.props) {
     if (pr.hp <= 0) continue;
     const dx = (pr.x - a.x) * a.facing;
@@ -1072,6 +1736,7 @@ function hitProps(a, reach) {
       if (pr.hp === 1) pr.frame = 1;
       else {
         pr.frame = 2; pr.t = 0;
+        mEvent(pr.type === 'caixa' ? 'quebrar_caixa' : 'quebrar_barril');
         const roll = Math.random();
         dropItem(pr.x, pr.y + 6, roll < 0.45 ? 'moeda' : roll < 0.85 ? 'comida' : 'pocao');
       }
@@ -1084,6 +1749,7 @@ function updateSpirit(dt) {
   s.t -= dt; s.invul -= dt;
   const ax = inputAxis(), band = g.region.band;
   s.x += ax.x * 230 * dt; s.y += ax.y * 150 * dt;
+  s.vxs = ax.x * 230; if (Math.abs(ax.x) > 0.1) s.face = Math.sign(ax.x);
   s.y = clamp(s.y, band[0], band[1]);
   s.x = clamp(s.x, g.camX + 20, g.camX + W - 20);
   if (Math.random() < 0.6) particles.push({ x: s.x + rand(-6, 6), y: s.y, z: 40 + rand(-6, 6), vx: rand(-20, 20), vy: 0, vz: rand(10, 40), g: 0, life: 0.6, max: 0.6, col: '#b9a7ff', size: 3 });
@@ -1132,7 +1798,12 @@ function updateEnemy(e, dt, attackers) {
       if (isNeutral) { neutralWander(e, dt); break; }
       if (e.boss) {
         e.specialCd -= dt;
-        if (e.specialCd <= 0 && Math.abs(tgt.x - e.x) < 260 && !g.spirit) { e.specialCd = rand(5, 7); e.facing = Math.sign(tgt.x - e.x) || 1; useSpecial(e, true); break; }
+        if (e.specialCd <= 0 && Math.abs(tgt.x - e.x) < 260 && !g.spirit) {
+          e.specialCd = rand(5, 7); e.facing = Math.sign(tgt.x - e.x) || 1;
+          if (IMG.mov[e.heroId]) { startPower(e); popup(e.x, e.y - 150, POWER_BY_ID[e.heroId].poder, '#ffb0b0', 14); }
+          else useSpecial(e, true);
+          break;
+        }
       }
       let side = e.prefSide || (e.x < tgt.x ? -1 : 1);
       if (tgt.x + side * 70 < g.camX + 30 || tgt.x + side * 70 > g.camX + W - 30) side = -side;
@@ -1172,6 +1843,10 @@ function updateEnemy(e, dt, attackers) {
       if (e.t > (e.boss ? 0.35 : 0.6)) { e.state = 'idle'; e.cool = rand(0.6, 1.4) * (e.boss ? 0.5 : 1); }
       break;
     case 'cast': if (e.t > 0.4) e.state = 'idle'; break;
+    case 'power':
+      powerTick(e, dt);
+      if (e.t >= e.pw.P.dur && !e.pw.air) { e.state = 'recover'; e.t = 0; }
+      break;
     case 'dash':
       e.x += e.facing * 600 * dt;
       if (!g.spirit && !e.hitSet.has(g.player) && Math.abs(g.player.x - e.x) < 50 && Math.abs(g.player.y - e.y) < 28) {
@@ -1207,16 +1882,18 @@ function finishStage(win, reason) {
   if (win && !save.cleared.includes(r.i)) {
     const before = REGIONS.filter(isUnlocked).map(o => o.i);
     save.cleared.push(r.i);
-    REGIONS.forEach(o => { if (isUnlocked(o) && !before.includes(o.i)) newly.push(o.nome); });
+    REGIONS.forEach(o => { if (isUnlocked(o) && !before.includes(o.i)) newly.push(o.i); });
   }
   save.coins += g.coins;
   persist();
   win ? SFX.win() : SFX.lose();
   if (win) burst(g.player.x, g.player.y, 50, '#9c8cff', 40, 300, 4, 1);
   resultData = { win, reason, region: r, possessed: g.possessed, marks: g.marks.slice(), res: g.res.slice(), chain: g.chain.slice(),
-    time: g.t, newly, coins: g.coins, chest: g.guard.opened };
+    time: g.t, newlyI: newly, coins: g.coins, chest: g.guard.opened, maxStreak: g.maxStreak };
+  if (win) { save.lastWin = Object.assign({}, resultData, { region: undefined, ri: r.i }); persist(); }
+  resultView = 'rotas';
   setMusic('08_mapa');
-  setTimeout(() => { scene = 'result'; sceneT = 0; }, win ? 500 : 900);
+  setTimeout(() => { if (game === g && scene === 'stage') { scene = 'result'; sceneT = 0; } }, win ? 500 : 900);
 }
 
 // ---------------------------------------------------------------- desenho da partida
@@ -1233,10 +1910,13 @@ function drawStage() {
   for (const d of g.decor) if (vis(d.x)) D.push({ y: d.y, d: () => drawAtlas('decoracao', d.name, d.x - g.camX, d.y, 0.5) });
   for (const pr of g.props) if (vis(pr.x)) D.push({ y: pr.y, d: () => drawAtlas('objetos', pr.type + pr.frame, pr.x - g.camX, pr.y, 0.36, { alpha: pr.frame === 3 ? Math.max(0, 1 - pr.t / 3) : 1 }) });
   for (const it of g.pickups) D.push({ y: it.y, d: () => drawPickup(it) });
+  for (const o of g.mobjs) if (vis(o.x)) D.push({ y: o.kind === 'marca' || o.kind === 'selo' ? o.y - 40 : o.y, d: () => drawMObj(o) });
+  for (const ef of g.effects) D.push({ y: effectY(ef) + 3, d: () => drawEffect(ef) });
+  for (const d of dissolves) D.push({ y: d.y, d: () => drawSprite(IMG.dis[d.key], 'd' + d.key, d.rev ? 15 - Math.floor(d.t * d.fps) : Math.floor(d.t * d.fps), d.x - g.camX, d.y, d.scale, d.facing, {}, 256, 128, 216, 4) });
   if (vis(g.guard.x)) D.push({ y: g.guard.y, d: drawGuard });
   for (const c of g.corpses) D.push({ y: c.y, d: () => drawHero(c.heroId, 0, c.x - g.camX + c.facing * 86 * c.scale, c.y - 34 * c.scale, c.scale, c.facing, { rot: -Math.PI / 2 * c.facing, alpha: 1 - c.t / 2, tint: '#2a1838', tintA: 0.7 }) });
   for (const e of g.enemies) D.push({ y: e.y, d: () => drawFighter(e) });
-  if (!g.spirit && g.player.state !== 'dead') D.push({ y: g.player.y, d: () => drawFighter(g.player) });
+  if (!g.spirit && g.player.state !== 'dead' && !(g.player.reborn > 0)) D.push({ y: g.player.y, d: () => drawFighter(g.player) });
   for (const gh of g.ghosts) D.push({ y: gh.y + 1, d: () => drawGhost(gh) });
   for (const pr of g.projectiles) D.push({ y: pr.y, d: () => drawProjectile(pr) });
   if (g.portal) D.push({ y: g.portal.y - 10, d: drawPortal });
@@ -1246,7 +1926,10 @@ function drawStage() {
   for (const d of D) d.d();
   if (g.spirit) drawSpirit();
 
-  for (const f of fxs) drawSprite(IMG.fx[f.name], 'f' + f.name, Math.min(3, Math.floor(f.t * 12)), f.x - g.camX, f.y - f.z, f.scale, 1, {}, 192, 96, 96);
+  for (const f of fxs) {
+    const fr = f.from !== undefined ? Math.min(3, f.from + Math.floor(f.t / f.dur * (4 - f.from))) : Math.min(3, Math.floor(f.t * 12));
+    drawSprite(f.img, f.key, fr, f.x - g.camX, f.y - f.z, f.scale, f.facing, {}, 192, 96, 96);
+  }
   for (const p of particles) {
     const a = clamp(p.life / p.max, 0, 1);
     if (p.ring) {
@@ -1307,7 +1990,11 @@ function drawFighter(f) {
     ctx.beginPath(); ctx.ellipse(sx, f.y - 8, 70 * sc / BASE_SCALE, 22 * sc / BASE_SCALE, 0, 0, Math.PI * 2); ctx.fill();
   }
   const [img, key, fr] = pose(f);
+  if (f.state === 'guard') { ctx.strokeStyle = `rgba(93,255,168,${f.guardT < 0.22 ? 0.9 : 0.4})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(sx + f.facing * 30 * sc / BASE_SCALE, sy - 60 * sc / BASE_SCALE, 14, 46 * sc / BASE_SCALE, 0, 0, Math.PI * 2); ctx.stroke(); }
+  if (f.state === 'dodge') drawSprite(img, key, fr, sx - f.facing * 22, sy, sc, f.facing, { alpha: 0.3, tint: FACTIONS[f.faction].cor, tintA: 0.6 });
   drawSprite(img, key, fr, sx + ox, sy + oy, sc, f.facing, { rot, alpha, flash: f.flash, tint, tintA, qx, qy });
+  if (f.state === 'power') drawAttachedMagic(f, sx, sy, sc);
+  if (f.isPlayer && game.scarab > 0) drawSprite(IMG.mag[20], 'mg20', 2, sx, sy - 150 * sc / BASE_SCALE + Math.sin(game.t * 4) * 3, 0.16, 1, { alpha: 0.85 }, 192, 96, 96);
   if (f.state === 'ko' && g.possessTarget === f) {
     const by = f.y - 70 - Math.sin(g.t * 5) * 4;
     roundRect(sx - 44, by - 14, 88, 22, 8, 'rgba(60,20,100,0.9)', '#b36bff');
@@ -1319,7 +2006,21 @@ function drawFighter(f) {
     if (neutral) text('●', sx, y - 6, { size: 12, color: FACTIONS[f.faction].cor, align: 'center' });
   }
 }
+// magia presa ao corpo durante avanços
+function drawAttachedMagic(c, sx, sy, sc) {
+  const P = c.pw && c.pw.P; if (!P) return;
+  const k = c.t / P.dur;
+  if (P.tipo === 'avance' && k >= PH.impulso && k < PH.retorno) drawSprite(IMG.mag[P.id], 'mg' + P.id, 2, sx + c.facing * 26, sy - 50 * sc / BASE_SCALE, 0.5, c.facing, { alpha: 0.9 }, 192, 96, 96);
+  if (k < PH.ativar) drawSprite(IMG.mag[P.id], 'mg' + P.id, 0, sx + c.facing * 34 * sc / BASE_SCALE, sy - 62 * sc / BASE_SCALE, 0.35, c.facing, { alpha: 0.9 }, 192, 96, 96);
+}
 function drawGhost(gh) {
+  if (gh.power) {
+    const P = gh.pw.P, k = gh.t / P.dur, fr = k < PH.impulso ? 0 : k < PH.ativar ? 1 : k < PH.retorno ? 2 : 3;
+    const a = gh.t > P.dur ? Math.max(0, 1 - (gh.t - P.dur) / 0.3) : 0.85;
+    drawSprite(IMG.mov[gh.heroId], 'v' + gh.heroId, fr, gh.x - game.camX, gh.y - gh.z, gh.scale, gh.facing, { alpha: a, tint: '#b9a7ff', tintA: 0.55 });
+    drawAttachedMagic(gh, gh.x - game.camX, gh.y - gh.z, gh.scale);
+    return;
+  }
   const fr = gh.t < 0.08 ? 1 : gh.t < 0.45 ? 2 : 3;
   const a = gh.t > 0.45 ? Math.max(0, 1 - (gh.t - 0.45) / 0.15) : 0.85;
   drawSprite(IMG.atk[gh.heroId], 'a' + gh.heroId, fr, gh.x - game.camX, gh.y, BASE_SCALE, gh.facing, { alpha: a, tint: '#b9a7ff', tintA: 0.62 });
@@ -1357,7 +2058,10 @@ function drawSpirit() {
   const grd = ctx.createRadialGradient(x, y, 2, x, y, r);
   grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(0.25, 'rgba(210,195,255,0.9)'); grd.addColorStop(0.6, 'rgba(140,100,255,0.45)'); grd.addColorStop(1, 'rgba(120,80,255,0)');
   ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI * 2); ctx.stroke();
+  if (IMG.sig.espirito) {
+    const dir = Math.abs(s.vxs || 0) > 5 ? Math.sign(s.vxs) : (s.face || 1);
+    drawSprite(IMG.sig.espirito, 'sesp', Math.floor(g.t * 8) % 4, x, y, 0.62, -dir, {}, 128, 64, 64);
+  } else { ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI * 2); ctx.stroke(); }
   text('VOCÊ', x, y - 30, { size: 11, align: 'center', color: '#efe6ff' });
 }
 function drawProjectile(pr) {
@@ -1368,9 +2072,10 @@ function drawProjectile(pr) {
 }
 function drawPickup(it) {
   const x = it.x - game.camX, y = it.y - 16 - it.z - (it.z === 0 ? Math.sin(it.t * 4) * 3 : 0);
-  ctx.globalAlpha = it.t > 11 ? ((Math.floor(it.t * 8) % 2) ? 0.3 : 1) : 1;
+  ctx.globalAlpha = it.t > 11 && !it.keep ? ((Math.floor(it.t * 8) % 2) ? 0.3 : 1) : 1;
   ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(x, it.y, 10, 3, 0, 0, Math.PI * 2); ctx.fill();
-  drawAtlas('itens', it.sprite, x, y, 0.24);
+  drawAtlas(it.atlas || 'itens', it.sprite, x, y, 0.24);
+  if (it.kind === 'missao' || it.kind === 'pacote') { ctx.globalAlpha = 0.5 + 0.3 * Math.sin(it.t * 6); ctx.strokeStyle = '#9fe6ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
   ctx.globalAlpha = 1;
 }
 
@@ -1383,17 +2088,21 @@ function drawStageHUD() {
     bar(22, 44, 276, 12, g.spirit.t / g.spirit.max, pulse);
     text(`${g.spirit.t.toFixed(1)}s para possuir um corpo`, 22, 74, { size: 12, color: '#d8ccff', weight: 600 });
   } else {
-    ctx.save(); ctx.beginPath(); ctx.rect(16, 16, 58, 62); ctx.clip();
-    drawHero(p.heroId, 0, 45, 128, 0.62, 1);
-    ctx.restore();
+    drawPortrait(p.heroId, 16, 16, 60);
     const F = FACTIONS[p.faction];
     text(p.hero.nome, 82, 32, { size: 15 });
     text(`${F.nome} · ${p.cls.nome}`, 82 + ctx.measureText(p.hero.nome).width + 8, 32, { size: 11, color: F.cor, weight: 700 });
     bar(82, 40, 216, 11, p.hp / p.maxHp, p.hp / p.maxHp < 0.3 ? '#c06bff' : '#5dff8a', 'rgba(0,0,0,0.6)', p.ghostHp / p.maxHp);
     text(`${Math.ceil(p.hp)}/${p.maxHp}`, 296, 50, { size: 10, align: 'right', weight: 700 });
-    const cost = hasRes('sobrecarga') ? 30 : 50;
-    bar(82, 58, 216, 6, g.fury / 100, g.fury >= cost ? '#ffd25d' : '#8a7340');
-    text(g.fury >= cost ? `ESPECIAL PRONTO: ${F.esp}` : `Fúria · ${F.esp}`, 82, 77, { size: 10, color: g.fury >= cost ? '#ffd25d' : '#aaa', weight: 700 });
+    if (hasPower(p.heroId)) {
+      const P = POWER_BY_ID[p.heroId], ready = g.powerCd <= 0;
+      bar(82, 58, 216, 6, 1 - g.powerCd / P.cd, ready ? '#7dffd8' : '#3c7a6a');
+      text(ready ? `PODER PRONTO: ${P.poder}` : `${P.poder} · ${Math.ceil(g.powerCd)}s`, 82, 77, { size: 10, color: ready ? '#7dffd8' : '#aaa', weight: 700 });
+    } else {
+      const cost = hasRes('sobrecarga') ? 30 : 50;
+      bar(82, 58, 216, 6, g.fury / 100, g.fury >= cost ? '#ffd25d' : '#8a7340');
+      text(g.fury >= cost ? `ESPECIAL PRONTO: ${F.esp}` : `Fúria · ${F.esp}`, 82, 77, { size: 10, color: g.fury >= cost ? '#ffd25d' : '#aaa', weight: 700 });
+    }
   }
   // corrente de almas
   const cx0 = 318;
@@ -1402,9 +2111,10 @@ function drawStageHUD() {
     const x = cx0 + i * 46, y = 26, id = g.chain[i];
     roundRect(x, y, 40, 44, 8, 'rgba(10,6,24,0.75)', id ? FACTIONS[heroById(id).f].cor : 'rgba(255,255,255,0.15)');
     if (!id) continue;
-    ctx.save(); ctx.beginPath(); ctx.rect(x + 2, y + 2, 36, 40); ctx.clip();
-    drawHero(id, 0, x + 20, y + 88, 0.42, 1, { alpha: 0.9, tint: '#b9a7ff', tintA: 0.35 });
-    ctx.restore();
+    drawPortrait(id, x + 2, y + 4, 36, { tint: '#b9a7ff', tintA: 0.25 });
+    const st = mState(id);
+    if (st === 'disponivel' || st === 'retorno') drawSprite(IMG.sig.missoes, 'smis', st === 'retorno' ? 2 : 0, x + 36, y + 4 + Math.sin(g.t * 5) * 2, 0.15, 1, {}, 128, 64, 64);
+    if (hasPower(id)) text('✦', x + 6, y + 14, { size: 11, color: '#7dffd8' });
     if (i === 0) {
       if (g.ecoCd > 0) { ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(x + 2, y + 2, 36, 40 * (g.ecoCd / ECO_CD)); }
       text(g.ecoCd > 0 ? Math.ceil(g.ecoCd) + 's' : (usingTouch ? 'ECO' : 'ECO U'), x + 20, y + 54, { size: 9, align: 'center', color: g.ecoCd > 0 ? '#999' : '#cfc4ff' });
@@ -1430,9 +2140,27 @@ function drawStageHUD() {
   }
   drawAtlas('itens', 'moeda', W - 186, 56, 0.14);
   text(String(save.coins + g.coins), W - 174, 61, { size: 12, color: '#ffd25d' });
+  let ix = W - 140;
+  if (g.potions > 0) { drawAtlas('itens', 'pocao_vermelha', ix, 56, 0.14); text('x' + g.potions, ix + 10, 61, { size: 11 }); ix += 36; }
+  if (g.pkg) { drawAtlas('itens', 'bolsa', ix, 56, 0.14); ix += 26; }
+  if (g.scarab > 0) { text(`Escaravelho ${Math.ceil(g.scarab)}s`, ix, 61, { size: 10, color: '#ffd25d' }); }
+  // missões ativas nesta ilha
+  let my = 100;
+  for (const m of missionsHere().slice(0, 3)) {
+    const md = mData(m.id);
+    roundRect(W - 238, my - 12, 228, 20, 6, 'rgba(10,6,24,0.7)', 'rgba(159,230,255,0.35)');
+    drawPortrait(m.id, W - 236, my - 10, 16);
+    text(`${m.obj} ${md.n}/${m.meta}`, W - 216, my + 2, { size: 10, color: '#9fe6ff', weight: 700 });
+    my += 23;
+  }
+  if (g.streak >= 3) {
+    const a = clamp(g.streakT * 2, 0, 1); ctx.globalAlpha = a;
+    text(`${g.streak}`, 46, 130, { size: 34, align: 'center', color: '#ffd25d', weight: 900 });
+    text('COMBO', 46, 146, { size: 11, align: 'center', color: '#ffe9b4' }); ctx.globalAlpha = 1;
+  }
   if (!g.spirit && g.enemies.some(e => e.alive && disguised(e))) {
-    roundRect(W - 230, 74, 120, 20, 7, 'rgba(10,6,24,0.8)', FACTIONS[p.faction].cor);
-    text('DISFARÇADO', W - 170, 85, { size: 11, color: FACTIONS[p.faction].cor, align: 'center', base: 'middle' });
+    roundRect(W - 230, 70, 120, 20, 7, 'rgba(10,6,24,0.8)', FACTIONS[p.faction].cor);
+    text('DISFARÇADO', W - 170, 81, { size: 11, color: FACTIONS[p.faction].cor, align: 'center', base: 'middle' });
   }
   button('II', W - 52, 10, 42, 34, () => { scene = 'pause'; }, { col: '#3a2c5c', size: 14 });
 
@@ -1460,7 +2188,7 @@ function drawStageHUD() {
     ctx.globalAlpha = 1;
   }
   if (usingTouch) drawTouchControls();
-  else if (g.t < 8) text('Mover: setas/WASD · Soco: J · Pulo: K · Especial: L · Possuir: E · Eco: U · Pausa: Esc', W / 2, H - 8, { size: 11, align: 'center', color: '#ddd', weight: 600 });
+  else if (g.t < 8) text('Mover: setas/WASD · Soco: J · Pulo: K · Especial: L · Defesa: I ou Shift (com direção = esquiva) · Possuir: E · Eco: U · Pausa: Esc', W / 2, H - 8, { size: 11, align: 'center', color: '#ddd', weight: 600 });
 }
 function drawTouchControls() {
   const g = game, st = touch.stick;
@@ -1472,7 +2200,8 @@ function drawTouchControls() {
   const cost = hasRes('sobrecarga') ? 30 : 50;
   for (const b of touchButtons()) {
     const down = Object.values(touch.buttons).includes(b.k);
-    const disabled = (b.k === 'special' && g.fury < cost) || (b.k === 'possess' && !g.canPossess) || (b.k === 'eco' && (!g.chain.length || g.ecoCd > 0));
+    const pw = hasPower(g.player.heroId);
+    const disabled = (b.k === 'special' && (pw ? g.powerCd > 0 : g.fury < cost)) || (b.k === 'possess' && !g.canPossess) || (b.k === 'eco' && (!g.chain.length || g.ecoCd > 0));
     ctx.globalAlpha = disabled ? 0.35 : (down ? 0.95 : 0.72);
     ctx.fillStyle = b.col; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2; ctx.stroke();
@@ -1485,22 +2214,90 @@ function drawTouchControls() {
 // ================================================================ telas
 function goMap() { scene = 'map'; sceneT = 0; setMusic('08_mapa'); }
 
+// logo do pacote de menus (SVG convertido em Path2D)
+const LOGO_PATHS = ['M0 0H18V36H39V0H57V92H39V53H18V92H0Z', 'M68 11L79 0H117L128 11V81L117 92H79L68 81ZM87 17V75H109V17Z', 'M139 11L150 0H194V17H158V36H182L195 49V81L184 92H139V75H176V54H151L139 42Z', 'M206 0H253L264 11V49L253 60H225V92H206ZM225 17V43H245V17Z', 'M275 0H328V17H294V36H321V53H294V75H328V92H275Z', 'M339 0H382L399 17V75L382 92H339ZM358 17V75H373L380 68V24L373 17Z', 'M410 0H463V17H429V36H456V53H429V75H463V92H410Z', 'M474 0H493V92H474Z', 'M504 0H550L562 12V45L550 57L566 92H545L531 59H523V92H504ZM523 17V42H543V17Z', 'M575 12L587 0H623L635 12V80L623 92H587L575 80ZM592 46L605 13L618 46L605 79Z'];
+let logoPath = null;
+function drawLogo(x, y, w) {
+  if (!logoPath && typeof Path2D !== 'undefined') { logoPath = new Path2D(); LOGO_PATHS.forEach(d => logoPath.addPath(new Path2D(d))); }
+  if (!logoPath) { text('HOSPEDEIRO', x, y + w * 0.13, { size: w * 0.15, weight: 900 }); return; }
+  const k = w / 644;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.translate(10, 4); ctx.transform(1, 0, Math.tan(-5 * Math.PI / 180), 1, 0, 0);
+  ctx.translate(0, 7); ctx.fillStyle = '#0c061c'; ctx.globalAlpha = 0.6; ctx.fill(logoPath, 'evenodd');
+  ctx.translate(0, -2); ctx.fillStyle = '#772f51'; ctx.globalAlpha = 1; ctx.fill(logoPath, 'evenodd');
+  ctx.translate(0, -5);
+  const gr = ctx.createLinearGradient(0, 0, 0, 92);
+  gr.addColorStop(0, '#fffdeb'); gr.addColorStop(0.58, '#ffe9b4'); gr.addColorStop(0.6, '#ffd18b'); gr.addColorStop(1, '#ef9057');
+  ctx.fillStyle = gr; ctx.fill(logoPath, 'evenodd');
+  ctx.restore();
+}
+function label(str, x, y, color = '#ffce83', align = 'left') {
+  ctx.font = 'bold 11px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = color; let cx = x;
+  const sp = 1.6, chars = [...str.toUpperCase()];
+  if (align !== 'left') { const tw = chars.reduce((a, c) => a + ctx.measureText(c).width + sp, 0); cx = align === 'center' ? x - tw / 2 : x - tw; }
+  ctx.textAlign = 'left';
+  for (const c of chars) { ctx.fillText(c, cx, y); cx += ctx.measureText(c).width + sp; }
+}
+// fundo com névoa, como no pacote de menus
+function menuBackdrop(i, flip = true, cam = 0) {
+  const a = flip ? IMG.stageFlip[i] : IMG.stage[i], b = flip ? IMG.stage[i] : IMG.stageFlip[i];
+  if (a) { const tw = a.width, c = cam + 200, k0 = Math.floor(c / tw); for (let k = k0; k <= k0 + 1; k++) ctx.drawImage(k % 2 === 0 ? a : b, k * tw - c, 0); }
+  let gr = ctx.createLinearGradient(0, 0, W, 0);
+  gr.addColorStop(0, 'rgba(9,8,25,0.98)'); gr.addColorStop(0.28, 'rgba(16,9,30,0.91)'); gr.addColorStop(0.52, 'rgba(21,13,37,0.57)'); gr.addColorStop(0.78, 'rgba(20,9,36,0.06)');
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+  gr = ctx.createLinearGradient(0, H, 0, 0);
+  gr.addColorStop(0, 'rgba(8,8,25,0.92)'); gr.addColorStop(0.31, 'rgba(8,8,25,0)'); gr.addColorStop(0.7, 'rgba(10,8,21,0.2)'); gr.addColorStop(1, 'rgba(10,8,21,0.69)');
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+}
+let sparks = [];
+function drawSparks(dt) {
+  while (sparks.length < 26) sparks.push({ x: rand(0, W), y: rand(0, H), v: rand(10, 30), a: rand(0, 6) });
+  for (const sp of sparks) {
+    sp.y -= sp.v * dt; sp.a += dt; if (sp.y < -4) { sp.y = H + 4; sp.x = rand(0, W); }
+    ctx.fillStyle = `rgba(255,220,139,${0.4 + 0.4 * Math.sin(sp.a * 3)})`; ctx.fillRect(sp.x, sp.y, 2, 2);
+  }
+}
+function drawActor(id, x, y, scale, t) {
+  ctx.save();
+  const gr = ctx.createRadialGradient(x, y, 4, x, y, 110 * scale);
+  gr.addColorStop(0, 'rgba(255,170,90,0.45)'); gr.addColorStop(1, 'rgba(255,120,60,0)');
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(x, y, 110 * scale, 26 * scale, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,170,90,0.75)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, 92 * scale, 18 * scale, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+  drawHero(id, 0, x, y, scale, -1, { qy: 1 + Math.sin(t * 3) * 0.012 });
+}
 let titleCam = 0;
 function drawTitle(dt) {
-  titleCam += dt * 25;
-  const img = IMG.stage[7], flip = IMG.stageFlip[7], tw = img.width, k0 = Math.floor(titleCam / tw);
-  for (let k = k0; k <= k0 + 1; k++) ctx.drawImage(k % 2 === 0 ? img : flip, k * tw - titleCam, 0);
-  updateAmbient(dt, 'cinzas'); drawAmbient('cinzas');
-  ctx.fillStyle = 'rgba(8,4,20,0.45)'; ctx.fillRect(0, 0, W, H);
+  titleCam += dt * 8;
+  menuBackdrop(7, true, titleCam);
+  drawSparks(dt);
   const t = performance.now() / 1000;
-  [13, 6, 18, 11, 1, 8, 19, 10].forEach((id, i) => drawHero(id, 1 + Math.floor(t * 10 + i) % 6, 120 + i * 92, 430, 0.5, 1, { tint: '#140a26', tintA: 0.55 }));
-  text('HOSPEDEIRO', W / 2, 150, { size: 72, align: 'center', color: '#efe6ff', weight: 900 });
-  text('Possua os corpos dos seus inimigos. Carregue as almas deles.', W / 2, 190, { size: 18, align: 'center', color: '#c9b8ff', weight: 700 });
-  ctx.globalAlpha = 0.5 + 0.5 * (0.5 + 0.5 * Math.sin(t * 2));
-  text(usingTouch ? 'Toque para começar' : 'Clique ou aperte Enter', W / 2, 270, { size: 18, align: 'center', color: '#ffd25d' });
-  ctx.globalAlpha = 1;
-  text('protótipo', W - 12, H - 10, { size: 11, align: 'right', color: '#999', weight: 600 });
-  if (pressed.confirm || pressed.attack) goMap();
+  const known = save.known, actor = known[Math.floor(t / 4) % known.length] || 5;
+  drawActor(actor, 690, 392, 1.25, t);
+  drawLogo(48, 118, 430);
+  text('Roube um corpo. Guarde suas memórias.', 54, 252, { size: 16, color: '#e3dbeb', weight: 500, shadow: false });
+  button('Entrar', 54, 282, 200, 44, goMap, { style: 'primary', size: 16 });
+  button('Coleção', 266, 282, 100, 44, () => openDiary('title'), { style: 'flat', size: 15 });
+  if (save.lastWin) button('Última vitória', 30, H - 58, 130, 36, () => { resultData = Object.assign({}, save.lastWin, { region: regionByI(save.lastWin.ri), win: true, replay: true }); scene = 'result'; sceneT = 0; resultView = 'rotas'; }, { style: 'flat', size: 14 });
+  button('Ajustes', W - 130, H - 58, 100, 36, () => { settingsBack = 'title'; scene = 'settings'; }, { style: 'flat', size: 14 });
+  text('protótipo', W - 12, H - 10, { size: 10, align: 'right', color: '#8a80a8', weight: 600, shadow: false });
+  if (pressed.confirm) goMap();
+}
+
+let settingsBack = 'title';
+function drawSettings(dt) {
+  menuBackdrop(2, false, 0); drawSparks(dt);
+  label('Preferências', 54, 150);
+  text('Ajustes', 50, 210, { size: 52, weight: 900, shadow: false });
+  button(save.mute ? 'Som   Desligado' : 'Som   Ligado', 54, 240, 220, 42, () => setMute(!save.mute), { style: 'ghost', size: 15 });
+  const armed = resetArm > performance.now();
+  button(armed ? 'Toque de novo para apagar' : 'Apagar progresso', 54, 292, 220, 42, () => {
+    if (resetArm > performance.now()) { const m = save.mute; save = DEFAULT_SAVE(); save.mute = m; persist(); selectedRegion = 6; resetArm = 0; }
+    else resetArm = performance.now() + 3000;
+  }, { style: 'ghost', size: 14 });
+  text('O progresso fica salvo só neste navegador.', 54, 360, { size: 12, color: '#bdb2cc', weight: 500, shadow: false });
+  button('← Início', 24, H - 58, 110, 36, () => { SFX.back(); scene = settingsBack; }, { style: 'flat', size: 14 });
+  if (pressed.pause) scene = settingsBack;
 }
 
 let resetArm = 0;
@@ -1545,16 +2342,15 @@ function drawMap() {
   text(`Guardião (${r.npc.nome}) pede ${needText(r.npc.need)}`, 108, H - 32, { size: 12, color: '#cfc4ff', weight: 700 });
   if (unl) {
     text(save.cleared.includes(r.i) ? 'Libertada ✔' : 'Disponível', 108, H - 16, { size: 11, color: save.cleared.includes(r.i) ? '#5dff8a' : '#ffd25d', weight: 700 });
-    button(save.cleared.includes(r.i) ? 'JOGAR DE NOVO' : 'ENTRAR', W - 232, H - 78, 206, 48, () => { scene = 'select'; sceneT = 0; }, { col: '#7b4dff', size: 18 });
+    button(save.cleared.includes(r.i) ? 'Jogar de novo' : 'Entrar', W - 232, H - 76, 206, 44, () => { scene = 'select'; sceneT = 0; }, { style: 'primary', size: 16 });
+    const act = MISSIONS.filter(m => m.r === r.i && mState(m.id) === 'ativa');
+    if (act.length) text(`Missões aqui: ${act.map(m => ALMA(m.id)).join(', ')}`, W - 236, H - 18, { size: 11, color: '#9fe6ff', weight: 700 });
   } else text(r.needs ? 'Bloqueada: liberte o Reino Congelado e o Laboratório' : 'Bloqueada: liberte uma ilha vizinha primeiro', 108, H - 16, { size: 11, color: '#8890a8', weight: 600 });
 
-  button('Livro de Ressonâncias', W - 352, 12, 170, 26, () => { scene = 'book'; }, { col: '#5a3c8c', size: 11 });
-  button(save.mute ? 'Som: desligado' : 'Som: ligado', W - 176, 12, 110, 26, () => setMute(!save.mute), { col: '#3a2c5c', size: 11 });
-  const armed = resetArm > performance.now();
-  button(armed ? 'De novo p/ apagar' : 'Apagar', armed ? W - 132 : W - 62, 44, armed ? 120 : 50, 22, () => {
-    if (resetArm > performance.now()) { const m = save.mute; save = DEFAULT_SAVE(); save.mute = m; persist(); selectedRegion = 6; resetArm = 0; }
-    else resetArm = performance.now() + 3000;
-  }, { col: armed ? '#8c2c3a' : '#2a2040', size: 10 });
+  const pend = HEROES.filter(h => ['disponivel', 'retorno'].includes(mState(h.id))).length;
+  button(pend ? `Diário das Almas (${pend})` : 'Diário das Almas', W - 448, 12, 160, 28, () => openDiary('map'), { style: 'ghost', size: 12 });
+  button('Livro de Ressonâncias', W - 282, 12, 160, 28, () => { scene = 'book'; }, { style: 'ghost', size: 12 });
+  button('Ajustes', W - 116, 12, 100, 28, () => { settingsBack = 'map'; scene = 'settings'; }, { style: 'ghost', size: 12 });
   if (pressed.confirm && unl) { scene = 'select'; sceneT = 0; }
 }
 
@@ -1617,37 +2413,163 @@ function drawPause() {
     'REJEIÇÃO: Oriente x Monstros e Sci-fi x Feras brigam; o corpo apodrece 2x mais rápido.',
     'DISFARCE: inimigos da facção do seu corpo te ignoram. Lacaios sem alma nunca caem nele.',
     'GUARDIÃO: o baú de cada ilha só abre para quem carrega as almas certas.',
+    'DEFESA (I/Shift): segure para bloquear; no tempo certo é perfeita. Com direção vira esquiva.',
+    'DIÁRIO: almas que você deixou pedem missões. Cumpra e volte para liberar o poder delas.',
   ];
-  lines.forEach((l, i) => text(l, W / 2, 98 + i * 24, { size: 12, align: 'center', color: '#ddd', weight: 600 }));
+  lines.forEach((l, i) => text(l, W / 2, 92 + i * 22, { size: 12, align: 'center', color: '#ddd', weight: 600 }));
   if (game) {
-    text(game.marks.map(f => `${FACTIONS[f].marca}: ${FACTIONS[f].desc}`).join(' · '), W / 2, 284, { size: 11, align: 'center', color: '#c9b8ff', weight: 600 });
+    text(game.marks.map(f => `${FACTIONS[f].marca}: ${FACTIONS[f].desc}`).join(' · '), W / 2, 302, { size: 11, align: 'center', color: '#c9b8ff', weight: 600 });
     const rs = game.res.map(id => `${RES_BY_ID[id].nome}: ${RES_BY_ID[id].desc}`).join(' · ');
-    if (rs) text('✦ ' + rs, W / 2, 304, { size: 11, align: 'center', color: '#ffe08a', weight: 700 });
+    if (rs) text('✦ ' + rs, W / 2, 320, { size: 11, align: 'center', color: '#ffe08a', weight: 700 });
   }
-  button('Continuar', W / 2 - 230, 340, 140, 44, () => { scene = 'stage'; });
-  button(save.mute ? 'Som: desligado' : 'Som: ligado', W / 2 - 70, 340, 140, 44, () => setMute(!save.mute), { col: '#3a2c5c', size: 14 });
-  button('Sair para o mapa', W / 2 + 90, 340, 160, 44, () => { game = null; goMap(); }, { col: '#5c2c3a' });
+  const pend = HEROES.filter(h => ['disponivel', 'retorno'].includes(mState(h.id))).length;
+  button('Continuar', W / 2 - 300, 344, 130, 44, () => { scene = 'stage'; });
+  button(pend ? `Diário (${pend})` : 'Diário', W / 2 - 160, 344, 130, 44, () => openDiary('pause'), { col: '#2c6c5c', size: 15 });
+  button(save.mute ? 'Som: desligado' : 'Som: ligado', W / 2 - 20, 344, 140, 44, () => setMute(!save.mute), { col: '#3a2c5c', size: 14 });
+  button('Sair para o mapa', W / 2 + 130, 344, 170, 44, () => { game = null; goMap(); }, { col: '#5c2c3a' });
   if (pressed.pause || pressed.confirm) scene = 'stage';
 }
 
+// ---------------------------------------------------------------- Diário das Almas (coleção + missões)
+let diaryBack = 'map', diarySel = 13, diaryFx = null;
+function openDiary(back) {
+  diaryBack = back; scene = 'diary'; sceneT = 0; diaryFx = null;
+  const pickFirst = st => HEROES.find(h => mState(h.id) === st);
+  const cur = game && back === 'pause' ? game.player.heroId : null;
+  diarySel = (pickFirst('retorno') || pickFirst('disponivel') || {}).id || cur || save.known[save.known.length - 1] || 13;
+}
+function closeDiary() { SFX.back(); scene = diaryBack; if (diaryBack === 'map') goMap(); }
+function acceptMission(id) {
+  const m = MISSION_BY_ID[id], md = mData(id);
+  md.s = 'ativa'; persist(); SFX.accept();
+  diaryFx = { t: 0, id, txt: 'MISSÃO ACEITA' };
+  if (game && !game.over && m.r === game.region.i) spawnMissionObjects(m);
+}
+function releasePower(id) {
+  const md = mData(id); md.s = 'concluida';
+  if (!save.powers.includes(id)) save.powers.push(id);
+  persist(); SFX.done(); diaryFx = { t: 0, id, txt: 'PODER LIBERADO', seal: true };
+}
+function wrapText(str, x, y, maxW, lh, o) {
+  ctx.font = `${o.weight || 600} ${o.size || 13}px system-ui, sans-serif`;
+  const words = str.split(' '); let line = '', yy = y;
+  for (const w of words) {
+    const test = line ? line + ' ' + w : w;
+    if (ctx.measureText(test).width > maxW && line) { text(line, x, yy, o); line = w; yy += lh; } else line = test;
+  }
+  if (line) text(line, x, yy, o);
+  return yy;
+}
+function drawDiary(dt) {
+  menuBackdrop(2, false, 0);
+  ctx.fillStyle = 'rgba(12,8,26,0.55)'; ctx.fillRect(0, 0, W, H);
+  label('◈ Diário das almas', 24, 32, '#fff6ed');
+  label(`Corpos ${pad2(save.known.length)} / 20 · Poderes ${pad2(save.powers.length)} / 20`, W - 24, 32, '#ffce83', 'right');
+  const t = performance.now() / 1000;
+  // grade de almas
+  HEROES.forEach((h, i) => {
+    const x = 24 + (i % 5) * 72, y = 50 + Math.floor(i / 5) * 72, known = save.known.includes(h.id), st = mState(h.id), sel = diarySel === h.id;
+    roundRect(x, y, 64, 64, 6, sel ? 'rgba(72,52,85,0.95)' : 'rgba(16,13,32,0.8)', sel ? '#ffd491' : (known ? FACTIONS[h.f].cor : 'rgba(255,255,255,0.15)'));
+    if (known) drawPortrait(h.id, x + 3, y + 3, 58, st === 'oculta' ? { tint: '#100b1f', tintA: 0.35 } : {});
+    else { drawPortrait(h.id, x + 3, y + 3, 58, { tint: '#120c22', tintA: 0.94 }); text('?', x + 32, y + 40, { size: 22, align: 'center', color: '#5a4e78' }); }
+    if (st === 'disponivel' || st === 'ativa' || st === 'retorno') drawSprite(IMG.sig.missoes, 'smis', st === 'disponivel' ? 0 : st === 'ativa' ? 1 : 2, x + 56, y + 8 + (st !== 'ativa' ? Math.sin(t * 5 + i) * 2 : 0), 0.17, 1, {}, 128, 64, 64);
+    if (st === 'concluida') text('✦', x + 54, y + 16, { size: 13, color: '#7dffd8' });
+    uiButtons.push({ x, y, w: 64, h: 64, cb: () => { diarySel = h.id; diaryFx = null; } });
+  });
+  label('! nova · ? andamento · ✓ volte · ✦ poder', 24, 356, '#bdb2cc');
+  wrapText('Toda alma que você deixa para trás fala com você aqui. Cumpra o pedido dela na ilha certa e volte para liberar o poder. Corpos com poder liberado trocam o especial pelo poder da alma, e o Eco também passa a usá-lo.', 24, 380, 360, 16, { size: 12, color: '#d8cfe6', weight: 500, shadow: false });
+
+  // painel da alma escolhida
+  const id = diarySel, h = heroById(id), P = POWER_BY_ID[id], M = MISSION_BY_ID[id], known = save.known.includes(id), st = mState(id);
+  const px = 404, F = FACTIONS[h.f];
+  roundRect(px, 50, 468, 400, 8, 'rgba(16,13,32,0.82)', 'rgba(255,255,255,0.2)');
+  roundRect(px + 14, 64, 112, 112, 6, '#0d0a1a', known ? F.cor : '#3a3150');
+  drawPortrait(id, px + 18, 68, 104, known ? {} : { tint: '#120c22', tintA: 0.94 });
+  if (diaryFx && diaryFx.seal && diaryFx.id === id) drawSprite(IMG.sig.selo, 'sselo', Math.min(3, Math.floor(diaryFx.t * 9)), px + 70, 120, 0.9, 1, { alpha: clamp(1.6 - diaryFx.t, 0, 1) }, 128, 64, 64);
+  if (!known) {
+    text('Alma desconhecida', px + 140, 100, { size: 24, weight: 900, shadow: false });
+    wrapText('Nocauteie e possua este corpo em uma ilha para conhecer a alma dele.', px + 140, 128, 310, 17, { size: 13, color: '#d8cfe6', weight: 500, shadow: false });
+  } else {
+    text(P.alma, px + 140, 96, { size: 30, weight: 900, shadow: false });
+    text(`${h.nome} · ${F.nome} · ${CLASSES[h.c].nome}`, px + 140, 118, { size: 13, color: F.cor, weight: 700, shadow: false });
+    label('Poder da alma', px + 140, 144);
+    text(P.poder, px + 140, 164, { size: 17, color: hasPower(id) ? '#7dffd8' : '#fff6eb', shadow: false });
+    ctx.font = '800 17px system-ui, sans-serif';
+    text(hasPower(id) ? 'liberado' : 'bloqueado', px + 150 + ctx.measureText(P.poder).width, 164, { size: 11, color: hasPower(id) ? '#7dffd8' : '#9a8fb0', weight: 700, shadow: false });
+    wrapText(`${P.efeito} Recarga ${P.cd} s.`, px + 18, 196, 436, 16, { size: 12, color: '#d8cfe6', weight: 500, shadow: false });
+    // missão
+    ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(px + 18, 226, 432, 1);
+    label('Missão de memória', px + 18, 248);
+    label(MSTATE[st], px + 450, 248, st === 'retorno' ? '#7dffd8' : '#ffce83', 'right');
+    text(M.nome, px + 18, 272, { size: 18, shadow: false });
+    text(`${M.obj} · ${regionByI(M.r).nome}`, px + 18, 292, { size: 12, color: '#d8cfe6', weight: 600, shadow: false });
+    if (st === 'ativa' || st === 'retorno') { const md = mData(id); bar(px + 18, 302, 300, 6, md.n / M.meta, '#9fe6ff'); text(`${md.n}/${M.meta}`, px + 326, 309, { size: 11, color: '#9fe6ff', shadow: false }); }
+    // fala
+    const line = st === 'oculta' ? 'A alma ainda está presa ao corpo. Possua outro corpo depois deste e ela passa a falar com você.'
+      : st === 'disponivel' ? M.d[0] : st === 'ativa' ? M.d[1] : st === 'retorno' ? M.d[2] : M.d[3];
+    roundRect(px + 18, 320, 432, 70, 8, 'rgba(250,246,255,0.95)', '#b9a7ff');
+    drawSprite(IMG.sig.vinculos, 'svin', 0, px + 40, 342, 0.2, 1, {}, 128, 64, 64);
+    wrapText(`“${line}”`, px + 62, 344, 376, 16, { size: 12, color: '#1a1030', weight: 700, shadow: false });
+    if (st === 'disponivel') button('Aceitar missão', px + 18, 400, 200, 40, () => acceptMission(id), { style: 'primary', size: 14 });
+    if (st === 'retorno') button('Liberar poder', px + 18, 400, 200, 40, () => releasePower(id), { style: 'primary', size: 14 });
+    if (st === 'ativa' && game && diaryBack === 'pause' && M.r !== game.region.i) text(`Esta missão acontece em ${regionByI(M.r).nome}.`, px + 18, 424, { size: 12, color: '#ffce83', weight: 600, shadow: false });
+  }
+  if (diaryFx) {
+    diaryFx.t += dt;
+    if (diaryFx.t < 1.6) { ctx.globalAlpha = clamp(1.6 - diaryFx.t, 0, 1); text(diaryFx.txt, px + 234, 470, { size: 20, align: 'center', color: '#7dffd8', weight: 900 }); ctx.globalAlpha = 1; }
+  }
+  button('← Voltar', 14, H - 46, 110, 36, closeDiary, { style: 'flat', size: 14 });
+  if (pressed.pause) closeDiary();
+}
+
+let resultView = 'rotas';
 function drawResult() {
-  const d = resultData, r = d.region;
-  ctx.drawImage(IMG.stage[r.i], -300, 0);
-  ctx.fillStyle = d.win ? 'rgba(8,20,12,0.78)' : 'rgba(24,4,10,0.82)'; ctx.fillRect(0, 0, W, H);
-  drawAtlas('interface', d.win ? 'trofeu' : 'caveira', W / 2, 50, 0.4);
-  text(d.win ? 'DIMENSÃO LIBERTADA!' : 'SEU ESPÍRITO SE DISSIPOU', W / 2, 118, { size: 32, align: 'center', weight: 900, color: d.win ? '#9dffb0' : '#ffb0b0' });
-  text(d.win ? r.nome : (d.reason || ''), W / 2, 146, { size: 15, align: 'center', color: '#ddd', weight: 600 });
-  const lines = [
-    `Corpos possuídos: ${d.possessed} · Moedas: +${d.coins} · Baú do guardião: ${d.chest ? 'aberto' : 'fechado'}`,
-    `Corrente final: ${d.chain.map(id => heroById(id).nome).join(' ← ') || 'vazia'}`,
-    `Memórias: ${d.marks.map(f => FACTIONS[f].marca).join(', ') || 'nenhuma'}`,
-    `Ressonâncias: ${d.res.map(id => RES_BY_ID[id].nome).join(', ') || 'nenhuma'} · Livro: ${save.book.length}/${RESONANCES.length}`,
-    `Tempo: ${Math.floor(d.time / 60)}:${String(Math.floor(d.time % 60)).padStart(2, '0')} · Coleção: ${save.known.length}/20 corpos`,
-  ];
-  lines.forEach((l, i) => text(l, W / 2, 190 + i * 26, { size: 14, align: 'center', color: '#eee', weight: 700 }));
-  if (d.newly.length) text(`Novas ilhas liberadas: ${d.newly.join(', ')}`, W / 2, 334, { size: 15, align: 'center', color: '#ffd25d' });
-  button('Voltar ao mapa', W / 2 - 220, 368, 200, 44, () => { game = null; goMap(); });
-  button(d.win ? 'Jogar de novo' : 'Tentar de novo', W / 2 + 20, 368, 200, 44, () => { scene = 'select'; }, { col: '#3a6c4c' });
+  const d = resultData, r = d.region, t = performance.now() / 1000;
+  menuBackdrop(r.i, false, 0); drawSparks(1 / 60);
+  // ilha à direita
+  const isl = IMG.island[r.i], bob = Math.sin(t * 1.4) * 5;
+  if (isl) {
+    const gr = ctx.createRadialGradient(700, 270, 20, 700, 270, 220);
+    gr.addColorStop(0, d.win ? 'rgba(120,230,255,0.25)' : 'rgba(255,90,90,0.18)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gr; ctx.fillRect(480, 40, 420, 460);
+    ctx.drawImage(isl, 548, 110 + bob, 310, 310);
+    if (!d.win) { ctx.globalAlpha = 0.55; ctx.drawImage(tinted(isl, '#1a0a14', 'i' + r.i), 548, 110 + bob, 310, 310); ctx.globalAlpha = 1; }
+  }
+  label('◈ Hospedeiro', 24, 32, '#fff6ed');
+  label(d.win ? '✦  Dimensão libertada' : '✦  Espírito dissipado', 54, 132, d.win ? '#ffce83' : '#ff9b9b');
+  text(r.nome, 50, 182, { size: r.nome.length > 20 ? 36 : 46, weight: 900, shadow: false });
+  if (!d.win && d.reason) text(d.reason, 54, 210, { size: 14, color: '#e3dbeb', weight: 500, shadow: false });
+  const routes = d.newlyI || [];
+  const view = (resultView === 'rotas' && d.win && routes.length) ? 'rotas' : 'partida';
+  if (view === 'rotas') {
+    label('Novas rotas', 54, 236);
+    routes.forEach((ri, k) => {
+      const o = regionByI(ri), x = 54 + (k % 2) * 220, y = 250 + Math.floor(k / 2) * 60;
+      button('', x, y, 210, 50, () => { game = null; selectedRegion = ri; goMap(); }, { style: 'ghost', size: 12 });
+      ctx.drawImage(IMG.island[ri], x + 6, y + 3, 44, 44);
+      text(o.nome, x + 58, y + 30, { size: 13, shadow: false });
+    });
+  } else {
+    const rows = [
+      ['Tempo', `${pad2(Math.floor(d.time / 60))}:${pad2(Math.floor(d.time % 60))}`],
+      ['Corpos possuídos', String(d.possessed)],
+      ['Corrente final', d.chain.map(id => heroById(id).nome).join(' ← ') || 'vazia'],
+      ['Memórias', d.marks.map(f => FACTIONS[f].marca).join(' · ') || 'nenhuma'],
+      ['Ressonâncias', d.res.map(id => RES_BY_ID[id].nome).join(', ') || 'nenhuma'],
+      ['Moedas e baú', `+${d.coins} · baú ${d.chest ? 'aberto' : 'fechado'}`],
+      ['Maior combo', String(d.maxStreak || 0)],
+      ['Coleção', `${pad2(save.known.length)} / 20 · poderes ${save.powers.length}`],
+    ];
+    rows.forEach(([a, b], k) => {
+      const y = (d.win ? 232 : 240) + k * 26;
+      ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fillRect(54, y + 8, 420, 1);
+      text(a, 54, y, { size: 13, color: '#e3dbeb', weight: 600, shadow: false });
+      text(b, 474, y, { size: 13, align: 'right', weight: 800, shadow: false });
+    });
+  }
+  if (d.win && routes.length) button(view === 'rotas' ? 'Ver partida' : '← Rotas', 24, H - 58, 120, 36, () => { resultView = view === 'rotas' ? 'partida' : 'rotas'; }, { style: 'flat', size: 14 });
+  if (!d.replay) button(d.win ? 'Jogar de novo' : 'Tentar de novo', 300, H - 58, 150, 36, () => { scene = 'select'; }, { style: 'flat', size: 14 });
+  button('Voltar ao mapa', W - 230, H - 64, 200, 44, () => { game = null; goMap(); }, { style: 'primary', size: 15 });
   if (pressed.confirm) { game = null; goMap(); }
 }
 
@@ -1675,6 +2597,8 @@ function frame(now) {
     case 'stage': updateStage(dt); if (scene === 'stage') drawStage(); break;
     case 'pause': drawPause(); break;
     case 'result': drawResult(); break;
+    case 'diary': drawDiary(dt); break;
+    case 'settings': drawSettings(dt); break;
   }
   ensureMusic();
   for (const k in pressed) pressed[k] = false;
@@ -1682,7 +2606,8 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 setMusic('08_mapa');
-loadAll().then(() => { scene = 'title'; }).catch(e => { loadError = String(e); });
+loadAll().then(() => { scene = 'title'; loadExtra(); }).catch(e => { loadError = String(e); });
 
 // ganchos de teste (usados só para verificação automática)
-window.__hosp = { get game() { return game; }, get scene() { return scene; }, startStage, possess, refreshSouls, keys, pressed, get save() { return save; } };
+window.__hosp = { get game() { return game; }, get scene() { return scene; }, set scene(v) { scene = v; }, startStage, possess, refreshSouls, keys, pressed, get save() { return save; },
+  openDiary, acceptMission, releasePower, startPower, mEvent, spawnMissionObjects, get extraLoaded() { return extraLoaded; } };

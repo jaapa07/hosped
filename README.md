@@ -22,6 +22,10 @@ Para jogar, abra `index.html` por um servidor local (por exemplo `python3 -m htt
   - **Ressonâncias:** 10 sequências de almas (4 de heróis específicos, 6 de facções) dão poderes enquanto a sequência estiver na corrente. Cada uma descoberta entra no **Livro de Ressonâncias**, aberto pelo mapa.
   - **Rejeição:** almas rivais na corrente (Oriente × Monstros, Sci-fi × Feras) fazem o corpo apodrecer 2× mais rápido, a menos que uma ressonância esteja ativa.
   - **Guardiões:** cada ilha tem um NPC com um baú que só abre se o corpo atual ou a corrente tiver a alma pedida (uma facção, ou 3 a 4 facções diferentes).
+- **Defesa e esquiva** (I ou Shift / botão DEFESA): segure para bloquear (75% menos dano). Apertar logo antes do golpe faz a **defesa perfeita**, que anula o dano e atordoa o atacante. Com uma direção, o botão faz uma **esquiva**; um golpe que passa durante ela conta como **esquiva perfeita**.
+- **Diário das Almas** (mapa, pausa ou Coleção no título): toda alma que você deixa para trás passa a conversar com você. Cada uma pede uma **missão de memória** numa ilha específica (quebrar caixas, ligar geradores, curar viajantes com poções, pousar em marcas, acender braseiros, ativar selos, combos, defesas perfeitas e outras). Ao cumprir, volte ao Diário e fale com ela de novo para **liberar o poder**.
+- **Poderes das almas:** 20 especiais próprios (Roda em Brasa, Corvo do Vazio, Lótus do Amanhecer, Campo Magnético, Selo do Escaravelho e outros) com animação, magia, som e recarga. Um corpo com o poder liberado troca o especial de facção pelo poder da alma, e o Eco dessa alma também passa a usá-lo. Os chefes já lutam com o poder deles.
+- **Dissolução:** lacaios viram pó ao cair, corpos abandonados se desfazem e o corpo novo se forma do pó ao ser possuído.
 - **Lacaios sem alma:** mascarados, goblins, robôs e espectros não podem ser possuídos e nunca são enganados pelo disfarce.
 - **Cenário:** caixas e barris quebráveis soltam comida, poção e moedas. Depois do chefe, um portal leva para fora.
 - **Mapa:** 8 ilhas que vão sendo liberadas em sequência, cada uma com 3 arenas e um chefe. Todo corpo possuído entra na coleção e pode ser escolhido como corpo inicial.
@@ -36,6 +40,7 @@ Para jogar, abra `index.html` por um servidor local (por exemplo `python3 -m htt
 | Especial | L ou C | ESPEC |
 | Possuir | E ou V | POSSUIR |
 | Eco da corrente | U ou Q | ECO |
+| Defesa (com direção: esquiva) | I, O ou Shift | DEFESA |
 | Pausa | Esc ou P | botão II |
 
 ## Estrutura
@@ -47,9 +52,11 @@ Para jogar, abra `index.html` por um servidor local (por exemplo `python3 -m htt
   - `lacaios/`, `efeitos/`, `mundo/` (itens, objetos, NPCs, interface e decoração em grade).
   - `cenarios/` (1536 × 504) e `ilhas/` (448 × 448).
   - `musicas/` (um loop por ilha e um do mapa) e `sons/` (efeitos).
+  - `especiais/` (movimentos, magias, golpes e sons dos 20 poderes), `dissolucao/` (morte e renascimento) e `almas/` (retratos e sinais do Diário).
 
 ## Limitações conhecidas
 
 - Os cenários têm uma tela de largura e se repetem espelhados. Camadas separadas permitiriam paralaxe real.
-- Não há quadros de dano e de queda: o jogo inclina e tinge o sprite. Lacaios usam 4 quadros para tudo.
+- Lacaios usam 4 quadros para tudo. Os heróis não têm caminhada de inimigo nem quadros de queda ao chão (o jogo gira o quadro de dano).
+- Telas de título, resultado, Coleção e Ajustes seguem o pacote de menus; o mapa ainda usa o visual anterior.
 - O progresso fica só no navegador (localStorage).
