@@ -298,6 +298,119 @@ const TALENTS = [
 ];
 const TALENT_BY_ID = Object.fromEntries(TALENTS.map(t => [t.id, t]));
 
+// ================================================================ pacote 13: equipamentos, materiais e nível
+const RARITY = [
+  { nome: 'Comum', cor: '#a4a4a4', mul: 1 },
+  { nome: 'Incomum', cor: '#5dd65d', mul: 1.4 },
+  { nome: 'Raro', cor: '#4d9dff', mul: 1.9 },
+  { nome: 'Épico', cor: '#b35dff', mul: 2.6 },
+  { nome: 'Lendário', cor: '#ffc23d', mul: 3.5 },
+  { nome: 'Mítico', cor: '#ff4d4d', mul: 4.6 },
+  { nome: 'Primordial', cor: '#bff6ff', mul: 6 },
+];
+const SLOTS = ['arma', 'elmo', 'armadura', 'luvas', 'botas', 'capa', 'anel', 'amuleto'];
+const SLOT_NOME = { arma: 'Arma', elmo: 'Elmo', armadura: 'Armadura', luvas: 'Luvas', botas: 'Botas', capa: 'Capa', anel: 'Anel', amuleto: 'Amuleto' };
+// atributos base de cada peça (multiplicados pela raridade e pelo aprimoramento)
+const SLOT_STATS = { arma: { atk: 6 }, elmo: { hp: 5, crit: 1 }, armadura: { hp: 8, def: 3 }, luvas: { atk: 3, crit: 1.5 }, botas: { vel: 2.5, def: 1 }, capa: { def: 2, fury: 4 }, anel: { crit: 2, atk: 2 }, amuleto: { fury: 6, heal: 4 } };
+const STAT_NOME = { atk: 'Dano', hp: 'Vida', def: 'Defesa', crit: 'Crítico', vel: 'Velocidade', fury: 'Energia', heal: 'Cura' };
+const STAT_FMT = (k, v) => k === 'fury' ? `+${Math.round(v)}` : k === 'crit' ? `+${v.toFixed(1)} pp` : `+${v.toFixed(1)}%`;
+// passiva de cada tipo de peça (valor cresce com a raridade)
+const SLOT_PASSIVE = {
+  arma: { v: r => 6 + r * 2, d: (v, el) => `${v}% de chance de ${ELEMENTS[el].efeito} ao acertar.` },
+  elmo: { v: r => 6 + r * 3, d: v => `+${v}% de dano em inimigos atordoados ou caídos.` },
+  armadura: { v: r => 20 + r * 5, d: v => `O primeiro golpe recebido em cada arena causa ${v}% menos dano.` },
+  luvas: { v: r => 5 + r * 2, d: v => `+${v}% de dano a partir do 5º acerto seguido.` },
+  botas: { v: r => 6 + r * 3, d: v => `Recarga da esquiva ${v}% menor.` },
+  capa: { v: r => 4 + r * 2, d: v => `Esquiva ou defesa perfeita dá +${v} de energia.` },
+  anel: { v: r => 8 + r * 4, d: v => `Chance de ${v}% de moeda extra ao pegar moedas.` },
+  amuleto: { v: r => 6 + r * 3, d: v => `Recarga do Eco ${v}% menor.` },
+};
+const ELEMENTS = {
+  impacto: { nome: 'Impacto', cor: '#d9a066', efeito: 'atordoar e arremessar longe' },
+  eletrico: { nome: 'Elétrico', cor: '#9fe6ff', efeito: 'soltar um raio no inimigo vizinho' },
+  fogo: { nome: 'Fogo', cor: '#ff7a2b', efeito: 'queimar por 3 s' },
+  gelo: { nome: 'Gelo', cor: '#bff0ff', efeito: 'congelar' },
+  sombra: { nome: 'Sombra', cor: '#a47de0', efeito: 'abrir um corte sombrio extra' },
+  agua: { nome: 'Água', cor: '#5fc6b0', efeito: 'empurrar com uma onda' },
+  sangue: { nome: 'Sangue', cor: '#ff4d6a', efeito: 'roubar 20% do dano como vida' },
+  maquina: { nome: 'Máquina', cor: '#a8c45a', efeito: 'gerar escudo de 4% da vida' },
+  alma: { nome: 'Alma', cor: '#c050d6', efeito: 'absorver 6 de energia' },
+  primordial: { nome: 'Primordial', cor: '#fffbe0', efeito: 'liberar um elemento aleatório' },
+};
+const GEAR_SETS = [
+  { id: 'S01', nome: 'Ferro-Velho', r: 0, rar: 0, lvl: 1, el: 'impacto', mat: 'M01', f: 'sucata', fonte: 'Distrito Industrial',
+    lore: 'Remendado com sucata das fundições, pesa mais do que protege, mas nunca quebra de vez.',
+    nomes: ['Chave Inglesa Torta', 'Capacete de Panela', 'Peitoral de Calota', 'Luvas de Soldador', 'Botinas de Graxa', 'Lona de Caminhão', 'Anel de Porca', 'Medalha de Ferrugem'],
+    b2: { atk: 5 }, b4: 'Golpes têm +15% de chance de Impacto.', b8: { atk: 15, def: 8 }, b8d: 'Gancho e contra-ataque sempre aplicam Impacto em dobro. +15% de dano e +8% de defesa.' },
+  { id: 'S02', nome: 'Patrulheiro Urbano', r: 1, rar: 1, lvl: 4, el: 'eletrico', mat: 'M02', f: 'scifi', fonte: 'Cidade Neon',
+    lore: 'Equipamento de uma patrulha que ninguém lembra de ter contratado. Ainda zumbe com a cidade.',
+    nomes: ['Cassetete de Plasma', 'Visor de Ronda', 'Colete de Fibra Neon', 'Luvas de Estática', 'Tênis de Perseguição', 'Jaqueta Refletiva', 'Anel de Frequência', 'Distintivo Quebrado'],
+    b2: { vel: 6 }, b4: 'Golpes têm +15% de chance de Elétrico.', b8: { vel: 10, crit: 8 }, b8d: 'Finalizações sempre soltam raios em dobro. +10% de velocidade e +8 pp de crítico.' },
+  { id: 'S03', nome: 'Guardião Escarlate', r: 2, rar: 2, lvl: 8, el: 'fogo', mat: 'M03', f: 'oriente', fonte: 'Santuário Escarlate',
+    lore: 'Vestes dos guardiões do sino. A seda guarda o calor das lanternas que nunca se apagam.',
+    nomes: ['Lâmina do Sino', 'Máscara do Vigia', 'Quimono de Brasa', 'Faixas de Seda Rubra', 'Sandálias de Cinza', 'Manto das Lanternas', 'Anel do Templo', 'Talismã de Fogo'],
+    b2: { crit: 5 }, b4: 'Golpes têm +15% de chance de Fogo.', b8: { crit: 10, atk: 12 }, b8d: 'Finalizações sempre queimam em dobro. +10 pp de crítico e +12% de dano.' },
+  { id: 'S04', nome: 'Dragão de Gelo', r: 3, rar: 2, lvl: 12, el: 'gelo', mat: 'M04', f: 'monstros', fonte: 'Reino Congelado',
+    lore: 'Forjado com escamas que o dragão deixou na nevasca. Quem veste respira névoa até no verão.',
+    nomes: ['Presa Congelada', 'Elmo de Escama Glacial', 'Couraça do Inverno', 'Garras de Geada', 'Grevas de Nevasca', 'Asa de Cristal', 'Anel da Aurora', 'Coração de Gelo Eterno'],
+    b2: { def: 6 }, b4: 'Golpes têm +15% de chance de Gelo.', b8: { def: 12, hp: 15 }, b8d: 'Finalizações sempre congelam por mais tempo. +12% de defesa e +15% de vida.' },
+  { id: 'S05', nome: 'Eclipse Lunar', r: 4, rar: 3, lvl: 16, el: 'sombra', mat: 'M05', f: 'scifi', fonte: 'Estação Orbital',
+    lore: 'Tecido de uma noite que durou tempo demais. Escurece um pouco a cada golpe certeiro.',
+    nomes: ['Gume do Eclipse', 'Capuz da Sombra Orbital', 'Traje do Lado Oculto', 'Luvas de Penumbra', 'Botas de Gravidade Baixa', 'Véu da Lua Nova', 'Anel do Eclipse', 'Pingente de Poeira Lunar'],
+    b2: { atk: 8 }, b4: 'Golpes têm +15% de chance de Sombra.', b8: { atk: 18, crit: 6 }, b8d: 'Finalizações sempre abrem dois cortes sombrios. +18% de dano e +6 pp de crítico.' },
+  { id: 'S06', nome: 'Corsário Abissal', r: 6, rar: 3, lvl: 20, el: 'agua', mat: 'M06', f: 'feras', fonte: 'Porto dos Corsários',
+    lore: 'Saqueado de um navio que afundou duas vezes. As pérolas ainda cantam a canção da tripulação.',
+    nomes: ['Sabre das Marés', 'Tricórnio Afogado', 'Casaca do Abismo', 'Luvas de Corda Molhada', 'Botas de Convés', 'Bandeira Negra', 'Anel da Pérola Negra', 'Bússola sem Norte'],
+    b2: { heal: 10 }, b4: 'Golpes têm +15% de chance de Água.', b8: { heal: 20, vel: 8 }, b8d: 'Finalizações sempre empurram com ondas duplas. +20% de cura e +8% de velocidade.' },
+  { id: 'S07', nome: 'Cavaleiro Carmesim', r: 7, rar: 4, lvl: 26, el: 'sangue', mat: 'M07', f: 'monstros', fonte: 'Castelo da Lua Sangrenta',
+    lore: 'A ordem jurou proteger o castelo e acabou presa a ele. A armadura bebe o que derrama.',
+    nomes: ['Montante Sangrento', 'Coroa do Juramento', 'Armadura Carmesim', 'Manoplas do Pacto', 'Grevas da Vigília', 'Capa da Lua Vermelha', 'Anel do Sangue Antigo', 'Relicário Carmesim'],
+    b2: { hp: 10 }, b4: 'Golpes têm +15% de chance de Sangue.', b8: { hp: 20, atk: 12 }, b8d: 'Finalizações sempre roubam vida em dobro. +20% de vida e +12% de dano.' },
+  { id: 'S08', nome: 'Máquina Ancestral', r: 5, rar: 4, lvl: 30, el: 'maquina', mat: 'M08', f: 'sucata', fonte: 'Laboratório Abandonado',
+    lore: 'Peças de uma máquina mais velha que o laboratório. Ninguém sabe o que ela fabricava.',
+    nomes: ['Martelo-Pistão', 'Elmo de Engrenagens', 'Chassi Ancestral', 'Luvas Hidráulicas', 'Botas de Mola', 'Capa de Placas', 'Anel de Rotor', 'Núcleo Esquecido'],
+    b2: { def: 8 }, b4: 'Golpes têm +15% de chance de Máquina.', b8: { def: 15, fury: 20 }, b8d: 'Finalizações sempre geram escudo em dobro. +15% de defesa e +20 de energia.' },
+  { id: 'S09', nome: 'Devorador de Almas', r: -1, rar: 5, lvl: 36, el: 'alma', mat: 'M09', f: null, fonte: 'Chefes de região e forja',
+    lore: 'Feito de almas que não quiseram voltar. Sussurra nomes no meio da luta.',
+    nomes: ['Foice Faminta', 'Máscara das Mil Vozes', 'Manto de Essências', 'Garras do Vazio', 'Passos Silenciosos', 'Mortalha Devoradora', 'Anel do Último Suspiro', 'Lanterna de Almas'],
+    b2: { fury: 15 }, b4: 'Golpes têm +15% de chance de Alma.', b8: { fury: 30, atk: 20 }, b8d: 'Finalizações sempre absorvem energia em dobro. +30 de energia e +20% de dano.' },
+  { id: 'S10', nome: 'Hospedeiro Primordial', r: -2, rar: 6, lvl: 45, el: 'primordial', mat: 'M10', f: null, fonte: 'Forja (exige memórias dos chefes)',
+    lore: 'O que restou do primeiro corpo. Ainda lembra de quem você era antes de lembrar de tudo.',
+    nomes: ['Lâmina do Primeiro Nome', 'Coroa sem Rosto', 'Armadura da Origem', 'Mãos que Possuem', 'Passos entre Mundos', 'Manto das Dimensões', 'Anel do Hospedeiro', 'Amuleto da Memória Inteira'],
+    b2: { atk: 10, hp: 10 }, b4: 'Golpes têm +15% de chance de um elemento aleatório.', b8: { atk: 25, hp: 25, crit: 10 }, b8d: 'Finalizações liberam todos os elementos. +25% de dano, +25% de vida e +10 pp de crítico.' },
+];
+const SET_BY_ID = Object.fromEntries(GEAR_SETS.map(s => [s.id, s]));
+const SLOT_LORE = { arma: 'Ainda tem a marca de quem a empunhou.', elmo: 'Por dentro, alguém riscou um nome.', armadura: 'Os amassados contam batalhas que você não viu.', luvas: 'Os dedos se fecham sozinhos ao ouvir briga.', botas: 'As solas conhecem caminhos de outras dimensões.', capa: 'Balança mesmo sem vento.', anel: 'Fica morno perto de almas antigas.', amuleto: 'Guarda uma lembrança que não é sua.' };
+// as 80 peças, uma por conjunto e tipo
+const GEAR = [];
+for (const S of GEAR_SETS) SLOTS.forEach((slot, i) => {
+  const R = RARITY[S.rar], stats = {};
+  for (const [k, v] of Object.entries(SLOT_STATS[slot])) stats[k] = +(v * R.mul).toFixed(1);
+  const pv = SLOT_PASSIVE[slot].v(S.rar);
+  GEAR.push({
+    id: `${S.id}-${i + 1}`, set: S.id, slot, nome: S.nomes[i], rar: S.rar, lvl: S.lvl + (i % 4), stats, pv,
+    passiva: SLOT_PASSIVE[slot].d(pv, S.el),
+    preco: Math.round(30 * Math.pow(R.mul, 1.6) * (1 + S.lvl / 12)),
+    drop: S.r >= 0 ? +(6 / (1 + S.rar * 0.6)).toFixed(1) : S.id === 'S09' ? 15 : 0,
+    fonte: S.fonte, hist: `${S.lore} ${SLOT_LORE[slot]}`,
+    desc: `${SLOT_NOME[slot]} ${RARITY[S.rar].nome.toLowerCase()} do conjunto ${S.nome}.`,
+  });
+});
+const GEAR_BY_ID = Object.fromEntries(GEAR.map(it => [it.id, it]));
+const MATERIALS = [
+  ['Sucata Retorcida', 'Distrito Industrial'], ['Fio de Cobre Neon', 'Cidade Neon'], ['Seda Escarlate', 'Santuário Escarlate'], ['Gelo Eterno', 'Reino Congelado'],
+  ['Poeira Lunar', 'Estação Orbital'], ['Pérola Negra', 'Porto dos Corsários'], ['Ferro Carmesim', 'Castelo da Lua Sangrenta'], ['Engrenagem Antiga', 'Laboratório Abandonado'],
+  ['Essência de Alma', 'Elites e chefes'], ['Fragmento Primordial', 'Chefes de região'], ['Couro Curtido', 'Inimigos de qualquer ilha'], ['Tecido Espiritual', 'Inimigos de qualquer ilha'],
+  ['Pó de Gema', 'Baús e desmontagem'], ['Óleo de Forja', 'Caixas e barris'], ['Pena de Vento', 'Inimigos velozes'], ['Núcleo de Memória', 'Poderes liberados no Diário'],
+].map(([nome, fonte], i) => ({ id: 'M' + pad2(i + 1), nome, fonte }));
+const MAT_BY_ID = Object.fromEntries(MATERIALS.map(m => [m.id, m]));
+const SLOT_MAT = { arma: 'M13', anel: 'M13', amuleto: 'M13', elmo: 'M14', armadura: 'M14', luvas: 'M14', botas: 'M11', capa: 'M12' };
+const REGION_SET = { 0: 'S01', 1: 'S02', 2: 'S03', 3: 'S04', 4: 'S05', 5: 'S08', 6: 'S06', 7: 'S07' };
+const INV_CAP = 120;
+// nível da conta (experiência de nocautes, chefes e dimensões)
+const LEVEL_MAX = 50;
+const xpNeed = l => 50 + l * 30;
+
 const rand = (a, b) => a + Math.random() * (b - a);
 const randi = (a, b) => Math.floor(rand(a, b + 1));
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -318,7 +431,8 @@ function needMet(n, souls) {
 
 // ================================================================ salvar
 const SAVE_KEY = 'hospedeiro_save_v1';
-const DEFAULT_SAVE = () => ({ cleared: [], known: [13], book: [], coins: 0, mute: false, former: [], missions: {}, powers: [], lastWin: null, talents: [], branches: [], memorias: [] });
+const DEFAULT_SAVE = () => ({ cleared: [], known: [13], book: [], coins: 0, mute: false, former: [], missions: {}, powers: [], lastWin: null, talents: [], branches: [], memorias: [],
+  inv: [], uid: 0, equip: {}, mats: {}, xp: 0, level: 1, gift13: false });
 // estado da missão de memória de uma alma
 function mState(id) {
   if (!save.known.includes(id)) return 'oculta';
@@ -332,6 +446,145 @@ try {
   const s = JSON.parse(localStorage.getItem(SAVE_KEY));
   if (s && Array.isArray(s.known)) save = Object.assign(DEFAULT_SAVE(), s);
 } catch (e) {}
+// ---------------------------------------------------------------- pacote 13: inventário e atributos
+let gearCache = null;
+const invItem = u => save.inv.find(x => x.u === u);
+const equippedItem = slot => save.equip[slot] ? invItem(save.equip[slot]) : null;
+function addItem(id, silent) {
+  if (save.inv.length >= INV_CAP) { if (!silent && game) popup(game.player.x, game.player.y - 150, 'Mochila cheia!', '#ff9b9b', 13); return null; }
+  const it = { u: ++save.uid, id, p: 0, f: false, n: true };
+  save.inv.push(it); gearCache = null; persist(); return it;
+}
+const addMat = (id, n = 1) => { save.mats[id] = (save.mats[id] || 0) + n; };
+const itemStats = it => {
+  const G = GEAR_BY_ID[it.id], out = {};
+  for (const [k, v] of Object.entries(G.stats)) out[k] = v * (1 + 0.08 * it.p);
+  return out;
+};
+// soma de atributos, contagem de conjuntos e passivas do que está equipado
+function gear() {
+  if (gearCache) return gearCache;
+  const st = { atk: 0, hp: 0, def: 0, crit: 0, vel: 0, fury: 0, heal: 0 }, sets = {}, pas = {}, els = [];
+  for (const slot of SLOTS) {
+    const it = equippedItem(slot); if (!it) continue;
+    const G = GEAR_BY_ID[it.id];
+    for (const [k, v] of Object.entries(itemStats(it))) st[k] += v;
+    sets[G.set] = (sets[G.set] || 0) + 1;
+    pas[slot] = G.pv;
+    if (slot === 'arma') els.push([SET_BY_ID[G.set].el, G.pv]);
+  }
+  const active = [];
+  for (const [sid, n] of Object.entries(sets)) {
+    const S = SET_BY_ID[sid];
+    if (n >= 2) { for (const [k, v] of Object.entries(S.b2)) st[k] += v; active.push(`${S.nome} (2)`); }
+    if (n >= 4) { els.push([S.el, 15]); active.push(`${S.nome} (4)`); }
+    if (n >= 8) { for (const [k, v] of Object.entries(S.b8)) st[k] += v; active.push(`${S.nome} (8)`); }
+  }
+  const lv = save.level - 1;
+  st.atk += lv; st.hp += lv;
+  return (gearCache = { st, sets, pas, els, active, full: Object.entries(sets).filter(([, n]) => n >= 8).map(([s]) => s) });
+}
+// sinergia: com 2 peças de um conjunto, um corpo da facção afim causa +8% de dano
+function setSynergy(p) {
+  const G = gear(); let m = 1;
+  for (const [sid, n] of Object.entries(G.sets)) if (n >= 2 && SET_BY_ID[sid].f && p.faction === SET_BY_ID[sid].f) m *= 1.08;
+  return m;
+}
+function gearProc(target, amount, from, finisher) {
+  const G = gear(), g = game;
+  const list = G.els.filter(([, ch]) => Math.random() * 100 < ch).map(([el]) => el);
+  if (finisher) for (const sid of G.full) list.push(SET_BY_ID[sid].el, SET_BY_ID[sid].el);
+  for (let el of list) {
+    if (!target.alive) break;
+    if (el === 'primordial') el = pick(['impacto', 'eletrico', 'fogo', 'gelo', 'sombra', 'agua', 'sangue', 'maquina', 'alma']);
+    const E = ELEMENTS[el], dir = Math.sign(target.x - from.x) || 1;
+    burst(target.x, target.y, 60, E.cor, 8, 160, 3, 0.4);
+    switch (el) {
+      case 'impacto': if (!target.chefe) { target.vx = dir * 320; if (target.state === 'hurt') target.stun = Math.max(target.stun, 0.5); } break;
+      case 'eletrico': {
+        const o = g.enemies.filter(e => e !== target && e.alive && !disguised(e) && Math.abs(e.x - target.x) < 170).sort((a, b) => Math.abs(a.x - target.x) - Math.abs(b.x - target.x))[0];
+        if (o) { spawnBolt(target.x, target.y - 50, o.x, o.y - 50, E.cor); directHit(o, amount * 0.4, E.cor); }
+        break;
+      }
+      case 'fogo': target.burn = { t: 3, tick: 0.5, dmg: Math.max(1, amount * 0.15) }; break;
+      case 'gelo': target.frozen = target.chefe ? 0.25 : 0.8; fx('gelo', target.x, target.y, 60, 0.4); break;
+      case 'sombra': directHit(target, amount * 0.4, E.cor); break;
+      case 'agua': if (!target.chefe) target.vx = dir * 260; ring(target.x, target.y, E.cor, 70, 0.3); break;
+      case 'sangue': healPlayer(amount * 0.2, E.cor); break;
+      case 'maquina': g.dome = Math.min(g.player.maxHp * 0.25, g.dome + g.player.maxHp * 0.04); break;
+      case 'alma': g.fury = Math.min(furyMax(), g.fury + 6); break;
+    }
+  }
+}
+// dano direto (elementos e queimadura): não conta combo e não interrompe
+function directHit(t, amount, col = '#ffb35d') {
+  if (!t.alive) return;
+  const a = Math.max(1, Math.round(amount));
+  t.hp -= a; t.flash = 0.6;
+  popup(t.x + rand(-8, 8), t.y - 130 * t.scale / BASE_SCALE, String(a), col, 13);
+  if (t.hp <= 0) knockOut(t, 1, game.player);
+}
+function gainXp(n) {
+  if (save.level >= LEVEL_MAX) return;
+  save.xp += Math.round(n);
+  let up = false;
+  while (save.level < LEVEL_MAX && save.xp >= xpNeed(save.level)) { save.xp -= xpNeed(save.level); save.level++; up = true; }
+  if (up) {
+    gearCache = null;
+    if (game && scene === 'stage' && !game.spirit) {
+      const p = game.player, old = p.maxHp; p.maxHp = bodyMaxHp(p); p.hp += p.maxHp - old;
+      showBanner(`NÍVEL ${save.level}`, 1.6); ring(p.x, p.y, '#ffd25d', 160, 0.6); burst(p.x, p.y, 60, '#ffd25d', 24, 220, 3, 0.7); SFX.quest();
+    }
+  }
+}
+function refreshPlayerGear() {
+  gearCache = null;
+  if (game && game.player && !game.spirit) { const p = game.player, pct = p.hp / p.maxHp; p.maxHp = bodyMaxHp(p); p.hp = Math.max(1, Math.round(p.maxHp * pct)); }
+}
+// saques
+function dropGear(x, y, sid) {
+  const opts = GEAR.filter(g => g.set === sid);
+  game.pickups.push({ x, y: clamp(y, game.region.band[0], game.region.band[1]), t: 0, kind: 'equip', id: pick(opts).id, vz: 220, z: 10, keep: true });
+}
+function dropMat(x, y, id, n = 1) {
+  game.pickups.push({ x: x + rand(-14, 14), y: clamp(y, game.region.band[0], game.region.band[1]), t: 0, kind: 'mat', id, n, vz: 180, z: 10, keep: true });
+}
+function lootFrom(f) {
+  const g = game, sid = REGION_SET[g.region.i];
+  if (f.chefe) {
+    dropGear(f.x - 30, f.y, sid); dropGear(f.x + 30, f.y, sid);
+    if (Math.random() < 0.15) dropGear(f.x, f.y + 10, 'S09');
+    dropMat(f.x, f.y, SET_BY_ID[sid].mat, 4); dropMat(f.x, f.y, 'M09', 2); dropMat(f.x, f.y, 'M10', 1);
+    return;
+  }
+  const base = f.elite ? 35 : f.creature ? 5 : f.minion ? 3 : 4;
+  if (Math.random() * 100 < base) dropGear(f.x, f.y, sid);
+  if (Math.random() < (f.elite ? 1 : 0.22)) dropMat(f.x, f.y, Math.random() < 0.55 ? SET_BY_ID[sid].mat : pick(['M11', 'M12', 'M15']));
+  if (f.elite) dropMat(f.x, f.y, 'M09', 1);
+}
+function collectGear(it) {
+  const g = game, p = g.player;
+  if (it.kind === 'mat') { addMat(it.id, it.n); persist(); popup(p.x, p.y - 140, `+${it.n} ${MAT_BY_ID[it.id].nome}`, '#cfc4ff', 12); SFX.coin(); return; }
+  const G = GEAR_BY_ID[it.id], got = addItem(it.id);
+  if (got) { popup(p.x, p.y - 150, G.nome, RARITY[G.rar].cor, 14); SFX.chest(); g.loot = (g.loot || 0) + 1; }
+}
+// custos
+const upgradeCost = it => { const G = GEAR_BY_ID[it.id]; return { coins: 20 * (it.p + 1) * (G.rar + 1), mats: { [SET_BY_ID[G.set].mat]: it.p + 1, ...(it.p >= 5 ? { M13: it.p - 3 } : {}) } }; };
+const craftCost = G => {
+  const S = SET_BY_ID[G.set], m = { [S.mat]: 3 + 2 * G.rar, [SLOT_MAT[G.slot]]: 2 + G.rar };
+  if (S.id === 'S09') m.M09 = 4;
+  if (S.id === 'S10') { m.M10 = 3; m.M16 = 2; }
+  return { coins: Math.round(40 * Math.pow(G.rar + 1, 1.5)), mats: m };
+};
+const canPay = c => save.coins >= c.coins && Object.entries(c.mats).every(([k, n]) => (save.mats[k] || 0) >= n);
+function pay(c) { save.coins -= c.coins; for (const [k, n] of Object.entries(c.mats)) save.mats[k] -= n; }
+const craftUnlocked = G => { const S = SET_BY_ID[G.set]; return S.r >= 0 ? save.cleared.includes(S.r) : S.id === 'S09' ? save.memorias.length >= 1 : save.memorias.length >= 4; };
+const sellPrice = it => Math.round(GEAR_BY_ID[it.id].preco * 0.3 * (1 + it.p * 0.2));
+function dismantleGain(it) { const G = GEAR_BY_ID[it.id]; return { [SET_BY_ID[G.set].mat]: 1 + G.rar + Math.floor(it.p / 2), M13: G.rar >= 2 ? 1 : 0 }; }
+function removeItem(it) {
+  for (const s of SLOTS) if (save.equip[s] === it.u) delete save.equip[s];
+  save.inv = save.inv.filter(x => x !== it); gearCache = null;
+}
 // ---- talentos: helpers
 const tal = id => save.talents.includes(id);
 const talV = id => tal(id) ? TALENT_BY_ID[id].v : 0;
@@ -358,7 +611,7 @@ function isUnlocked(r) {
 }
 
 // ================================================================ imagens
-const IMG = { hero: {}, atk: {}, minion: {}, fx: {}, stage: {}, stageFlip: {}, island: {}, mundo: {}, dis: {}, mov: {}, mag: {}, gol: {}, ret: {}, sig: {}, crt: {}, boss: {}, cmb: {}, tal: {} };
+const IMG = { hero: {}, atk: {}, minion: {}, fx: {}, stage: {}, stageFlip: {}, island: {}, mundo: {}, dis: {}, mov: {}, mag: {}, gol: {}, ret: {}, sig: {}, crt: {}, boss: {}, cmb: {}, tal: {}, eq: {}, mat: {} };
 const tintCache = new Map();
 function loadImg(src) {
   return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(src); im.src = src; });
@@ -412,6 +665,8 @@ function loadExtra() {
     add(`assets/combos/A${n}.webp`, im => IMG.cmb[h.id] = im);
   });
   Object.keys(MINIONS).forEach(k => add(`assets/dissolucao/${k}.webp`, im => IMG.dis[k] = im));
+  GEAR.forEach(G => add(`assets/equipamentos/${G.set}_${G.slot}.png`, im => IMG.eq[G.set + '_' + G.slot] = im));
+  MATERIALS.forEach(M => add(`assets/materiais/${M.id}.png`, im => IMG.mat[M.id] = im));
   return Promise.all(jobs).then(() => { extraLoaded = true; });
 }
 
@@ -625,7 +880,7 @@ function lighten(hex) {
 }
 function button(label, x, y, w, h, cb, { col = '#7b4dff', size = 16, style = null } = {}) {
   const hover = mouse.x >= x && mouse.x <= x + w && mouse.y >= y && mouse.y <= y + h;
-  uiButtons.push({ x, y, w, h, cb });
+  uiButtons.push({ x, y, w, h, cb, label });
   if (style === 'primary') {
     // botão dourado do pacote de menus
     roundRect(x, y + 4, w, h, 5, '#ad5833');
@@ -648,7 +903,7 @@ function button(label, x, y, w, h, cb, { col = '#7b4dff', size = 16, style = nul
   roundRect(x, y + 3, w, h, 10, 'rgba(0,0,0,0.5)');
   roundRect(x, y, w, h, 10, hover ? lighten(col) : col, 'rgba(255,255,255,0.35)');
   text(label, x + w / 2, y + h / 2 + 1, { size, align: 'center', base: 'middle' });
-  uiButtons.push({ x, y, w, h, cb });
+  uiButtons.push({ x, y, w, h, cb, label });
 }
 function bar(x, y, w, h, v, col, back = 'rgba(0,0,0,0.6)', ghost = null) {
   ctx.fillStyle = back; ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
@@ -1046,13 +1301,13 @@ function refreshSouls(silent) {
   g.rejected = rej;
 }
 
-const bodyMaxHp = p => Math.round(p.cls.hp * (1 + talV('T12') / 100));
-const furyMax = () => 100 + talV('T26');
+const bodyMaxHp = p => Math.round(p.cls.hp * (1 + (talV('T12') + gear().st.hp) / 100));
+const furyMax = () => Math.round(100 + talV('T26') + gear().st.fury);
 const potionCap = () => 3 + talV('T37');
 // cura recebida pelo jogador (Folha nova aumenta)
 function healPlayer(amount, col = '#8dff6a', silent = false) {
   const g = game, p = g.player; if (g.spirit || !p.alive) return 0;
-  const h = Math.max(1, Math.round(amount * (1 + talV('T27') / 100)));
+  const h = Math.max(1, Math.round(amount * (1 + (talV('T27') + gear().st.heal) / 100)));
   p.hp = Math.min(p.maxHp, p.hp + h);
   if (!silent) { popup(p.x, p.y - 140, '+' + h, col); fx('cura', p.x, p.y, 60, 0.45); }
   return h;
@@ -1106,6 +1361,7 @@ function damage(target, amount, from, { kb = 60, knockdown = false, stun = 0.28,
         target.dodgeHit = true; g.dodgeStreak++;
         popup(target.x, target.y - 120, 'ESQUIVA PERFEITA', '#9fe6ff', 14); SFX.dodge();
         mEvent('esquiva_perfeita'); mEvent('desviar_sem_dano', { set: g.dodgeStreak });
+        if (gear().pas.capa) g.fury = Math.min(furyMax(), g.fury + gear().pas.capa);
       }
       return false;
     }
@@ -1132,7 +1388,15 @@ function damage(target, amount, from, { kb = 60, knockdown = false, stun = 0.28,
     if (special || from.state === 'power' || from.state === 'cast' || from.state === 'dash') mul *= 1 + talV('T23') / 100;
     if (from.kickBonus) { mul *= 1 + talV('T06') / 100; from.kickBonus = false; popup(target.x, target.y - 150, 'PASSO DE BRASA', '#ff9b5d', 12); }
     if (target.chefe) mul *= target.vulnT > 0 ? 1.5 : 0.7;
-    if (Math.random() < Math.min(1, 0.04 + talV('T07') / 100)) { mul *= 1.5; heavy = true; popup(target.x, target.y - 165, 'CRÍTICO', '#ff5d5d', 13); }
+    if (from === g.player) {
+      const GR = gear();
+      mul *= (1 + GR.st.atk / 100) * setSynergy(from);
+      if (GR.pas.elmo && (target.state === 'hurt' || target.state === 'down' || target.frozen > 0)) mul *= 1 + GR.pas.elmo / 100;
+      if (GR.pas.luvas && g.streak >= 4) mul *= 1 + GR.pas.luvas / 100;
+      const finisher = from.state === 'attack' && (from.clip === 'final' || from.clip === 'contra');
+      g.queued.push({ t: 0, fn: () => { if (target.alive) gearProc(target, amount * mul, from, finisher); } });
+    }
+    if (Math.random() < Math.min(1, 0.04 + (talV('T07') + gear().st.crit) / 100)) { mul *= 1.5; heavy = true; popup(target.x, target.y - 165, 'CRÍTICO', '#ff5d5d', 13); }
     amount *= mul;
   }
   if (target.creature === 'E16' && !(target.cloudCd > 0)) { target.cloudCd = 2.5; addHazard('nuvem', target.x, target.y, 70, 0.15, 1.6, target); }
@@ -1148,6 +1412,7 @@ function damage(target, amount, from, { kb = 60, knockdown = false, stun = 0.28,
     if (target.state === 'guard' && front) {
       if (target.guardT < (CLIPS.defesa.janela + talV('T16')) / 1000) {
         target.defT = 0; g.counterT = 0.7;
+        if (gear().pas.capa) g.fury = Math.min(furyMax(), g.fury + gear().pas.capa);
         popup(target.x, target.y - 120, 'DEFESA PERFEITA', '#5dffa8', 15); SFX.guard(); g.hitstop = 0.08;
         fx('impacto', target.x + target.facing * 24, target.y, 70, 0.45);
         g.fury = Math.min(furyMax(), g.fury + 15); g.parryT = 3;
@@ -1159,6 +1424,8 @@ function damage(target, amount, from, { kb = 60, knockdown = false, stun = 0.28,
       amount *= 0.25 * (1 - talV('T11') / 100); kb *= 0.3; knockdown = false; stun = 0; SFX.guard();
     }
     if (target.stillT >= 1) amount *= 1 - talV('T15') / 100;
+    { const GR = gear(); amount *= 1 - Math.min(60, GR.st.def) / 100;
+      if (GR.pas.armadura && g.used.arm !== g.zoneIdx) { g.used.arm = g.zoneIdx; amount *= 1 - GR.pas.armadura / 100; } }
     kb *= 1 - talV('T13') / 100;
     if (g.dome > 0) {
       const a = Math.min(g.dome, amount); g.dome -= a; amount -= a;
@@ -1245,6 +1512,8 @@ function knockOut(f, dir, from) {
   if (f.isPlayer) { f.state = 'dead'; loseBody(false); return; }
   if (from && from.isPlayer && g.streak >= 3 && !f.minion) mEvent('nocautear_com_combo');
   if (from && from.isPlayer && g.streak >= 3 && tal('T08')) healPlayer(g.player.maxHp * talV('T08') / 100, '#ff9b5d');
+  lootFrom(f);
+  gainXp((f.chefe ? 150 : f.elite ? 40 : f.creature ? 10 : f.minion ? 6 : 12) * (1 + g.region.tier * 0.25));
   if (f.chefe) {
     // chefe: some em luz e deixa a memória da região
     f.state = 'dead'; f.vz = 0; f.z = 0; g.hazards = [];
@@ -1602,6 +1871,8 @@ function openedChest(x, y) {
   const g = game; g.chests++;
   if (g.chests === 1 && tal('T34')) { g.coins += talV('T34'); popup(x, y - 120, `+${talV('T34')} moedas · Chave de cobre`, '#ffd25d', 13); }
   if (Math.random() < Math.min(1, 0.1 + talV('T36') / 100)) g.pickups.push({ x: x + 18, y, t: 0, kind: 'gema', sprite: 'gema', atlas: 'itens', vz: 200, z: 10 });
+  if (Math.random() < 0.3) dropGear(x, y, REGION_SET[g.region.i]);
+  dropMat(x, y, 'M13', 1);
   if (g.chests === 3 && tal('T39')) { dropItem(x - 18, y, 'pocao'); popup(x, y - 140, 'Cofre secreto: poção', '#ff9b9b', 13); }
 }
 function cureTraveler(o) {
@@ -1721,13 +1992,13 @@ function useEco() {
   if (hasPower(id) && IMG.mov[id]) {
     // a alma liberada usa o próprio poder
     const P = POWER_BY_ID[id];
-    g.ecoCd = Math.max(ECO_CD, P.cd);
+    g.ecoCd = Math.max(ECO_CD, P.cd) * (1 - (gear().pas.amuleto || 0) / 100);
     const gh = { heroId: id, f: h.f, x: p.x - p.facing * 16, y: p.y, z: 0, vz: 0, facing: p.facing, t: 0, isPlayer: true, isGhost: true, power: true, scale: p.scale };
     startPower(gh); g.ghosts.push(gh);
     SFX.eco(); popup(p.x, p.y - 150, `ECO: ${P.poder}`, '#cfc4ff', 15);
     return;
   }
-  g.ecoCd = ECO_CD;
+  g.ecoCd = ECO_CD * (1 - (gear().pas.amuleto || 0) / 100);
   g.ghosts.push({ heroId: id, f: h.f, x: p.x - p.facing * 16, y: p.y, facing: p.facing, t: 0, hit: new Set(), isPlayer: true, isGhost: true,
     dmg: playerDmg(CLASSES[h.c].dano * 1.6) });
   SFX.eco();
@@ -1887,12 +2158,13 @@ function collect(it) {
     mEvent(it.ev, { id: it.mid || ('e' + Math.random()) }); return;
   }
   if (it.kind === 'pacote') { g.pkg = true; SFX.quest(); showTip('Pacote recolhido! Leve até o mercador no fim da rua.', 4, true); return; }
+  if (it.kind === 'equip' || it.kind === 'mat') { collectGear(it); return; }
   if (it.kind === 'gema') { g.coins += 5; popup(p.x, p.y - 140, 'Gema! +5 moedas', '#7dffd8', 13); SFX.coin(); return; }
   if (it.kind === 'pocao' && missionsHere().some(m => m.ev === 'curar_aliado') && g.potions < potionCap()) {
     g.potions++; SFX.coin(); popup(p.x, p.y - 140, 'Poção guardada (para os viajantes)', '#ff9b9b', 13); return;
   }
   if (it.kind === 'moeda') {
-    const n = 1 + (it.foe && Math.random() < talV('T35') / 100 * 3 ? 1 : 0);
+    const n = 1 + (it.foe && Math.random() < talV('T35') / 100 * 3 ? 1 : 0) + (Math.random() * 100 < (gear().pas.anel || 0) ? 1 : 0);
     g.coins += n; popup(p.x, p.y - 140, `+${n} moeda${n > 1 ? 's' : ''}`, '#ffd25d', 13); SFX.coin(); return;
   }
   healPlayer(p.maxHp * (it.kind === 'pocao' ? 0.4 : 0.18)); SFX.heal();
@@ -1946,7 +2218,7 @@ function updatePlayer(dt) {
   if (p.hp <= 0) { p.hp = 0; p.state = 'dead'; loseBody(true); return; }
 
   const ax = inputAxis();
-  const spd = p.cls.vel * (hasMark('feras') ? 1.15 : 1) * (hasRes('caca') ? 1.2 : 1) * (g.locked ? 1 : 1 + talV('T31') / 100) * (p.slowT > 0 ? 0.6 : 1);
+  const spd = p.cls.vel * (hasMark('feras') ? 1.15 : 1) * (hasRes('caca') ? 1.2 : 1) * (g.locked ? 1 : 1 + talV('T31') / 100) * (p.slowT > 0 ? 0.6 : 1) * (1 + gear().st.vel / 100);
   if (p.slowT > 0) p.slowT -= dt;
   p.stillT = (p.state === 'idle' || p.state === 'guard') && Math.hypot(ax.x, ax.y) < 0.1 ? (p.stillT || 0) + dt : 0;
   const band = g.region.band;
@@ -2001,7 +2273,7 @@ function updatePlayer(dt) {
       const dd = p.dodgeDir;
       p.x += dd.x * 430 * dt; p.y += dd.y * 230 * dt;
       if (Math.random() < 0.8) particles.push({ x: p.x - p.facing * 10, y: p.y, z: rand(10, 80), vx: 0, vy: 0, vz: 0, g: 0, life: 0.25, max: 0.25, col: FACTIONS[p.faction].cor, size: 3 });
-      if (p.t > clipDur('esquiva', heroSpeed(p))) { p.state = 'idle'; p.cool = 0.08; p.dodgeCd = 0.35 * (1 - talV('T38') / 100); }
+      if (p.t > clipDur('esquiva', heroSpeed(p))) { p.state = 'idle'; p.cool = 0.08; p.dodgeCd = 0.35 * (1 - talV('T38') / 100) * (1 - (gear().pas.botas || 0) / 100); }
       break;
     }
     case 'power':
@@ -2096,6 +2368,7 @@ function hitProps(a, reach) {
       else {
         pr.frame = 2; pr.t = 0;
         mEvent(pr.type === 'caixa' ? 'quebrar_caixa' : 'quebrar_barril');
+        if (Math.random() < 0.25) dropMat(pr.x, pr.y + 6, 'M14');
         const roll = Math.random();
         dropItem(pr.x, pr.y + 6, roll < 0.45 ? 'moeda' : roll < 0.85 ? 'comida' : 'pocao');
       }
@@ -2452,6 +2725,12 @@ function updateEnemy(e, dt, attackers) {
   const tgt = g.spirit || g.player;
   const isNeutral = disguised(e);
   if (e.veil > 0) e.veil -= dt;
+  if (e.burn && e.alive) {
+    const b = e.burn; b.t -= dt; b.tick -= dt;
+    if (Math.random() < 0.5) particles.push({ x: e.x + rand(-12, 12), y: e.y, z: rand(20, 90), vx: 0, vy: 0, vz: 50, g: 0, life: 0.4, max: 0.4, col: '#ff7a2b', size: 3 });
+    if (b.tick <= 0) { b.tick = 0.5; directHit(e, b.dmg, '#ff7a2b'); }
+    if (b.t <= 0) e.burn = null;
+  }
 
   if (e.chefe && BOSS_ST.has(e.state)) startedAttack = bossTick(e, dt, tgt);
   else if (e.creature && CREATURE_ST.has(e.state)) startedAttack = creatureTick(e, dt, attackers, tgt);
@@ -2553,6 +2832,7 @@ function finishStage(win, reason) {
     REGIONS.forEach(o => { if (isUnlocked(o) && !before.includes(o.i)) newly.push(o.i); });
   }
   save.coins += g.coins;
+  if (win) gainXp(80 * (1 + r.tier * 0.25));
   persist();
   win ? SFX.win() : SFX.lose();
   if (win) burst(g.player.x, g.player.y, 50, '#9c8cff', 40, 300, 4, 1);
@@ -2773,7 +3053,13 @@ function drawPickup(it) {
   const x = it.x - game.camX, y = it.y - 16 - it.z - (it.z === 0 ? Math.sin(it.t * 4) * 3 : 0);
   ctx.globalAlpha = it.t > 11 && !it.keep ? ((Math.floor(it.t * 8) % 2) ? 0.3 : 1) : 1;
   ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(x, it.y, 10, 3, 0, 0, Math.PI * 2); ctx.fill();
-  drawAtlas(it.atlas || 'itens', it.sprite, x, y, 0.24);
+  if (it.kind === 'equip') {
+    const G = GEAR_BY_ID[it.id], col = RARITY[G.rar].cor;
+    ctx.globalAlpha = 0.35 + 0.25 * Math.sin(it.t * 5); ctx.fillStyle = col; ctx.fillRect(x - 2, y - 60, 4, 50); ctx.globalAlpha = 1;
+    const img = IMG.eq[G.set + '_' + G.slot]; if (img) ctx.drawImage(img, x - 16, y - 16, 32, 32);
+    else { ctx.fillStyle = col; ctx.fillRect(x - 6, y - 6, 12, 12); }
+  } else if (it.kind === 'mat') { const img = IMG.mat[it.id]; if (img) ctx.drawImage(img, x - 13, y - 13, 26, 26); }
+  else drawAtlas(it.atlas || 'itens', it.sprite, x, y, 0.24);
   if (it.kind === 'missao' || it.kind === 'pacote') { ctx.globalAlpha = 0.5 + 0.3 * Math.sin(it.t * 6); ctx.strokeStyle = '#9fe6ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
   ctx.globalAlpha = 1;
 }
@@ -2790,6 +3076,7 @@ function drawStageHUD() {
     drawPortrait(p.heroId, 16, 16, 60);
     const F = FACTIONS[p.faction];
     text(p.hero.nome, 82, 32, { size: 15 });
+    text(`Nv ${save.level}`, 296, 32, { size: 11, align: 'right', color: '#ffd25d' });
     text(`${F.nome} · ${p.cls.nome}`, 82 + ctx.measureText(p.hero.nome).width + 8, 32, { size: 11, color: F.cor, weight: 700 });
     bar(82, 40, 216, 11, p.hp / p.maxHp, p.hp / p.maxHp < 0.3 ? '#c06bff' : '#5dff8a', 'rgba(0,0,0,0.6)', p.ghostHp / p.maxHp);
     text(`${Math.ceil(p.hp)}/${p.maxHp}`, 296, 50, { size: 10, align: 'right', weight: 700 });
@@ -3060,6 +3347,8 @@ function drawMap() {
   const pend = HEROES.filter(h => ['disponivel', 'retorno'].includes(mState(h.id))).length;
   button(pend ? `Diário das Almas (${pend})` : 'Diário das Almas', W - 448, 12, 160, 28, () => openDiary('map'), { style: 'ghost', size: 12 });
   button('Livro de Ressonâncias', W - 282, 12, 160, 28, () => { scene = 'book'; }, { style: 'ghost', size: 12 });
+  const nNew = save.inv.filter(x => x.n).length;
+  button(nNew ? `Inventário (${nNew} novos)` : 'Inventário', W - 332, 46, 160, 28, () => openInventory('map'), { style: 'ghost', size: 12 });
   button(talentFree() ? `Talentos (${talentFree()} pts)` : 'Talentos', W - 166, 46, 150, 28, () => openTalents('map'), { style: talentFree() === TALENT_POINTS ? 'primary' : 'ghost', size: 12 });
   button('Ajustes', W - 116, 12, 100, 28, () => { settingsBack = 'map'; scene = 'settings'; }, { style: 'ghost', size: 12 });
   if (pressed.confirm && unl) { scene = 'select'; sceneT = 0; }
@@ -3135,6 +3424,7 @@ function drawPause() {
   }
   const pend = HEROES.filter(h => ['disponivel', 'retorno'].includes(mState(h.id))).length;
   button('Continuar', W / 2 - 300, 344, 130, 44, () => { scene = 'stage'; });
+  button('Inventário', W / 2 - 65, 400, 130, 36, () => openInventory('pause'), { col: '#5c4a2c', size: 14 });
   button(pend ? `Diário (${pend})` : 'Diário', W / 2 - 160, 344, 130, 44, () => openDiary('pause'), { col: '#2c6c5c', size: 15 });
   button(save.mute ? 'Som: desligado' : 'Som: ligado', W / 2 - 20, 344, 140, 44, () => setMute(!save.mute), { col: '#3a2c5c', size: 14 });
   button('Sair para o mapa', W / 2 + 130, 344, 170, 44, () => { game = null; goMap(); }, { col: '#5c2c3a' });
@@ -3160,7 +3450,7 @@ function releasePower(id) {
   const md = mData(id); md.s = 'concluida';
   if (!save.powers.includes(id)) save.powers.push(id);
   // entrega da memória rende moedas (Arquivo vivo aumenta em 20%)
-  const c = Math.round(10 * (1 + talV('T24') / 100)); save.coins += c;
+  const c = Math.round(10 * (1 + talV('T24') / 100)); save.coins += c; addMat('M16', 1); gainXp(30 * (1 + talV('T24') / 100));
   persist(); SFX.done(); diaryFx = { t: 0, id, txt: `PODER LIBERADO · +${c} MOEDAS`, seal: true };
 }
 function wrapText(str, x, y, maxW, lh, o) {
@@ -3296,6 +3586,198 @@ function drawTalents(dt) {
   if (pressed.pause) { scene = talentBack; if (talentBack === 'map') goMap(); }
 }
 
+// ---------------------------------------------------------------- pacote 13: tela de inventário, forja e materiais
+function rarityFrame(x, y, s, rar, sel) {
+  const R = RARITY[rar], t = performance.now() / 1000;
+  let col = R.cor;
+  if (rar === 6) col = `hsl(${(t * 80) % 360},90%,80%)`;
+  const g = ctx.createLinearGradient(x, y, x, y + s);
+  g.addColorStop(0, 'rgba(20,16,36,0.95)'); g.addColorStop(1, rar >= 4 ? 'rgba(60,40,20,0.9)' : 'rgba(30,24,52,0.95)');
+  roundRect(x, y, s, s, 6, g, sel ? '#fff2c8' : col);
+  if (rar >= 3) { ctx.fillStyle = col; ctx.globalAlpha = 0.18; ctx.fillRect(x + 2, y + s - 8, s - 4, 6); ctx.globalAlpha = 1; }
+}
+function drawItemIcon(id, x, y, s, o = {}) {
+  const G = GEAR_BY_ID[id];
+  rarityFrame(x, y, s, G.rar, o.sel);
+  const img = IMG.eq[G.set + '_' + G.slot];
+  if (img) {
+    ctx.save(); if (o.dim) ctx.globalAlpha = 0.3;
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(img, x + 3, y + 3, s - 6, s - 6); ctx.restore();
+  }
+  if (o.plus) text('+' + o.plus, x + s - 4, y + 13, { size: 10, align: 'right', color: '#ffe27a' });
+  if (o.fav) text('★', x + 5, y + 13, { size: 10, color: '#ffd25d' });
+  if (o.eq) text('E', x + 5, y + s - 4, { size: 9, color: '#7dffd8' });
+  if (o.isNew) { ctx.fillStyle = '#ff5d5d'; ctx.beginPath(); ctx.arc(x + s - 5, y + s - 6, 3, 0, Math.PI * 2); ctx.fill(); }
+}
+function drawMatIcon(id, x, y, s) {
+  const img = IMG.mat[id];
+  if (img) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(img, x, y, s, s); ctx.restore(); }
+}
+let invBack = 'map', invTab = 'mochila', invSel = null, invPage = 0, invFilter = { slot: 'todos', rar: -1, fav: false }, invSort = 'raridade', invArm = null, forgeSel = 'S01-1', invMsg = null;
+function openInventory(back) { invBack = back; scene = 'inventory'; sceneT = 0; invMsg = null; invArm = null; }
+function invList() {
+  let L = save.inv.slice();
+  if (invFilter.slot !== 'todos') L = L.filter(it => GEAR_BY_ID[it.id].slot === invFilter.slot);
+  if (invFilter.rar >= 0) L = L.filter(it => GEAR_BY_ID[it.id].rar === invFilter.rar);
+  if (invFilter.fav) L = L.filter(it => it.f);
+  const key = {
+    raridade: it => -GEAR_BY_ID[it.id].rar * 100 - it.p,
+    nivel: it => -GEAR_BY_ID[it.id].lvl,
+    conjunto: it => GEAR_BY_ID[it.id].set + SLOTS.indexOf(GEAR_BY_ID[it.id].slot),
+    novos: it => -it.u,
+  }[invSort];
+  return L.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
+}
+const isEquipped = it => SLOTS.some(s => save.equip[s] === it.u);
+function invFlash(s, col = '#ffd25d') { invMsg = { s, col, t: performance.now() }; }
+function equipItem(it) {
+  const G = GEAR_BY_ID[it.id];
+  if (G.lvl > save.level) { invFlash(`Precisa do nível ${G.lvl}`, '#ff9b9b'); SFX.locked(); return; }
+  save.equip[G.slot] = it.u; it.n = false; persist(); refreshPlayerGear(); SFX.guard(); invFlash(`${G.nome} equipado`);
+}
+function statLines(id, plus) {
+  const st = itemStats({ id, p: plus });
+  return Object.entries(st);
+}
+function drawInventory(dt) {
+  menuBackdrop(7, false, 0);
+  ctx.fillStyle = 'rgba(8,6,18,0.78)'; ctx.fillRect(0, 0, W, H);
+  label('◈ Inventário', 24, 30, '#fff6ed');
+  drawAtlas('itens', 'moeda', W - 150, 25, 0.13); text(String(save.coins), W - 138, 30, { size: 12, color: '#ffd25d', shadow: false });
+  text(`Nível ${save.level}`, W - 90, 30, { size: 12, color: '#efe6ff', shadow: false });
+  bar(W - 90, 34, 70, 4, save.level >= LEVEL_MAX ? 1 : save.xp / xpNeed(save.level), '#ffd25d');
+  // abas
+  ['mochila', 'forja', 'materiais'].forEach((t, i) => button({ mochila: `Mochila ${save.inv.length}`, forja: 'Forja', materiais: 'Materiais' }[t], 180 + i * 128, 12, 120, 26, () => { invTab = t; invArm = null; }, { style: invTab === t ? 'primary' : 'ghost', size: 12 }));
+  // equipados
+  roundRect(14, 46, 250, 444, 8, 'rgba(16,13,32,0.88)', 'rgba(255,255,255,0.16)');
+  label('Equipado', 26, 66);
+  SLOTS.forEach((slot, i) => {
+    const x = 26 + (i % 2) * 118, y = 76 + Math.floor(i / 2) * 64, it = equippedItem(slot);
+    if (it) drawItemIcon(it.id, x, y, 52, { plus: it.p, sel: invSel === it.u });
+    else { roundRect(x, y, 52, 52, 6, 'rgba(255,255,255,0.04)', 'rgba(255,255,255,0.14)'); }
+    text(SLOT_NOME[slot], x + 58, y + 20, { size: 11, color: '#bdb2cc', weight: 700, shadow: false });
+    if (it) { const G = GEAR_BY_ID[it.id]; wrapText(G.nome, x + 58, y + 34, 56, 11, { size: 9, color: RARITY[G.rar].cor, weight: 600, shadow: false }); }
+    if (it) uiButtons.push({ x, y, w: 52, h: 52, cb: () => { invSel = it.u; invTab = 'mochila'; invArm = null; } });
+  });
+  const G = gear();
+  label('Atributos', 26, 346);
+  Object.entries(G.st).forEach(([k, v], i) => text(`${STAT_NOME[k]} ${STAT_FMT(k, v)}`, 26 + (i % 2) * 118, 366 + Math.floor(i / 2) * 16, { size: 11, color: v > 0 ? '#efe6ff' : '#776e8c', weight: 600, shadow: false }));
+  text(G.active.length ? 'Conjuntos: ' + G.active.join(', ') : 'Nenhum bônus de conjunto ativo', 26, 438, { size: 10, color: G.active.length ? '#7dffd8' : '#776e8c', weight: 600, shadow: false });
+  if (G.els.length) wrapText('Elementos: ' + [...new Set(G.els.map(e => ELEMENTS[e[0]].nome))].join(', '), 26, 456, 226, 12, { size: 10, color: '#ffce83', weight: 600, shadow: false });
+
+  roundRect(274, 46, 608, 444, 8, 'rgba(16,13,32,0.88)', 'rgba(255,255,255,0.16)');
+  if (invTab === 'mochila') drawBag(); else if (invTab === 'forja') drawForge(); else drawMats();
+  if (invMsg && performance.now() - invMsg.t < 2200) text(invMsg.s, 578, 482, { size: 12, color: invMsg.col, align: 'center' });
+  button('Voltar', 566, 12, 80, 26, closeInventory, { size: 12 });
+  if (pressed.pause) closeInventory();
+}
+function closeInventory() { SFX.back(); for (const it of save.inv) it.n = false; persist(); scene = invBack; if (invBack === 'map') goMap(); }
+function drawBag() {
+  // filtros
+  const slotOpts = ['todos', ...SLOTS], sortOpts = ['raridade', 'nivel', 'conjunto', 'novos'];
+  button(`Peça: ${invFilter.slot === 'todos' ? 'todas' : SLOT_NOME[invFilter.slot]}`, 284, 54, 128, 24, () => { invFilter.slot = slotOpts[(slotOpts.indexOf(invFilter.slot) + 1) % slotOpts.length]; invPage = 0; }, { style: 'ghost', size: 11 });
+  button(`Raridade: ${invFilter.rar < 0 ? 'todas' : RARITY[invFilter.rar].nome}`, 418, 54, 150, 24, () => { invFilter.rar = invFilter.rar >= 6 ? -1 : invFilter.rar + 1; invPage = 0; }, { style: 'ghost', size: 11 });
+  button(`Ordem: ${invSort}`, 574, 54, 130, 24, () => { invSort = sortOpts[(sortOpts.indexOf(invSort) + 1) % sortOpts.length]; }, { style: 'ghost', size: 11 });
+  button(invFilter.fav ? '★ favoritos' : '☆ favoritos', 710, 54, 100, 24, () => { invFilter.fav = !invFilter.fav; invPage = 0; }, { style: invFilter.fav ? 'primary' : 'ghost', size: 11 });
+  const L = invList(), per = 20, pages = Math.max(1, Math.ceil(L.length / per));
+  invPage = clamp(invPage, 0, pages - 1);
+  L.slice(invPage * per, invPage * per + per).forEach((it, i) => {
+    const x = 286 + (i % 10) * 58, y = 86 + Math.floor(i / 10) * 58;
+    drawItemIcon(it.id, x, y, 52, { plus: it.p, fav: it.f, eq: isEquipped(it), sel: invSel === it.u, isNew: it.n });
+    uiButtons.push({ x, y, w: 52, h: 52, cb: () => { invSel = it.u; it.n = false; invArm = null; } });
+  });
+  if (!L.length) text(save.inv.length ? 'Nada com esses filtros.' : 'A mochila está vazia. Inimigos, baús e chefes deixam equipamentos.', 578, 140, { size: 12, color: '#9a8fb0', align: 'center', weight: 600, shadow: false });
+  if (pages > 1) {
+    button('‹', 816, 54, 26, 24, () => { invPage = Math.max(0, invPage - 1); }, { style: 'ghost', size: 12 });
+    button('›', 846, 54, 26, 24, () => { invPage = Math.min(pages - 1, invPage + 1); }, { style: 'ghost', size: 12 });
+    text(`página ${invPage + 1}/${pages}`, 866, 204, { size: 10, align: 'right', color: '#bdb2cc', shadow: false });
+  }
+  // detalhe
+  ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(286, 208 + 0, 580, 1);
+  const it = invItem(invSel);
+  if (!it) { text('Escolha uma peça para ver detalhes e comparar.', 578, 300, { size: 12, color: '#9a8fb0', align: 'center', weight: 600, shadow: false }); return; }
+  const Gi = GEAR_BY_ID[it.id], S = SET_BY_ID[Gi.set], R = RARITY[Gi.rar], cur = equippedItem(Gi.slot);
+  drawItemIcon(it.id, 288, 220, 72, { plus: it.p });
+  text(Gi.nome + (it.p ? ` +${it.p}` : ''), 372, 236, { size: 16, color: R.cor, weight: 900, shadow: false });
+  text(`${R.nome} · ${SLOT_NOME[Gi.slot]} · ${S.nome} · nível ${Gi.lvl}`, 372, 254, { size: 11, color: Gi.lvl > save.level ? '#ff9b9b' : '#bdb2cc', weight: 600, shadow: false });
+  // atributos com comparação
+  const mine = itemStats(it), other = cur && cur !== it ? itemStats(cur) : null;
+  const keys = [...new Set([...Object.keys(mine), ...(other ? Object.keys(other) : [])])];
+  keys.forEach((k, i) => {
+    const v = mine[k] || 0, d = other ? v - (other[k] || 0) : 0;
+    text(`${STAT_NOME[k]} ${STAT_FMT(k, v)}`, 372 + i * 120, 274, { size: 12, color: '#efe6ff', weight: 700, shadow: false });
+    if (other && Math.abs(d) > 0.05) text(d > 0 ? `▲ ${Math.abs(d).toFixed(1)}` : `▼ ${Math.abs(d).toFixed(1)}`, 372 + i * 120, 290, { size: 10, color: d > 0 ? '#5dff8a' : '#ff6b6b', weight: 700, shadow: false });
+  });
+  if (other) text(`comparado com ${GEAR_BY_ID[cur.id].nome}`, 372 + keys.length * 120, 274, { size: 10, color: '#776e8c', weight: 600, shadow: false });
+  wrapText('Passiva: ' + Gi.passiva, 288, 314, 380, 14, { size: 11, color: '#ffce83', weight: 600, shadow: false });
+  const n = gear().sets[Gi.set] || 0;
+  const bon = [[2, Object.entries(S.b2).map(([k, v]) => `${STAT_NOME[k]} ${STAT_FMT(k, v)}`).join(', ')], [4, S.b4], [8, S.b8d]];
+  bon.forEach(([k, d], i) => wrapText(`(${k}) ${d}`, 288, 346 + i * 26, 380, 12, { size: 10, color: n >= k ? '#7dffd8' : '#8a809e', weight: 600, shadow: false }));
+  text(`Equipadas ${n}/8 · sinergia: ${S.f ? FACTIONS[S.f].nome : 'qualquer corpo'}`, 288, 432, { size: 10, color: '#bdb2cc', weight: 600, shadow: false });
+  wrapText(Gi.hist, 288, 450, 380, 12, { size: 10, color: '#9a8fb0', weight: 500, shadow: false });
+  // ações
+  const bx = 684, eq = isEquipped(it);
+  if (eq) button('Remover', bx, 222, 186, 30, () => { delete save.equip[Gi.slot]; persist(); refreshPlayerGear(); SFX.back(); }, { style: 'ghost', size: 12 });
+  else button('Equipar', bx, 222, 186, 30, () => equipItem(it), { style: 'primary', size: 13 });
+  if (it.p < 10) {
+    const c = upgradeCost(it), ok = canPay(c);
+    button(`Aprimorar +${it.p + 1}`, bx, 258, 186, 30, () => {
+      if (!canPay(c)) { invFlash('Faltam moedas ou materiais', '#ff9b9b'); SFX.locked(); return; }
+      pay(c); it.p++; persist(); refreshPlayerGear(); SFX.chest(); invFlash(`${Gi.nome} +${it.p}`);
+    }, { style: ok ? 'flat' : 'ghost', size: 12 });
+    text(`${c.coins} moedas · ` + Object.entries(c.mats).map(([k, v]) => `${v} ${MAT_BY_ID[k].nome}`).join(' · '), bx + 93, 300, { size: 9, color: ok ? '#d8cfe6' : '#ff9b9b', align: 'center', weight: 600, shadow: false });
+  } else text('Aprimoramento máximo', bx + 93, 278, { size: 11, color: '#ffe27a', align: 'center', shadow: false });
+  button(it.f ? '★ Favorito' : '☆ Favoritar', bx, 310, 186, 28, () => { it.f = !it.f; persist(); }, { style: 'ghost', size: 12 });
+  // proteção: favorito e equipado não saem; épico ou melhor pede confirmação dupla
+  const locked = it.f || eq;
+  const arm = (k, fn) => { if (locked) { invFlash(eq ? 'Remova a peça antes' : 'Peça favorita está protegida', '#ff9b9b'); SFX.locked(); return; } if (invArm !== k + it.u) { invArm = k + it.u; invFlash('Toque de novo para confirmar', '#ffce83'); return; } fn(); invArm = null; };
+  button(invArm === 'v' + it.u ? `Confirmar venda (${sellPrice(it)})` : `Vender · ${sellPrice(it)}`, bx, 346, 186, 28, () => arm('v', () => { save.coins += sellPrice(it); removeItem(it); invSel = null; persist(); SFX.coin(); invFlash('Vendido'); }), { style: 'ghost', size: 11 });
+  const dg = dismantleGain(it);
+  button(invArm === 'd' + it.u ? 'Confirmar desmontagem' : 'Desmontar', bx, 380, 186, 28, () => arm('d', () => { for (const [k, v] of Object.entries(dg)) if (v) addMat(k, v); removeItem(it); invSel = null; persist(); SFX.brk(); invFlash('Desmontado em materiais'); }), { style: 'ghost', size: 11 });
+  text(Object.entries(dg).filter(([, v]) => v).map(([k, v]) => `${v} ${MAT_BY_ID[k].nome}`).join(' · '), bx + 93, 420, { size: 9, color: '#9a8fb0', align: 'center', weight: 600, shadow: false });
+  if (locked) text(eq ? 'Equipada: protegida' : 'Favorita: protegida', bx + 93, 440, { size: 10, color: '#7dffd8', align: 'center', weight: 700, shadow: false });
+}
+function drawForge() {
+  label('Forja · escolha uma peça do catálogo', 290, 68);
+  GEAR_SETS.forEach((S, si) => SLOTS.forEach((slot, k) => {
+    const G = GEAR_BY_ID[`${S.id}-${k + 1}`], x = 290 + k * 34, y = 80 + si * 36, un = craftUnlocked(G);
+    drawItemIcon(G.id, x, y, 32, { sel: forgeSel === G.id, dim: !un });
+    uiButtons.push({ x, y, w: 32, h: 32, cb: () => { forgeSel = G.id; } });
+  }));
+  GEAR_SETS.forEach((S, si) => text(S.nome, 566, 100 + si * 36, { size: 10, color: RARITY[S.rar].cor, weight: 700, shadow: false }));
+  const G = GEAR_BY_ID[forgeSel], R = RARITY[G.rar], S = SET_BY_ID[G.set], c = craftCost(G), un = craftUnlocked(G);
+  const x0 = 680;
+  drawItemIcon(G.id, x0, 80, 64, {});
+  wrapText(G.nome, x0 + 72, 96, 120, 14, { size: 13, color: R.cor, weight: 900, shadow: false });
+  text(`${R.nome} · ${SLOT_NOME[G.slot]}`, x0, 162, { size: 11, color: '#bdb2cc', weight: 600, shadow: false });
+  text(`Nível ${G.lvl} · preço ${G.preco}`, x0, 178, { size: 11, color: '#bdb2cc', weight: 600, shadow: false });
+  Object.entries(G.stats).forEach(([k, v], i) => text(`${STAT_NOME[k]} ${STAT_FMT(k, v)}`, x0, 198 + i * 15, { size: 11, color: '#efe6ff', weight: 700, shadow: false }));
+  wrapText(G.passiva, x0, 236, 190, 12, { size: 10, color: '#ffce83', weight: 600, shadow: false });
+  text(`Fonte: ${G.fonte}${G.drop ? ` · ${G.drop}%` : ''}`, x0, 276, { size: 10, color: '#9a8fb0', weight: 600, shadow: false });
+  label('Receita', x0, 300);
+  text(`${c.coins} moedas`, x0, 318, { size: 11, color: save.coins >= c.coins ? '#ffd25d' : '#ff9b9b', weight: 700, shadow: false });
+  Object.entries(c.mats).forEach(([k, n], i) => {
+    drawMatIcon(k, x0, 326 + i * 20, 18);
+    text(`${save.mats[k] || 0}/${n} ${MAT_BY_ID[k].nome}`, x0 + 22, 340 + i * 20, { size: 10, color: (save.mats[k] || 0) >= n ? '#efe6ff' : '#ff9b9b', weight: 600, shadow: false });
+  });
+  if (!un) wrapText(S.r >= 0 ? `Liberte ${regionByI(S.r).nome} para forjar.` : S.id === 'S09' ? 'Derrote um chefe de região para forjar.' : 'Recupere 4 memórias de chefes para forjar.', x0, 420, 190, 12, { size: 10, color: '#ff9b9b', weight: 700, shadow: false });
+  else button('Forjar', x0, 412, 190, 32, () => {
+    if (!canPay(c)) { invFlash('Faltam moedas ou materiais', '#ff9b9b'); SFX.locked(); return; }
+    if (save.inv.length >= INV_CAP) { invFlash('Mochila cheia', '#ff9b9b'); return; }
+    pay(c); const it = addItem(G.id, true); persist(); SFX.quest(); invFlash(`${G.nome} forjado!`); invSel = it.u;
+  }, { style: canPay(c) ? 'primary' : 'ghost', size: 13 });
+}
+function drawMats() {
+  label('Materiais de fabricação', 290, 68);
+  MATERIALS.forEach((M, i) => {
+    const x = 290 + (i % 2) * 296, y = 82 + Math.floor(i / 2) * 50;
+    roundRect(x, y, 286, 44, 6, 'rgba(255,255,255,0.04)', 'rgba(255,255,255,0.1)');
+    drawMatIcon(M.id, x + 4, y + 2, 40);
+    text(M.nome, x + 50, y + 19, { size: 12, color: (save.mats[M.id] || 0) ? '#efe6ff' : '#776e8c', weight: 700, shadow: false });
+    text(M.fonte, x + 50, y + 35, { size: 10, color: '#9a8fb0', weight: 600, shadow: false });
+    text('x' + (save.mats[M.id] || 0), x + 276, y + 27, { size: 14, align: 'right', color: '#ffd25d', shadow: false });
+  });
+}
 let resultView = 'rotas';
 function drawResult() {
   const d = resultData, r = d.region, t = performance.now() / 1000;
@@ -3373,6 +3855,7 @@ function frame(now) {
     case 'result': drawResult(); break;
     case 'diary': drawDiary(dt); break;
     case 'talents': drawTalents(dt); break;
+    case 'inventory': drawInventory(dt); break;
     case 'settings': drawSettings(dt); break;
   }
   ensureMusic();
@@ -3381,9 +3864,17 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 setMusic('08_mapa');
-loadAll().then(() => { scene = 'title'; loadExtra(); }).catch(e => { loadError = String(e); });
+// presente inicial do pacote 13 (uma vez por save)
+function giftStarter() {
+  if (save.gift13) return;
+  save.gift13 = true;
+  const a = addItem('S01-1', true), b = addItem('S01-5', true);
+  if (a) save.equip.arma = a.u; if (b) save.equip.botas = b.u;
+  addMat('M01', 4); persist(); gearCache = null;
+}
+loadAll().then(() => { giftStarter(); scene = 'title'; loadExtra(); }).catch(e => { loadError = String(e); });
 
 // ganchos de teste (usados só para verificação automática)
 window.__hosp = { get game() { return game; }, get scene() { return scene; }, set scene(v) { scene = v; }, startStage, possess, refreshSouls, keys, pressed, get save() { return save; },
   openDiary, acceptMission, releasePower, startPower, mEvent, spawnMissionObjects, get extraLoaded() { return extraLoaded; },
-  spawnEnemy, damage, openTalents, learnTalent, openBranch };
+  spawnEnemy, damage, openTalents, learnTalent, openBranch, openInventory, addItem, gainXp, addMat };

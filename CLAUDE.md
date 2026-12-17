@@ -1,0 +1,47 @@
+# CLAUDE.md — estado real do projeto HOSPEDEIRO
+
+Arquivo de continuidade entre sessões. Atualize ao fim de cada etapa. Descreve só o que existe de fato.
+
+## O jogo
+Beat 'em up 2.5D em pixel art. Você nocauteia inimigos e possui os corpos. As almas dos corpos anteriores
+ficam com você (Corrente de Almas) e mudam o que você pode fazer.
+
+## Tecnologia
+- Canvas 2D puro, 896×504, sem dependências nem build. Arquivos: `index.html` + `game.js` (~3.900 linhas) + `assets/`.
+- Para rodar: `python3 -m http.server 8765` na pasta e abrir `http://localhost:8765/index.html`.
+- Save: `localStorage['hospedeiro_save_v1']`, mesclado com `DEFAULT_SAVE()` por `Object.assign`.
+  Campos novos devem ter padrão em `DEFAULT_SAVE()`; saves antigos migram sozinhos. **Nunca renomeie IDs.**
+- `loadAll()` carrega o essencial e bloqueia; `loadExtra()` carrega em segundo plano (especiais, dissolução, combos, equipamentos, materiais).
+- Ganchos de teste: `window.__hosp` (game, scene, startStage, possess, spawnEnemy, damage, openInventory, addItem, gainXp, addMat…).
+  Funções e constantes de topo do `game.js` também são globais (script clássico).
+- `uiButtons` guarda `{x,y,w,h,cb,label}` de cada botão desenhado no quadro; os testes clicam por rótulo.
+
+## Mapa do game.js (procure pelos marcadores)
+- Dados: HEROES, MINIONS, REGIONS, MISSIONS, POWERS, CREATURES (E01–E24), BOSSES (B01–B08), CLIPS, TALENTS (T01–T40),
+  depois o bloco do **Pacote 13** (`RARITY`, `GEAR_SETS`, `GEAR`, `MATERIALS`, `REGION_SET`, `xpNeed`).
+- Lógica do Pacote 13: `gear()` (com cache `gearCache`; zere com `refreshPlayerGear()` ao mudar equipamento),
+  `gearProc`, `lootFrom`, `gainXp`, `craftCost`, `upgradeCost`, logo antes de `// ---- talentos: helpers`.
+- Interface do Pacote 13: `drawInventory`, `drawBag`, `drawForge`, `drawMats`, antes de `let resultView`.
+- Ganchos de equipamento: `bodyMaxHp`, `furyMax`, `healPlayer`, velocidade em `updatePlayer`, bloco ofensivo e defensivo de
+  `damage()`, `knockOut` (loot + XP), `openedChest`, quebra de caixas, `collect`, `drawPickup`, `finishStage`, `releasePower`.
+
+## Estado por pacote
+| Pacote | Estado |
+|---|---|
+| 01–12 | Integrados (v1–v4). |
+| 13 Equipamentos | **Núcleo integrado (v5)**: 80 peças, 7 raridades, bônus 2/4/8, 10 elementos, inventário, forja, +10, venda, desmontagem, 16 materiais, nível 1–50. Faltam: 24 armas extras, 20 consumíveis, 12 cristais, 12 relíquias. |
+| 14–22 | Não iniciados no código. Arte depende de geração de imagem (ver PENDENCIAS.md). |
+
+## Limitação de ferramentas
+Esta sessão não tem ferramenta de geração de imagem. Toda arte nova foi feita por recolorização de assets existentes ou
+desenhada por código (pixel art 24×24). Os ícones desenhados por código são **provisórios**. Prompts para a arte final em
+`docs/PROMPTS_ARTE.md`. Não declare assets que não existem.
+
+## Repositório e entrega
+- Repositório: github.com/jaapa07/hosped, branch `main`. Tag local de backup: `v4-backup` (72a17ef).
+- Artefato privado no claude.ai (slug 62f473c0-298b-4820-985f-213ed0c95d10), acesso só do dono.
+- ZIPs de entrega: até 29 MB, nome `Hospedeiro-NN-Nome-01.zip`.
+
+## Próxima tarefa
+Pacote 13, parte 2: armas extras, consumíveis, cristais (engaste), relíquias. Depois Pacote 15 (clima/VFX) e 16 (interface
+móvel), que são majoritariamente código. Pacote 14 (cenários) depende de arte.

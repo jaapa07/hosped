@@ -54,6 +54,12 @@ Para jogar, abra `index.html` por um servidor local (por exemplo `python3 -m htt
 - **Cenário:** caixas e barris quebráveis soltam comida, poção e moedas. Depois do chefe, um portal leva para fora.
 - **Mapa:** 8 ilhas que vão sendo liberadas em sequência, cada uma com 3 arenas, uma elite e um chefe. Todo corpo possuído entra na coleção e pode ser escolhido como corpo inicial.
 
+## Equipamentos (v5)
+- 80 peças em 10 conjuntos e 8 encaixes, 7 raridades, bônus de 2/4/8 peças, 10 elementos.
+- Nível 1–50. Inventário pelo mapa ou pela pausa: equipar, comparar, filtrar, favoritar, aprimorar até +10, vender, desmontar.
+- Forja com 16 materiais. Catálogo completo em `docs/EQUIPAMENTOS.md`.
+- Documentos do projeto: CLAUDE.md, ROADMAP.md, CHANGELOG.md, ASSETS.md, GAME_DESIGN.md, TESTES.md, PENDENCIAS.md.
+
 ## Controles
 
 | Ação | Teclado | Toque |

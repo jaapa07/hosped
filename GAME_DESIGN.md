@@ -1,0 +1,33 @@
+# GAME DESIGN — HOSPEDEIRO
+
+## Pilar
+Você é uma alma que rouba corpos. Cada corpo tem classe, facção e golpes próprios. As almas dos corpos anteriores
+ficam na Corrente de Almas e liberam ressonâncias, missões e poderes.
+
+## Laço
+Mapa de 8 regiões → fase de rolagem com arenas → chefe → memória do chefe → novas regiões, talentos e conjuntos.
+
+## Combate (v4)
+Soco, chute, finalização, contra-ataque, esquiva e defesa perfeitas (janela de 115 ms), eco de alma, especiais por corpo,
+possessão de corpos nocauteados, criaturas com funções (flanco, veloz, pesado, controle, guarda, suporte), chefes com
+fases em 65% e 30% e janelas de vulnerabilidade (×1,5 de dano; fora delas ×0,7).
+
+## Progressão
+- Talentos T01–T40 em ramos.
+- **Nível 1–50 (v5):** XP de inimigos (lacaio 6, criatura 10, elite 40, chefe 150, ×1+0,25 por nível de região), vitória (80), poder liberado (30). Cada nível dá +1% de dano e de vida. XP para o próximo nível: 50 + 30 × nível.
+
+## Equipamentos (v5)
+- 8 encaixes. Atributos por encaixe: arma (dano), elmo (vida, crítico), armadura (vida, defesa), luvas (dano, crítico), botas (velocidade, defesa), capa (defesa, energia), anel (crítico, dano), amuleto (energia, cura).
+- Raridade multiplica atributos: Comum 1, Incomum 1,4, Raro 1,9, Épico 2,6, Lendário 3,5, Mítico 4,6, Primordial 6.
+- Cada conjunto tem uma raridade e um nível mínimo; vai do Ferro-Velho (Comum, nv 1) ao Hospedeiro Primordial (Primordial, nv 45).
+- Passiva por encaixe: arma (chance do elemento do conjunto), elmo (dano em atordoados), armadura (1º golpe da arena reduzido), luvas (dano a partir do 5º acerto), botas (recarga da esquiva), capa (energia em perfeitos), anel (moeda extra), amuleto (recarga do eco).
+- Bônus 2/4/8 peças. Com 8 peças, finalizações aplicam o elemento em dobro.
+- Defesa limitada a 60%. Aprimoramento: +8% nos atributos por nível, até +10.
+- Sinergia: +8% de dano se o corpo possuído for da facção do conjunto.
+- Drops: inimigos (por chance), baús (30% de peça da região), chefes (2 peças da região, 15% de peça do Devorador de Almas).
+- Forja: conjunto liberado ao libertar a região; Devorador após um chefe; Primordial após 4 memórias.
+- Catálogo completo: `docs/EQUIPAMENTOS.md`.
+
+## Elementos
+Impacto (empurrão e atordoamento), Elétrico (raio no inimigo próximo), Fogo (queimadura por 3 s), Gelo (congela),
+Sombra (corte extra), Água (onda), Sangue (rouba vida), Máquina (escudo), Alma (energia), Primordial (elemento aleatório).
