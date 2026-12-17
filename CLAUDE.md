@@ -44,7 +44,8 @@ desenhada por código (pixel art 24×24). Os ícones desenhados por código são
 `docs/PROMPTS_ARTE.md`. Não declare assets que não existem.
 
 ## Repositório e entrega
-- Repositório: github.com/jaapa07/hosped, branch `main`. Tag local de backup: `v4-backup` (72a17ef).
+- Repositório: github.com/jaapa07/hosped, branch `main`.
+- Jogo no ar (GitHub Pages, público, atualiza a cada push na main): https://jaapa07.github.io/hosped/ Tag local de backup: `v4-backup` (72a17ef).
 - Artefato privado no claude.ai (slug 62f473c0-298b-4820-985f-213ed0c95d10, versão 1797478894-6164), acesso só do dono.
 - ZIPs de entrega: até 29 MB, nome `Hospedeiro-NN-Nome-01.zip`.
 

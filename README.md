@@ -4,6 +4,9 @@ Brawler 2.5D em pixel art. Você é um espírito lutador: nocauteia inimigos e *
 
 Para jogar, abra `index.html` por um servidor local (por exemplo `python3 -m http.server` nesta pasta) e acesse `http://localhost:8000`. Funciona no computador e no celular, na horizontal.
 
+
+**Jogar:** https://jaapa07.github.io/hosped/ (no celular, gire na horizontal; "Adicionar à tela inicial" abre em tela cheia).
+
 ## Mecânicas do protótipo
 
 - **Possessão:** inimigo nocauteado fica caído por alguns segundos. Perto dele, aperte POSSUIR para trocar de corpo. O corpo antigo cai e pode ser possuído de novo.
