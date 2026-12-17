@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## v5.3 — Pacote 16 (interface e controles)
+- 3 espaços de save, cada um com resumo: nível, regiões, memórias, almas, moedas, peças, relíquias, tempo de jogo e última vez jogada. Botão "Espaços" no título; o título mostra o espaço em uso.
+- O save antigo continua no Espaço 1, sem perda.
+- Exportar e importar progresso: arquivo .txt (no celular, pela folha de compartilhar) e código de texto (`HOSP1:…`, copiado ao exportar; "Colar código" para importar). Código inválido é recusado; só campos conhecidos e com o tipo certo entram no save. Substituir um espaço ocupado pede confirmação; apagar também.
+- Controle de videogame (padrão Xbox/PlayStation): analógico ou direcional move, X soco, A pulo, Y especial, B possuir, RB/RT defesa, LB eco, LT/Select cinto, Start pausa. Nos menus, o direcional escolhe o botão (com destaque), A confirma e B volta. Vibração do controle ao levar dano, possuir e perder um corpo.
+- Ajustes ampliados: volume separado de música e efeitos, vibração, tremor de tela, tamanho (P/M/G) e opacidade dos botões de toque, tela cheia, acesso aos espaços de save e nova tela de controles.
+- Preferências guardadas à parte do progresso (valem para todos os espaços do aparelho).
+- No toque, exportar, importar arquivo, colar código e tela cheia rodam ao soltar o dedo, exigência dos navegadores para abrir arquivo, compartilhar e copiar.
+- "Apagar progresso" saiu dos Ajustes e virou "Apagar" em cada espaço.
+
 ## v5.2 — Pacote 13, parte 2
 - 24 armas avulsas (adaga, machado, foice, martelo, lança, espada) com 6 traços: Executor, Berserker, Vampiro, Colosso, Tempestade e Colheita. Caem de inimigos e chefes e podem ser forjadas (aba "Armas avulsas" da forja, liberadas por nível).
 - 20 consumíveis: cura, regeneração, energia, escudo, invulnerabilidade, bomba, granada de gelo, recarga, ímã, fortuna e bônus temporários de dano, defesa, velocidade e crítico. Cinto com 2 espaços (teclas R e F; no celular, 2 botões abaixo do HUD). Efeitos ativos aparecem no HUD.

@@ -14,7 +14,7 @@ Prompts detalhados para a arte que falta: `docs/PROMPTS_ARTE.md`.
 |---|---|---|
 | 14 Cenários | rolagem em 6 camadas (motor) | 16 cenas × 6 camadas |
 | 15 Clima/VFX | chuva, neve, neblina, ciclo dia e noite por filtros e partículas | texturas de clima opcionais |
-| 16 Interface | 3 slots (toque ajustado na v5.1), exportar/importar save, controle de videogame | molduras premium |
+| 16 Interface | **feito na v5.3**: 3 slots, exportar/importar, controle, ajustes | molduras premium de painel e botão (prompt em docs/PROMPTS_ARTE.md) |
 | 17 História | sistema de diálogos e cinemáticas com imagens existentes | 160 retratos emocionais, quadros de cinemática |
 | 18 Abismo | fase, padrões do chefe em 4 formas | sprites do Primeiro Hospedeiro |
 | Etapa 5 | consciência, afinidade 0–100, corrupção 0–100 | retratos por estado |
@@ -24,8 +24,15 @@ Prompts detalhados para a arte que falta: `docs/PROMPTS_ARTE.md`.
 
 ## Celular
 - [ ] Testar em aparelhos reais (iPhone e Android): desempenho, som, sensação do toque.
-- [ ] Opção de tamanho e posição dos botões de toque; vibração ao acertar.
+- [x] Tamanho e opacidade dos botões de toque; vibração (v5.3)
+- [ ] Posição livre dos botões de toque (arrastar para reposicionar)
+- [ ] Vibração no iPhone: o Safari não oferece `navigator.vibrate`; lá só vibra o controle, se houver
 - [ ] Telas muito largas (20:9) ficam com faixas pretas; aproveitar a largura exigiria refazer o layout em 896×504.
+
+## Pacote 16 — não testado de verdade
+- [ ] Controle físico (Xbox, PlayStation, genérico): o mapeamento segue o padrão "standard" do navegador; testado só com controle simulado.
+- [ ] Exportar no celular real (folha de compartilhar) e importar arquivo no iPhone.
+- [ ] Controles sem o mapeamento padrão podem ter botões trocados; uma tela de remapear resolveria.
 
 ## Achados da auditoria ainda abertos
 - Folhas H do Pacote 11 não são usadas (o jogo usa o atlas A).

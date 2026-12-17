@@ -30,13 +30,23 @@ ficam com você (Corrente de Almas) e mudam o que você pode fazer.
 |---|---|
 | 01–12 | Integrados (v1–v4). |
 | 13 Equipamentos | **Completo (v5–v5.2)**: 80 peças de conjunto + 24 armas avulsas, 7 raridades, bônus 2/4/8, 10 elementos, 6 traços, inventário, forja, +10, venda, desmontagem, 16 materiais, 20 consumíveis (cinto R/F), 12 cristais (engaste), 12 relíquias (3 espaços), loja, nível 1–50. |
-| 14–22 | Não iniciados no código. Arte depende de geração de imagem (ver PENDENCIAS.md). |
+| 16 Interface | **v5.3**: 3 espaços de save, exportar/importar (arquivo e código `HOSP1:`), controle de videogame, ajustes ampliados, tela de controles. Falta: molduras premium (arte). |
+| 14, 15, 17–22 | Não iniciados no código. Arte depende de geração de imagem (ver PENDENCIAS.md). |
 
 ## Celular (v5.1)
 - `resize()` ajusta `cv.width` à resolução do aparelho (até 2x, máx. 2560 px) e `renderScale`; o laço aplica
   `ctx.setTransform(renderScale…)`. Todo desenho continua em coordenadas 896×504. Não use `setTransform` em outro lugar.
 - Toques são ouvidos na janela inteira; `hitButton()` dá margem extra a botões pequenos no toque.
 - Pausa automática: `visibilitychange` e celular em pé (`portraitMQ`). Tela cheia: `enterFullscreen()`.
+
+## Pacote 16 (v5.3): onde está
+- Bloco logo após `let save = DEFAULT_SAVE();`: `prefs` (chave `hospedeiro_prefs`), `slotKey(n)` (espaço 1 = `hospedeiro_save_v1`,
+  os outros `hospedeiro_save_v1_s2/_s3`), `cleanSave()` (só chaves de `DEFAULT_SAVE` com o tipo certo; use em toda leitura externa),
+  `readSlot`, `loadSlot`, exportar/importar, `drawSlots`, `drawControls`, `pollPad`, foco por controle.
+- Som: `applyAudio()` usa `prefs.music`, `prefs.sfx`, `prefs.mute`. `save.mute` ficou só para migração.
+- `button(..., { gesture: true })`: no toque a ação roda no `touchend` (necessário para arquivo, compartilhar, copiar, tela cheia).
+- `rumble(ms, força)` respeita `prefs.vib`. Tremor de tela respeita `prefs.shake`. Botões de toque escalam com `prefs.touchSize`.
+- Campo novo de save: `playT`, `lastPlayed`. Campo novo de save precisa entrar em `DEFAULT_SAVE` (senão `cleanSave` descarta).
 
 ## Limitação de ferramentas
 Esta sessão não tem ferramenta de geração de imagem. Toda arte nova foi feita por recolorização de assets existentes ou
@@ -57,5 +67,5 @@ desenhada por código (pixel art 24×24). Os ícones desenhados por código são
 - Save: `cons`, `crys`, `relics`, `relEq`, `belt`, `kos`, `gift13b`; peças guardam o cristal em `it.k`.
 
 ## Próxima tarefa
-Pacote 16 (3 slots de save, exportar/importar, controle de videogame) e Pacote 15 (clima e dia/noite por código).
+Pacote 15 (clima e dia/noite por código), depois Etapa 5 (consciência, afinidade, corrupção).
 Pacote 14 (cenários) depende de arte.

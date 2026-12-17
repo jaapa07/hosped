@@ -541,10 +541,9 @@ function needMet(n, souls) {
 }
 
 // ================================================================ salvar
-const SAVE_KEY = 'hospedeiro_save_v1';
 const DEFAULT_SAVE = () => ({ cleared: [], known: [13], book: [], coins: 0, mute: false, former: [], missions: {}, powers: [], lastWin: null, talents: [], branches: [], memorias: [],
   inv: [], uid: 0, equip: {}, mats: {}, xp: 0, level: 1, gift13: false,
-  cons: {}, crys: {}, relics: [], relEq: [], belt: [null, null], kos: 0, gift13b: false });
+  cons: {}, crys: {}, relics: [], relEq: [], belt: [null, null], kos: 0, gift13b: false, playT: 0, lastPlayed: 0 });
 // estado da missão de memória de uma alma
 function mState(id) {
   if (!save.known.includes(id)) return 'oculta';
@@ -554,10 +553,235 @@ function mState(id) {
 function mData(id) { return save.missions[id] || (save.missions[id] = { s: 'disponivel', n: 0, seen: [] }); }
 const hasPower = id => save.powers.includes(id);
 let save = DEFAULT_SAVE();
-try {
-  const s = JSON.parse(localStorage.getItem(SAVE_KEY));
-  if (s && Array.isArray(s.known)) save = Object.assign(DEFAULT_SAVE(), s);
-} catch (e) {}
+// ================================================================ pacote 16: preferências, espaços de save, controle
+// preferências valem para o aparelho inteiro (não para um espaço)
+const PREFS_KEY = 'hospedeiro_prefs';
+const DEFAULT_PREFS = () => ({ slot: 1, music: 0.8, sfx: 1, mute: false, vib: true, shake: true, touchSize: 1, touchAlpha: 0.72 });
+let prefs = DEFAULT_PREFS();
+try { const p = JSON.parse(localStorage.getItem(PREFS_KEY)); if (p && typeof p === 'object') for (const k of Object.keys(prefs)) if (typeof p[k] === typeof prefs[k]) prefs[k] = p[k]; } catch (e) {}
+if (![1, 2, 3].includes(prefs.slot)) prefs.slot = 1;
+function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {} }
+const slotKey = n => n === 1 ? 'hospedeiro_save_v1' : `hospedeiro_save_v1_s${n}`;
+// só aceita campos conhecidos e do tipo certo (protege contra save corrompido ou adulterado)
+function cleanSave(s) {
+  if (!s || typeof s !== 'object' || !Array.isArray(s.known)) return null;
+  const d = DEFAULT_SAVE();
+  for (const k of Object.keys(d)) {
+    if (!Object.prototype.hasOwnProperty.call(s, k)) continue;
+    const v = s[k], dv = d[k];
+    if (dv === null ? (v === null || typeof v === 'object') : (typeof v === typeof dv && Array.isArray(v) === Array.isArray(dv))) d[k] = v;
+  }
+  return d;
+}
+function readSlot(n) { try { return cleanSave(JSON.parse(localStorage.getItem(slotKey(n)))); } catch (e) { return null; } }
+function loadSlot(n) {
+  prefs.slot = n; savePrefs();
+  save = readSlot(n) || DEFAULT_SAVE();
+  gearCache = null; game = null; selectedRegion = 6;
+  giftStarter(); giftStarter2(); persist();
+}
+// som: volumes separados de música e efeitos
+function applyAudio() {
+  if (!master) return;
+  master.gain.value = prefs.mute ? 0 : 1;
+  musicGain.gain.value = 0.42 * prefs.music;
+  sfxGain.gain.value = 0.85 * prefs.sfx;
+}
+// vibração: controle (se tiver motor) ou celular
+let usingPad = false;
+function rumble(ms = 60, strength = 0.5) {
+  if (!prefs.vib) return;
+  try {
+    if (usingPad) { const gp = activePad(); if (gp && gp.vibrationActuator) gp.vibrationActuator.playEffect('dual-rumble', { duration: ms, strongMagnitude: strength, weakMagnitude: strength * 0.6 }).catch(() => {}); }
+    else if (usingTouch && navigator.vibrate) navigator.vibrate(ms);
+  } catch (e) {}
+}
+// ---- exportar e importar
+const exportCode = s => 'HOSP1:' + btoa(unescape(encodeURIComponent(JSON.stringify(s))));
+function parseCode(str) {
+  try {
+    str = String(str || '').trim();
+    if (str.startsWith('HOSP1:')) str = decodeURIComponent(escape(atob(str.slice(6))));
+    return cleanSave(JSON.parse(str));
+  } catch (e) { return null; }
+}
+let slotMsg = null, slotArm = null, pendingImport = null;
+const slotFlash = (s, col = '#7dffd8') => { slotMsg = { s, col, t: performance.now() }; };
+async function exportSlot(n) {
+  const s = n === prefs.slot ? save : readSlot(n);
+  if (!s) return;
+  const code = exportCode(s), name = `hospedeiro-espaco${n}-nivel${s.level}.txt`;
+  let file = null;
+  try { file = new File([code], name, { type: 'text/plain' }); } catch (e) {}
+  if (file && usingTouch && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Save do Hospedeiro' }); slotFlash('Save compartilhado'); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  try {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([code], { type: 'text/plain' })); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  } catch (e) {}
+  try { await navigator.clipboard.writeText(code); slotFlash('Arquivo baixado e código copiado'); }
+  catch (e) { slotFlash('Arquivo baixado'); }
+}
+function offerImport(n, text) {
+  const data = parseCode(text);
+  if (!data) { slotFlash('Esse arquivo ou código não é um save do Hospedeiro', '#ff9b9b'); SFX.locked(); return; }
+  pendingImport = { n, data };
+  if (!readSlot(n)) confirmImport();
+}
+function confirmImport() {
+  const { n, data } = pendingImport; pendingImport = null;
+  try { localStorage.setItem(slotKey(n), JSON.stringify(data)); } catch (e) { slotFlash('Não foi possível gravar', '#ff9b9b'); return; }
+  if (n === prefs.slot) loadSlot(n);
+  slotFlash(`Save importado no Espaço ${n} (nível ${data.level})`); SFX.quest();
+}
+let fileIn = null, fileSlot = 1;
+function pickFile(n) {
+  fileSlot = n;
+  if (!fileIn) {
+    fileIn = document.createElement('input'); fileIn.type = 'file'; fileIn.accept = '.txt,.json,text/plain,application/json';
+    fileIn.style.display = 'none'; document.body.appendChild(fileIn);
+    fileIn.addEventListener('change', () => {
+      const f = fileIn.files && fileIn.files[0]; if (!f) return;
+      if (f.size > 2e6) { slotFlash('Arquivo grande demais', '#ff9b9b'); fileIn.value = ''; return; }
+      f.text().then(t => offerImport(fileSlot, t)).catch(() => slotFlash('Não foi possível ler o arquivo', '#ff9b9b'));
+      fileIn.value = '';
+    });
+  }
+  fileIn.click();
+}
+function pasteCode(n) {
+  const t = window.prompt(`Cole aqui o código do save para o Espaço ${n}:`);
+  if (t) offerImport(n, t);
+}
+const fmtTime = s => { s = Math.floor(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h}h${pad2(m)}` : `${m} min`; };
+const fmtDate = t => { if (!t) return '—'; const d = new Date(t); return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+// ---- tela de espaços de save
+let slotsBack = 'title';
+function drawSlots(dt) {
+  menuBackdrop(1, false, 0); drawSparks(dt);
+  ctx.fillStyle = 'rgba(8,6,18,0.55)'; ctx.fillRect(0, 0, W, H);
+  label('Progresso', 54, 70);
+  text('Espaços de save', 50, 116, { size: 36, weight: 900, shadow: false });
+  for (let n = 1; n <= 3; n++) {
+    const s = n === prefs.slot ? save : readSlot(n), x = 40 + (n - 1) * 276, y = 140, w = 260, h = 300, cur = n === prefs.slot;
+    roundRect(x, y, w, h, 10, 'rgba(16,13,32,0.92)', cur ? '#ffd25d' : 'rgba(255,255,255,0.18)');
+    text(`Espaço ${n}`, x + 16, y + 30, { size: 18, weight: 900, color: cur ? '#ffd25d' : '#fff6ed', shadow: false });
+    if (cur) text('em uso', x + w - 16, y + 30, { size: 11, align: 'right', color: '#ffd25d', weight: 700, shadow: false });
+    if (pendingImport && pendingImport.n === n) {
+      wrapText(`Substituir este espaço pelo save importado (nível ${pendingImport.data.level}, ${pendingImport.data.cleared.length}/8 regiões)? O progresso atual dele será perdido.`, x + 16, y + 64, w - 32, 15, { size: 12, color: '#ffce83', weight: 600, shadow: false });
+      button('Confirmar', x + 16, y + 190, w - 32, 36, confirmImport, { style: 'primary', size: 14, arrow: false });
+      button('Cancelar', x + 16, y + 234, w - 32, 32, () => { pendingImport = null; }, { style: 'ghost', size: 12 });
+      continue;
+    }
+    if (s) {
+      const lines = [`Nível ${s.level}`, `Regiões ${s.cleared.length}/8 · memórias ${s.memorias.length}/8`, `Almas ${s.known.length} · moedas ${s.coins}`,
+        `Peças ${s.inv.length} · relíquias ${s.relics.length}/12`, `Tempo de jogo ${fmtTime(s.playT)}`, `Última vez ${fmtDate(s.lastPlayed)}`];
+      lines.forEach((l, i) => text(l, x + 16, y + 58 + i * 18, { size: i ? 12 : 15, color: i ? '#d8cfe6' : '#fff6ed', weight: i ? 600 : 800, shadow: false }));
+    } else text('Vazio', x + 16, y + 70, { size: 14, color: '#8a809e', weight: 600, shadow: false });
+    button(s ? (cur ? 'Continuar' : 'Jogar neste') : 'Novo jogo', x + 16, y + 176, w - 32, 36, () => { if (!cur) loadSlot(n); goMap(); }, { style: 'primary', size: 14, arrow: false });
+    const hw = (w - 40) / 2;
+    if (s) button('Exportar', x + 16, y + 220, hw, 30, () => exportSlot(n), { style: 'ghost', size: 12, gesture: true });
+    button('Importar arquivo', s ? x + 24 + hw : x + 16, y + 220, s ? hw : w - 32, 30, () => pickFile(n), { style: 'ghost', size: 11, gesture: true });
+    button('Colar código', x + 16, y + 258, s ? hw : w - 32, 30, () => pasteCode(n), { style: 'ghost', size: 11, gesture: true });
+    if (s) {
+      const armed = slotArm && slotArm.n === n && slotArm.t > performance.now();
+      button(armed ? 'Confirmar' : 'Apagar', x + 24 + hw, y + 258, hw, 30, () => {
+        if (!armed) { slotArm = { n, t: performance.now() + 3000 }; slotFlash('Toque de novo para apagar o Espaço ' + n, '#ffce83'); return; }
+        slotArm = null;
+        try { localStorage.removeItem(slotKey(n)); } catch (e) {}
+        if (cur) loadSlot(n);
+        slotFlash(`Espaço ${n} apagado`); SFX.brk();
+      }, { style: 'ghost', size: 12 });
+    }
+  }
+  if (slotMsg && performance.now() - slotMsg.t < 3500) text(slotMsg.s, W / 2, 466, { size: 13, color: slotMsg.col, align: 'center' });
+  else text('Exportar gera um arquivo (e copia um código) para levar o progresso a outro aparelho.', W / 2, 466, { size: 11, color: '#bdb2cc', align: 'center', weight: 500, shadow: false });
+  button('← Voltar', 24, H - 34, 110, 30, () => { SFX.back(); pendingImport = null; scene = slotsBack; }, { style: 'flat', size: 14 });
+  if (pressed.pause) { pendingImport = null; scene = slotsBack; }
+}
+// ---- tela de controles
+let controlsBack = 'settings';
+function drawControls(dt) {
+  menuBackdrop(2, false, 0); drawSparks(dt);
+  ctx.fillStyle = 'rgba(8,6,18,0.7)'; ctx.fillRect(0, 0, W, H);
+  text('Controles', 50, 70, { size: 36, weight: 900, shadow: false });
+  const rows = [['Mover', 'Setas / WASD', 'Analógico / direcional', 'Arraste à esquerda'], ['Soco', 'J ou Z', 'X (Quadrado)', 'SOCO'], ['Pulo', 'K, X ou Espaço', 'A (Xis)', 'PULO'],
+    ['Especial', 'L ou C', 'Y (Triângulo)', 'ESPEC'], ['Defesa / esquiva', 'I, O ou Shift', 'RB ou RT', 'DEFESA'], ['Possuir', 'E ou V', 'B (Círculo)', 'POSSUIR'],
+    ['Eco da alma', 'U ou Q', 'LB', 'ECO'], ['Cinto 1 / 2', 'R / F', 'LT / Select', 'botões abaixo do HUD'], ['Pausa', 'Esc ou P', 'Start', 'botão ⏸']];
+  const cx = [50, 230, 420, 640];
+  ['Ação', 'Teclado', 'Controle', 'Toque'].forEach((h, i) => label(h, cx[i], 110));
+  rows.forEach((r, j) => r.forEach((c, i) => text(c, cx[i], 138 + j * 28, { size: 13, color: i ? '#efe6ff' : '#ffd25d', weight: i ? 600 : 800, shadow: false })));
+  text('Nos menus com controle: direcional escolhe, A confirma, B volta. Defesa + direção = esquiva.', 50, 410, { size: 12, color: '#bdb2cc', weight: 500, shadow: false });
+  button('← Voltar', 24, H - 46, 110, 36, () => { SFX.back(); scene = controlsBack; }, { style: 'flat', size: 14 });
+  if (pressed.pause) scene = controlsBack;
+}
+// ---- controle de videogame (layout padrão)
+const PAD_MAP = { 2: 'attack', 0: 'jump', 3: 'special', 1: 'possess', 5: 'guard', 7: 'guard', 4: 'eco', 6: 'item1', 8: 'item2', 9: 'pause' };
+let padPrev = {}, padDirPrev = '', padRepeat = 0, padFocus = null, padConnected = false;
+const padAxis = { x: 0, y: 0 };
+function activePad() { const ps = navigator.getGamepads ? navigator.getGamepads() : []; for (const p of ps) if (p && p.connected) return p; return null; }
+addEventListener('gamepadconnected', () => { padConnected = true; });
+function pollPad(dt) {
+  padAxis.x = padAxis.y = 0;
+  const gp = activePad(); if (!gp) return;
+  const dz = v => Math.abs(v) < 0.3 ? 0 : v, bt = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
+  let x = dz(gp.axes[0] || 0), y = dz(gp.axes[1] || 0);
+  if (bt(14)) x = -1; if (bt(15)) x = 1; if (bt(12)) y = -1; if (bt(13)) y = 1;
+  const now = {};
+  for (const [i, k] of Object.entries(PAD_MAP)) if (bt(+i)) now[k] = true;
+  if (x || y || Object.keys(now).length) { if (!usingPad) padFocus = null; usingPad = true; usingTouch = false; }
+  if (!usingPad) return;
+  const inStage = scene === 'stage';
+  if (inStage) {
+    padAxis.x = x; padAxis.y = y;
+    for (const k of new Set(Object.values(PAD_MAP))) {
+      if (now[k] && !padPrev[k]) pressed[k] = true;
+      if (!!now[k] !== !!padPrev[k]) keys[k] = !!now[k];
+    }
+  } else {
+    // menus: direcional move o foco, A confirma, B ou Start voltam
+    const dir = Math.abs(x) > Math.abs(y) ? (x > 0 ? 'r' : x < 0 ? 'l' : '') : (y > 0 ? 'd' : y < 0 ? 'u' : '');
+    padRepeat -= dt;
+    if (dir && (dir !== padDirPrev || padRepeat <= 0)) { movePadFocus(dir); padRepeat = dir !== padDirPrev ? 0.35 : 0.14; }
+    padDirPrev = dir;
+    if (now.jump && !padPrev.jump) { const b = focusedButton(); if (b) { SFX.ui(); b.cb(); } }
+    if ((now.possess && !padPrev.possess) || (now.pause && !padPrev.pause)) pressed.pause = true;
+  }
+  padPrev = now;
+}
+const btnC = b => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
+function focusedButton() {
+  const list = uiButtons.filter(b => b.w > 0);
+  if (!list.length) return null;
+  if (!padFocus) { const b = list.find(b => b.label) || list[0]; padFocus = btnC(b); return b; }
+  let best = null, bd = Infinity;
+  for (const b of list) { const c = btnC(b), d = Math.hypot(c.x - padFocus.x, c.y - padFocus.y); if (d < bd) { bd = d; best = b; } }
+  return best;
+}
+function movePadFocus(dir) {
+  const cur = focusedButton(); if (!cur) return;
+  const c = btnC(cur), v = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[dir];
+  let best = null, bs = Infinity;
+  for (const b of uiButtons) {
+    if (b === cur || b.w <= 0) continue;
+    const p = btnC(b), dx = p.x - c.x, dy = p.y - c.y, along = dx * v[0] + dy * v[1];
+    if (along <= 4) continue;
+    const across = Math.abs(dx * v[1] - dy * v[0]), sc = along + across * 2.2;
+    if (sc < bs) { bs = sc; best = b; }
+  }
+  if (best) { padFocus = btnC(best); SFX.ui(); }
+}
+function drawPadFocus() {
+  if (!usingPad || scene === 'stage') return;
+  const b = focusedButton(); if (!b) return;
+  const t = performance.now() / 1000;
+  ctx.save(); ctx.strokeStyle = `rgba(255,226,122,${0.65 + 0.35 * Math.sin(t * 6)})`; ctx.lineWidth = 3;
+  ctx.strokeRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8); ctx.restore();
+}
+
+{ const firstRun = !localStorage.getItem(PREFS_KEY); save = readSlot(prefs.slot) || DEFAULT_SAVE(); if (firstRun && save.mute) { prefs.mute = true; savePrefs(); } }
 // ---------------------------------------------------------------- pacote 13: inventário e atributos
 let gearCache = null;
 const invItem = u => save.inv.find(x => x.u === u);
@@ -807,7 +1031,7 @@ function learnTalent(id) { if (talentState(id) !== 'livre') return false; save.t
 function forgetTalent(id) { if (!tal(id) || talentDependents(id).length) return false; save.talents = save.talents.filter(x => x !== id); persist(); return true; }
 function openBranch(b) { if (save.branches.includes(b) || talentFree() <= 0) return false; save.branches.push(b); persist(); return true; }
 function closeBranch(b) { if (TALENTS.some(t => t.ramo === b && tal(t.id))) return false; save.branches = save.branches.filter(x => x !== b); persist(); return true; }
-function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+function persist() { save.lastPlayed = Date.now(); try { localStorage.setItem(slotKey(prefs.slot), JSON.stringify(save)); } catch (e) {} }
 function isUnlocked(r) {
   if (r.i === 6) return true;
   if (r.needs) return r.needs.every(n => save.cleared.includes(n));
@@ -889,9 +1113,9 @@ function audio() {
   if (!AC) {
     try {
       AC = new (window.AudioContext || window.webkitAudioContext)();
-      master = AC.createGain(); master.gain.value = save.mute ? 0 : 1; master.connect(AC.destination);
-      musicGain = AC.createGain(); musicGain.gain.value = 0.42; musicGain.connect(master);
-      sfxGain = AC.createGain(); sfxGain.gain.value = 0.85; sfxGain.connect(master);
+      master = AC.createGain(); master.gain.value = prefs.mute ? 0 : 1; master.connect(AC.destination);
+      musicGain = AC.createGain(); musicGain.gain.value = 0.42 * prefs.music; musicGain.connect(master);
+      sfxGain = AC.createGain(); sfxGain.gain.value = 0.85 * prefs.sfx; sfxGain.connect(master);
       const get = (n, src) => fetch(src).then(r => r.arrayBuffer()).then(decode).then(b => { BUF[n] = b; }).catch(() => {});
       SOUND_NAMES.forEach(n => get(n, `assets/sons/${n}.mp3`));
       SOUND_EXTRA.forEach(n => get(n, `assets/especiais/sons/${n}.mp3`));
@@ -901,7 +1125,7 @@ function audio() {
   if (AC.state === 'suspended') AC.resume();
   return AC;
 }
-function setMute(m) { save.mute = m; persist(); if (master) master.gain.value = m ? 0 : 1; }
+function setMute(m) { prefs.mute = m; savePrefs(); applyAudio(); }
 function play(name, vol = 1, rate = 1) {
   if (!AC || !BUF[name]) return false;
   const s = AC.createBufferSource(); s.buffer = BUF[name]; s.playbackRate.value = rate;
@@ -995,7 +1219,7 @@ const KEYMAP = {
 addEventListener('keydown', e => {
   const k = KEYMAP[e.code]; if (!k) return;
   e.preventDefault(); audio();
-  if (!keys[k]) pressed[k] = true; keys[k] = true; usingTouch = false;
+  if (!keys[k]) pressed[k] = true; keys[k] = true; usingTouch = false; usingPad = false;
 });
 addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) keys[k] = false; });
 
@@ -1007,6 +1231,10 @@ const mouse = { x: -1, y: -1 };
 function toGame(cx, cy) { return { x: (cx - viewOX) / viewScale, y: (cy - viewOY) / viewScale }; }
 
 function touchButtons() {
+  const s = prefs.touchSize;
+  return touchLayout().map(b => b.cons ? Object.assign(b, { r: b.r * s }) : Object.assign(b, { x: W - (W - b.x) * s, y: H - (H - b.y) * s, r: b.r * s }));
+}
+function touchLayout() {
   return [
     { k: 'attack',  x: W - 92,  y: H - 92,  r: 46, label: 'SOCO',    col: '#ff5d5d', icon: 'soco' },
     { k: 'jump',    x: W - 200, y: H - 58,  r: 34, label: 'PULO',    col: '#5dd2ff', icon: 'corrida' },
@@ -1033,6 +1261,8 @@ function hitButton(gx, gy, isTouch) {
 function handleDown(id, gx, gy) {
   audio();
   const hb = hitButton(gx, gy, id !== 'm');
+  // no toque, ações que o navegador só permite num gesto completo (arquivo, compartilhar, tela cheia) rodam ao soltar o dedo
+  if (hb && hb.gesture && id !== 'm') { SFX.ui(); pendingGesture = { id, cb: hb.cb }; return; }
   if (hb) { SFX.ui(); hb.cb(); return; }
   if (scene === 'stage' && usingTouch) {
     for (const b of touchButtons()) {
@@ -1048,16 +1278,17 @@ function handleUp(id) {
 }
 // toques valem na página inteira, inclusive nas faixas pretas ao lado da tela do jogo
 addEventListener('touchstart', e => {
-  e.preventDefault(); usingTouch = true;
+  e.preventDefault(); usingTouch = true; usingPad = false;
   for (const t of e.changedTouches) { const p = toGame(t.clientX, t.clientY); handleDown(t.identifier, p.x, p.y); }
 }, { passive: false });
 addEventListener('touchmove', e => {
   e.preventDefault();
   for (const t of e.changedTouches) { const p = toGame(t.clientX, t.clientY); handleMove(t.identifier, p.x, p.y); }
 }, { passive: false });
-let triedFullscreen = false;
+let triedFullscreen = false, pendingGesture = null;
 const endTouch = e => {
   e.preventDefault(); for (const t of e.changedTouches) handleUp(t.identifier);
+  if (pendingGesture && e.type === 'touchend' && [...e.changedTouches].some(t => t.identifier === pendingGesture.id)) { const cb = pendingGesture.cb; pendingGesture = null; triedFullscreen = true; cb(); return; }
   if (e.type === 'touchend') {
     audio(); // iOS só libera o som num gesto completo
     if (!triedFullscreen) { triedFullscreen = true; enterFullscreen(); }
@@ -1100,6 +1331,7 @@ function inputAxis() {
     const dx = touch.stick.x - touch.stick.ox, dy = touch.stick.y - touch.stick.oy, d = Math.hypot(dx, dy);
     if (d > 8) { const m = Math.min(1, d / 50); x = dx / d * m; y = dy / d * m; }
   }
+  if (padAxis.x || padAxis.y) { x = padAxis.x; y = padAxis.y; }
   const len = Math.hypot(x, y); if (len > 1) { x /= len; y /= len; }
   return { x, y };
 }
@@ -1140,9 +1372,9 @@ function lighten(hex) {
   const n = parseInt(hex.slice(1), 16);
   return `rgb(${Math.min(255, (n >> 16) + 40)},${Math.min(255, ((n >> 8) & 255) + 40)},${Math.min(255, (n & 255) + 40)})`;
 }
-function button(label, x, y, w, h, cb, { col = '#7b4dff', size = 16, style = null, arrow = true } = {}) {
+function button(label, x, y, w, h, cb, { col = '#7b4dff', size = 16, style = null, arrow = true, gesture = false } = {}) {
   const hover = mouse.x >= x && mouse.x <= x + w && mouse.y >= y && mouse.y <= y + h;
-  uiButtons.push({ x, y, w, h, cb, label });
+  uiButtons.push({ x, y, w, h, cb, label, gesture });
   if (style === 'primary') {
     // botão dourado do pacote de menus
     roundRect(x, y + 4, w, h, 5, '#ad5833');
@@ -1166,7 +1398,7 @@ function button(label, x, y, w, h, cb, { col = '#7b4dff', size = 16, style = nul
   roundRect(x, y + 3, w, h, 10, 'rgba(0,0,0,0.5)');
   roundRect(x, y, w, h, 10, hover ? lighten(col) : col, 'rgba(255,255,255,0.35)');
   text(label, x + w / 2, y + h / 2 + 1, { size, align: 'center', base: 'middle' });
-  uiButtons.push({ x, y, w, h, cb, label });
+  uiButtons.push({ x, y, w, h, cb, label, gesture });
 }
 function bar(x, y, w, h, v, col, back = 'rgba(0,0,0,0.6)', ghost = null) {
   ctx.fillStyle = back; ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
@@ -1733,7 +1965,7 @@ function damage(target, amount, from, { kb = 60, knockdown = false, stun = 0.28,
   popup(target.x + rand(-10, 10), target.y - 120 * sc, String(amount), target.isPlayer ? '#ff6b6b' : echo ? '#ff9b5d' : '#ffe76b', heavy ? 20 : 16);
   heavy ? SFX.heavy() : SFX.hit();
   if (target.isPlayer) {
-    g.fury = Math.min(furyMax(), g.fury + 5); target.invul = 0.45; SFX.hurt(); g.dodgeStreak = 0;
+    g.fury = Math.min(furyMax(), g.fury + 5); target.invul = 0.45; SFX.hurt(); g.dodgeStreak = 0; rumble(heavy ? 140 : 70, heavy ? 0.8 : 0.45);
     // proteções contra golpe fatal, nesta ordem; só a primeira disponível é gasta
     if (target.hp <= 0 && g.scarab > 0) {
       g.scarab = 0; target.hp = 1; target.invul = 1.5;
@@ -1832,6 +2064,7 @@ function dropItem(x, y, kind) {
   game.pickups.push({ x, y: clamp(y, game.region.band[0], game.region.band[1]), t: 0, kind, sprite, vz: 160, z: 10, foe: kind === 'moeda' });
 }
 function loseBody(decayed) {
+  rumble(260, 1);
   const g = game, p = g.player;
   dissolve('h' + p.heroId, p.x, p.y, p.scale, p.facing); SFX.dissolve();
   if (!IMG.dis['h' + p.heroId]) g.corpses.push({ heroId: p.heroId, x: p.x, y: p.y, facing: p.facing, t: 0, scale: p.scale });
@@ -1886,7 +2119,7 @@ function possess(e) {
   if (!save.known.includes(e.heroId)) { save.known.push(e.heroId); persist(); popup(p.x, p.y - 150, 'NOVO CORPO NA COLEÇÃO!', '#b8ff6b', 15); }
   burst(p.x, p.y, 50, FACTIONS[p.faction].cor, 26, 260, 4, 0.7); ring(p.x, p.y, '#b36bff', 140, 0.5);
   showBanner(`POSSUÍDO: ${p.hero.nome}`, 1.4);
-  SFX.possess(); g.shake = 6;
+  SFX.possess(); g.shake = 6; rumble(90, 0.5);
   gainMark(p.faction);
   refreshSouls(false);
   if (g.tutorial && g.possessed === 2) showTip('A alma do corpo anterior fica com você (CORRENTE no topo). Aperte ECO para invocá-la!', 6);
@@ -3136,7 +3369,7 @@ function finishStage(win, reason) {
 // ---------------------------------------------------------------- desenho da partida
 function drawStage() {
   const g = game, r = g.region;
-  const shx = g.shake > 0 ? rand(-g.shake, g.shake) : 0, shy = g.shake > 0 ? rand(-g.shake, g.shake) * 0.6 : 0;
+  const sk = prefs.shake ? g.shake : 0, shx = sk > 0 ? rand(-sk, sk) : 0, shy = sk > 0 ? rand(-sk, sk) * 0.6 : 0;
   ctx.save(); ctx.translate(Math.round(shx), Math.round(shy));
   const img = IMG.stage[r.i], flip = IMG.stageFlip[r.i], tw = img.width;
   const cam = Math.floor(g.camX), k0 = Math.floor(cam / tw);
@@ -3508,7 +3741,7 @@ function drawTouchControls() {
     const down = Object.values(touch.buttons).includes(b.k);
     const pw = hasPower(g.player.heroId);
     const disabled = (b.k === 'special' && (pw ? g.powerCd > 0 : g.fury < cost)) || (b.k === 'possess' && !g.canPossess) || (b.k === 'eco' && (!g.chain.length || g.ecoCd > 0));
-    ctx.globalAlpha = disabled ? 0.35 : (down ? 0.95 : 0.72);
+    ctx.globalAlpha = disabled ? prefs.touchAlpha * 0.5 : (down ? 0.95 : prefs.touchAlpha);
     ctx.fillStyle = b.col; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2; ctx.stroke();
     if (b.cons) {
@@ -3586,8 +3819,9 @@ function drawTitle(dt) {
   drawActor(actor, 690, 392, 1.25, t);
   drawLogo(48, 118, 430);
   text('Roube um corpo. Guarde suas memórias.', 54, 252, { size: 16, color: '#e3dbeb', weight: 500, shadow: false });
-  button('Entrar', 54, 282, 200, 44, goMap, { style: 'primary', size: 16 });
-  button('Coleção', 266, 282, 100, 44, () => openDiary('title'), { style: 'flat', size: 15 });
+  button(`Entrar · Espaço ${prefs.slot}`, 54, 282, 220, 44, goMap, { style: 'primary', size: 16 });
+  button('Coleção', 284, 282, 100, 44, () => openDiary('title'), { style: 'flat', size: 15 });
+  button('Espaços', 392, 282, 100, 44, () => { slotsBack = 'title'; scene = 'slots'; }, { style: 'flat', size: 15 });
   if (save.lastWin) button('Última vitória', 30, H - 58, 130, 36, () => { resultData = Object.assign({}, save.lastWin, { region: regionByI(save.lastWin.ri), win: true, replay: true }); scene = 'result'; sceneT = 0; resultView = 'rotas'; }, { style: 'flat', size: 14 });
   button('Ajustes', W - 130, H - 58, 100, 36, () => { settingsBack = 'title'; scene = 'settings'; }, { style: 'flat', size: 14 });
   text('protótipo', W - 12, H - 10, { size: 10, align: 'right', color: '#8a80a8', weight: 600, shadow: false });
@@ -3597,17 +3831,37 @@ function drawTitle(dt) {
 let settingsBack = 'title';
 function drawSettings(dt) {
   menuBackdrop(2, false, 0); drawSparks(dt);
-  label('Preferências', 54, 150);
-  text('Ajustes', 50, 210, { size: 52, weight: 900, shadow: false });
-  button(save.mute ? 'Som   Desligado' : 'Som   Ligado', 54, 240, 220, 42, () => setMute(!save.mute), { style: 'ghost', size: 15 });
-  const armed = resetArm > performance.now();
-  button(armed ? 'Toque de novo para apagar' : 'Apagar progresso', 54, 292, 220, 42, () => {
-    if (resetArm > performance.now()) { const m = save.mute; save = DEFAULT_SAVE(); save.mute = m; persist(); selectedRegion = 6; resetArm = 0; }
-    else resetArm = performance.now() + 3000;
-  }, { style: 'ghost', size: 14 });
-  if (canFullscreen()) button(isFullscreen() ? 'Tela cheia   Ligada' : 'Tela cheia   Desligada', 290, 240, 240, 42, () => { isFullscreen() ? exitFullscreen() : enterFullscreen(); }, { style: 'ghost', size: 15 });
-  text('O progresso fica salvo só neste navegador.', 54, 360, { size: 12, color: '#bdb2cc', weight: 500, shadow: false });
-  button('← Início', 24, H - 58, 110, 36, () => { SFX.back(); scene = settingsBack; }, { style: 'flat', size: 14 });
+  ctx.fillStyle = 'rgba(8,6,18,0.6)'; ctx.fillRect(0, 0, W, H);
+  label('Preferências', 54, 70);
+  text('Ajustes', 50, 116, { size: 36, weight: 900, shadow: false });
+  const onoff = v => v ? 'Ligado' : 'Desligado';
+  // som
+  label('Som', 54, 158);
+  [['Música', 'music'], ['Efeitos', 'sfx']].forEach(([n, k], i) => {
+    const y = 176 + i * 44;
+    text(n, 54, y + 20, { size: 14, weight: 700, shadow: false });
+    button('−', 140, y, 36, 30, () => { prefs[k] = Math.max(0, +(prefs[k] - 0.1).toFixed(1)); savePrefs(); applyAudio(); }, { style: 'ghost', size: 16 });
+    text(`${Math.round(prefs[k] * 100)}%`, 210, y + 20, { size: 14, align: 'center', weight: 700, shadow: false });
+    button('+', 244, y, 36, 30, () => { prefs[k] = Math.min(1, +(prefs[k] + 0.1).toFixed(1)); savePrefs(); applyAudio(); SFX.ui(); }, { style: 'ghost', size: 16 });
+  });
+  button(`Som: ${onoff(!prefs.mute)}`, 54, 266, 226, 34, () => setMute(!prefs.mute), { style: 'ghost', size: 13 });
+  // jogo
+  label('Jogo', 320, 158);
+  button(`Vibração: ${onoff(prefs.vib)}`, 320, 176, 240, 34, () => { prefs.vib = !prefs.vib; savePrefs(); rumble(80, 0.6); }, { style: 'ghost', size: 13 });
+  button(`Tremor de tela: ${onoff(prefs.shake)}`, 320, 220, 240, 34, () => { prefs.shake = !prefs.shake; savePrefs(); }, { style: 'ghost', size: 13 });
+  if (canFullscreen()) button(`Tela cheia: ${onoff(isFullscreen())}`, 320, 264, 240, 34, () => { isFullscreen() ? exitFullscreen() : enterFullscreen(); }, { style: 'ghost', size: 13, gesture: true });
+  // toque
+  label('Botões de toque', 600, 158);
+  const sizes = [[0.85, 'Pequeno'], [1, 'Médio'], [1.2, 'Grande']], alphas = [[0.5, '50%'], [0.72, '70%'], [0.9, '90%']];
+  const cyc = (list, k) => { const i = list.findIndex(o => o[0] === prefs[k]); prefs[k] = list[(i + 1) % list.length][0]; savePrefs(); };
+  button(`Tamanho: ${(sizes.find(o => o[0] === prefs.touchSize) || sizes[1])[1]}`, 600, 176, 240, 34, () => cyc(sizes, 'touchSize'), { style: 'ghost', size: 13 });
+  button(`Opacidade: ${(alphas.find(o => o[0] === prefs.touchAlpha) || alphas[1])[1]}`, 600, 220, 240, 34, () => cyc(alphas, 'touchAlpha'), { style: 'ghost', size: 13 });
+  // outras telas
+  button(`Espaços de save (em uso: ${prefs.slot})`, 54, 340, 280, 40, () => { slotsBack = 'settings'; scene = 'slots'; }, { style: 'primary', size: 14, arrow: false });
+  button('Controles', 350, 340, 160, 40, () => { controlsBack = 'settings'; scene = 'controls'; }, { style: 'ghost', size: 14 });
+  text(activePad() ? `Controle conectado: ${activePad().id.slice(0, 48)}` : 'Controle de videogame: conecte e aperte qualquer botão.', 54, 412, { size: 11, color: activePad() ? '#7dffd8' : '#bdb2cc', weight: 600, shadow: false });
+  text('As preferências valem para este aparelho. O progresso fica em cada espaço de save, só neste navegador.', 54, 430, { size: 11, color: '#bdb2cc', weight: 500, shadow: false });
+  button('← Início', 24, H - 46, 110, 36, () => { SFX.back(); scene = settingsBack; }, { style: 'flat', size: 14 });
   if (pressed.pause) scene = settingsBack;
 }
 
@@ -3741,7 +3995,7 @@ function drawPause() {
   button('Continuar', W / 2 - 300, 344, 130, 44, () => { scene = 'stage'; });
   button('Inventário', W / 2 - 65, 400, 130, 36, () => openInventory('pause'), { col: '#5c4a2c', size: 14 });
   button(pend ? `Diário (${pend})` : 'Diário', W / 2 - 160, 344, 130, 44, () => openDiary('pause'), { col: '#2c6c5c', size: 15 });
-  button(save.mute ? 'Som: desligado' : 'Som: ligado', W / 2 - 20, 344, 140, 44, () => setMute(!save.mute), { col: '#3a2c5c', size: 14 });
+  button(prefs.mute ? 'Som: desligado' : 'Som: ligado', W / 2 - 20, 344, 140, 44, () => setMute(!prefs.mute), { col: '#3a2c5c', size: 14 });
   button('Sair para o mapa', W / 2 + 130, 344, 170, 44, () => { game = null; goMap(); }, { col: '#5c2c3a' });
   if (pressed.pause || pressed.confirm) scene = 'stage';
 }
@@ -4256,6 +4510,8 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   sceneT += dt;
+  pollPad(dt);
+  if (scene === 'stage' && game && !game.over) save.playT = (save.playT || 0) + dt;
   uiButtons = [];
   if (scene === 'stage' && portraitMQ.matches) scene = 'pause'; // celular em pé: pausa até girar
   ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
@@ -4273,7 +4529,10 @@ function frame(now) {
     case 'talents': drawTalents(dt); break;
     case 'inventory': drawInventory(dt); break;
     case 'settings': drawSettings(dt); break;
+    case 'slots': drawSlots(dt); break;
+    case 'controls': drawControls(dt); break;
   }
+  drawPadFocus();
   ensureMusic();
   for (const k in pressed) pressed[k] = false;
   requestAnimationFrame(frame);
@@ -4299,4 +4558,5 @@ loadAll().then(() => { giftStarter(); giftStarter2(); scene = 'title'; loadExtra
 // ganchos de teste (usados só para verificação automática)
 window.__hosp = { get game() { return game; }, get scene() { return scene; }, set scene(v) { scene = v; }, startStage, possess, refreshSouls, keys, pressed, get save() { return save; },
   openDiary, acceptMission, releasePower, startPower, mEvent, spawnMissionObjects, get extraLoaded() { return extraLoaded; },
-  spawnEnemy, damage, openTalents, learnTalent, openBranch, openInventory, addItem, gainXp, addMat, useCons, grantRelic, checkRelics };
+  spawnEnemy, damage, openTalents, learnTalent, openBranch, openInventory, addItem, gainXp, addMat, useCons, grantRelic, checkRelics,
+  loadSlot, readSlot, exportCode, parseCode, offerImport, confirmImport, get prefs() { return prefs; } };

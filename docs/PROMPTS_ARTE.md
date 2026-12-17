@@ -124,3 +124,11 @@ Para cada cena: 6 PNG de 1536×504 (mesmo tamanho dos cenários atuais) que se r
 
 ## Pacote 18 — O Primeiro Hospedeiro (4 formas)
 Folhas de sprite com parado, andar, 3 ataques, dano, transição de fase e queda, no tamanho de quadro dos chefes atuais.
+
+## Pacote 16 — molduras premium de interface (pendente)
+Estilo: pixel art 2.5D, mesma paleta escura e roxa do jogo (#100d20, #7b4dff, dourado #ffd25d), fundo transparente, PNG.
+- **Painel 9-slice** (96×96, cantos de 24 px): moldura de metal escuro com filetes dourados e runas de alma nos cantos; centro liso e translúcido para repetir.
+- **Botão primário** (3 estados: normal, foco, apertado; 240×48, 9-slice com cantos de 16 px): lâmina dourada com brilho na borda superior.
+- **Botão secundário** (mesmos estados): contorno de prata fosca com fundo roxo escuro.
+- **Cartão de espaço de save** (260×300): moldura com um nicho para retrato de alma no topo e uma corrente que liga os cantos.
+- **Indicador de foco do controle** (4 cantos de 16×16): colchetes dourados animados em 2 quadros.

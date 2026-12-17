@@ -35,6 +35,12 @@ fases em 65% e 30% e janelas de vulnerabilidade (×1,5 de dano; fora delas ×0,7
 - Relíquias: passivas globais; três espaços (níveis 1, 10 e 25); recompensas de marcos, não de sorte.
 - Lista completa: `docs/EQUIPAMENTOS.md`.
 
+## Interface e controles (v5.3)
+- Até 3 jornadas paralelas (espaços de save), cada uma com resumo para escolher rápido.
+- Progresso portátil por arquivo ou código de texto, sem servidor nem conta.
+- Controle de videogame em tudo, inclusive menus. Vibração reforça dano recebido, possessão e perda de corpo.
+- Acessibilidade: volumes separados, tremor de tela desligável, botões de toque maiores ou mais transparentes.
+
 ## Elementos
 Impacto (empurrão e atordoamento), Elétrico (raio no inimigo próximo), Fogo (queimadura por 3 s), Gelo (congela),
 Sombra (corte extra), Água (onda), Sangue (rouba vida), Máquina (escudo), Alma (energia), Primordial (elemento aleatório).

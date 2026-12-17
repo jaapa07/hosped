@@ -17,6 +17,19 @@ SHOTS=/tmp/ node tests/t7-equipamentos.js
 | t6 (v4) | criaturas das 8 regiões, clipes de combo | sem erros |
 | t2, t3 (antigos) | fluxo de fases, chefe, missões, defesa | sem erros |
 
+## v5.3 — Pacote 16
+`tests/t10-pacote16.js`: 25/25 OK, sem erros. Cobre:
+- save v1 antigo migrado para o Espaço 1, com o som desligado levado às preferências; título com o espaço em uso;
+- tela de espaços; novo jogo no Espaço 2 sem tocar no 1; troca de espaço ida e volta;
+- exportar e ler o código; códigos inválidos recusados; campos estranhos (`__proto__`) e tipos errados descartados;
+- importar em espaço vazio; substituir espaço ocupado com confirmação; apagar com dupla confirmação;
+- ajustes (som, volume da música aplicado ao áudio, tremor, tamanho e opacidade do toque); tela de controles; preferências após recarregar;
+- controle simulado (`navigator.getGamepads` falso): foco nos menus, A ativa o botão, analógico move o personagem, X ataca, Start pausa e volta, tempo de jogo conta.
+
+`tests/t11-toque16.js` (Pixel 7 emulado): "Colar código" só roda ao soltar o dedo, botões grandes cabem na tela.
+Regressões: t7 21/21, t8 13/13 em cada aparelho emulado, t9 17/17.
+**Nenhum controle físico foi usado**: o controle é simulado no navegador. Vibração e folha de compartilhar não foram verificadas em aparelho real.
+
 ## v5.2 — Pacote 13 parte 2
 `tests/t9-itens.js`: 17/17 OK, sem erros. Cobre dados e 68 ícones, presente e cinto, relíquias retroativas, arma avulsa com traço,
 engaste e troca de cristal, loja, segundo espaço de relíquia no nível 10, forja de avulsa, Bateria Viva, poção pela tecla R,
