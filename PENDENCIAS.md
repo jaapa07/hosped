@@ -16,7 +16,7 @@ Prompts detalhados para a arte que falta: `docs/PROMPTS_ARTE.md`.
 |---|---|---|
 | 14 Cenários | rolagem em 6 camadas (motor) | 16 cenas × 6 camadas |
 | 15 Clima/VFX | chuva, neve, neblina, ciclo dia e noite por filtros e partículas | texturas de clima opcionais |
-| 16 Interface | controles de toque, 3 slots, exportar/importar save, controle de videogame | molduras premium |
+| 16 Interface | 3 slots (toque ajustado na v5.1), exportar/importar save, controle de videogame | molduras premium |
 | 17 História | sistema de diálogos e cinemáticas com imagens existentes | 160 retratos emocionais, quadros de cinemática |
 | 18 Abismo | fase, padrões do chefe em 4 formas | sprites do Primeiro Hospedeiro |
 | Etapa 5 | consciência, afinidade 0–100, corrupção 0–100 | retratos por estado |
