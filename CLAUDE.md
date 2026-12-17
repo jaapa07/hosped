@@ -65,6 +65,11 @@ ficam com você (Corrente de Almas) e mudam o que você pode fazer.
 - Efeitos de combate: `vfxHit`, `vfxShock`, `vfxExplosion`, `vfxHeal`, `vfxLevelUp`, `vfxTeleport`, `vfxAbsorb`, `vfxArmorBreak`;
   estados lidos de `f.frozen`, `f.burn`, `f.poison`, `f.shockT`, `game.dome`, `game.buffs.invul`.
 
+## Talentos (v5.6)
+- Pontos conquistados: `TALENT_SOURCES` (com `pts`), `talentEarned()`, `talentFree()`. `checkTalentEarn()` é chamado ao subir
+  de nível, ganhar memória, libertar dimensão e aos 300 nocautes. `fixTalents()` roda no carregamento e em `loadSlot`.
+- Campos de save: `talEarned` (último total avisado), `talentReset` (mostra o aviso de árvore reiniciada).
+
 ## Limitação de ferramentas
 Esta sessão não tem ferramenta de geração de imagem. Toda arte nova foi feita por recolorização de assets existentes ou
 desenhada por código (pixel art 24×24). Os ícones desenhados por código são **provisórios**. Prompts para a arte final em

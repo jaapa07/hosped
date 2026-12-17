@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## v5.6 — Pontos de talento conquistados
+- Os 16 pontos de talento não vêm mais todos de uma vez. Agora são conquistados: 2 no início (dá para abrir um ramo e
+  aprender o primeiro nó), +1 nos níveis 10, 20, 30 e 40, +1 por memória de chefe de região (8), +1 por libertar as 8
+  dimensões e +1 aos 300 nocautes.
+- Aviso "+1 PONTO DE TALENTO" na hora em que um ponto é conquistado.
+- Tela de talentos mostra "Livres X · conquistados Y/16" e o painel "Como ganhar pontos" com o progresso de cada fonte.
+- Saves antigos com mais pontos gastos do que conquistados voltam com a árvore vazia (uma vez, com aviso) para escolher de
+  novo; nenhum outro progresso muda. Remover talentos continua devolvendo o ponto.
+
 ## v5.5 — Pacote 15 (clima, dia e noite, efeitos de combate)
 Tudo desenhado por código, em `clima.js` (sem imagens novas).
 - 24 climas: garoa, chuva forte, tempestade, relâmpagos (com trovão), neve, nevasca, neblina, fumaça, fogo, brasas, cinzas, folhas, pétalas, vento, poeira, bolhas, goteiras, ondas, cachoeiras, reflexos no chão molhado, almas errantes, vaga-lumes, meteoros e aurora.

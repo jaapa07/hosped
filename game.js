@@ -543,7 +543,7 @@ function needMet(n, souls) {
 // ================================================================ salvar
 const DEFAULT_SAVE = () => ({ cleared: [], known: [13], book: [], coins: 0, mute: false, former: [], missions: {}, powers: [], lastWin: null, talents: [], branches: [], memorias: [],
   inv: [], uid: 0, equip: {}, mats: {}, xp: 0, level: 1, gift13: false,
-  cons: {}, crys: {}, relics: [], relEq: [], belt: [null, null], kos: 0, gift13b: false, playT: 0, lastPlayed: 0, dayT: 0.05 });
+  cons: {}, crys: {}, relics: [], relEq: [], belt: [null, null], kos: 0, gift13b: false, playT: 0, lastPlayed: 0, dayT: 0.05, talEarned: 0, talentReset: false });
 // estado da missão de memória de uma alma
 function mState(id) {
   if (!save.known.includes(id)) return 'oculta';
@@ -579,7 +579,7 @@ function loadSlot(n) {
   prefs.slot = n; savePrefs();
   save = readSlot(n) || DEFAULT_SAVE();
   gearCache = null; game = null; selectedRegion = 6;
-  giftStarter(); giftStarter2(); persist();
+  giftStarter(); giftStarter2(); fixTalents(); persist();
 }
 // som: volumes separados de música e efeitos
 function applyAudio() {
@@ -875,7 +875,7 @@ function gainXp(n) {
   let up = false;
   while (save.level < LEVEL_MAX && save.xp >= xpNeed(save.level)) { save.xp -= xpNeed(save.level); save.level++; up = true; }
   if (up) {
-    gearCache = null; checkRelics();
+    gearCache = null; checkRelics(); checkTalentEarn();
     if (game && scene === 'stage' && !game.spirit) {
       const p = game.player, old = p.maxHp; p.maxHp = bodyMaxHp(p); p.hp += p.maxHp - old;
       showBanner(`NÍVEL ${save.level}`, 1.6); ring(p.x, p.y, '#ffd25d', 160, 0.6); vfxLevelUp(p); burst(p.x, p.y, 60, '#ffd25d', 24, 220, 3, 0.7); SFX.quest();
@@ -1019,7 +1019,29 @@ function lootExtra(f) {
 const tal = id => save.talents.includes(id);
 const talV = id => tal(id) ? TALENT_BY_ID[id].v : 0;
 const talentSpent = () => save.talents.length + save.branches.length;
-const talentFree = () => TALENT_POINTS - talentSpent();
+// pontos de talento são conquistados (16 no total): 2 no início (abrir um ramo e aprender o primeiro nó), níveis 10/20/30/40, cada memória de chefe, 8 dimensões, 300 nocautes
+const TALENT_SOURCES = [
+  { nome: 'Início da jornada (2 pontos)', ok: () => true, pts: 2 },
+  ...[10, 20, 30, 40].map(l => ({ nome: `Chegar ao nível ${l}`, ok: () => save.level >= l, prog: () => `nível ${save.level}` })),
+  ...[1, 2, 3, 4, 5, 6, 7, 8].map(k => ({ nome: `${k}ª memória de chefe`, ok: () => save.memorias.length >= k, prog: () => `${save.memorias.length}/8` })),
+  { nome: 'Libertar as 8 dimensões', ok: () => save.cleared.length >= 8, prog: () => `${save.cleared.length}/8` },
+  { nome: '300 nocautes', ok: () => (save.kos || 0) >= 300, prog: () => `${save.kos || 0}/300` },
+];
+const talentEarned = () => Math.min(TALENT_POINTS, TALENT_SOURCES.reduce((n, x) => n + (x.ok() ? x.pts || 1 : 0), 0));
+const talentFree = () => talentEarned() - talentSpent();
+// save antigo com mais pontos gastos do que conquistados: a árvore volta vazia (uma vez) e o jogador escolhe de novo
+function fixTalents() {
+  if (talentSpent() > talentEarned()) { save.talents = []; save.branches = []; save.talentReset = true; persist(); }
+  save.talEarned = talentEarned();
+}
+function checkTalentEarn() {
+  const e = talentEarned();
+  if (e > (save.talEarned || 0)) {
+    save.talEarned = e;
+    if (game && scene === 'stage' && !game.spirit) { const p = game.player; popup(p.x, p.y - 190, '+1 PONTO DE TALENTO', '#ffd25d', 16); ring(p.x, p.y, '#ffd25d', 120, 0.5); }
+    SFX.quest(); persist();
+  }
+}
 function talentState(id) {
   const t = TALENT_BY_ID[id];
   if (tal(id)) return 'ativo';
@@ -1032,6 +1054,7 @@ const talentDependents = id => TALENTS.filter(t => t.req.includes(id) && tal(t.i
 function learnTalent(id) { if (talentState(id) !== 'livre') return false; save.talents.push(id); persist(); return true; }
 function forgetTalent(id) { if (!tal(id) || talentDependents(id).length) return false; save.talents = save.talents.filter(x => x !== id); persist(); return true; }
 function openBranch(b) { if (save.branches.includes(b) || talentFree() <= 0) return false; save.branches.push(b); persist(); return true; }
+fixTalents();
 function closeBranch(b) { if (TALENTS.some(t => t.ramo === b && tal(t.id))) return false; save.branches = save.branches.filter(x => x !== b); persist(); return true; }
 function persist() { save.lastPlayed = Date.now(); try { localStorage.setItem(slotKey(prefs.slot), JSON.stringify(save)); } catch (e) {} }
 function isUnlocked(r) {
@@ -2029,7 +2052,7 @@ function knockOut(f, dir, from) {
   lootFrom(f); lootExtra(f);
   if (from && from.isPlayer) {
     vfxAbsorb(f.x, f.y, f.minion ? 3 : 6, f.minion ? '#bfb2d8' : '#cfa8ff');
-    save.kos = (save.kos || 0) + 1; if (save.kos === 300) checkRelics();
+    save.kos = (save.kos || 0) + 1; if (save.kos === 300) { checkRelics(); checkTalentEarn(); }
     const T = gear().trait; if (T && T[0] === 'colheita') g.fury = Math.min(furyMax(), g.fury + T[1]);
     if (relic('R07') && !g.spirit) healPlayer(g.player.maxHp * 0.03, '#ff4d6a', true);
   }
@@ -2040,7 +2063,7 @@ function knockOut(f, dir, from) {
     g.bossFade = { id: f.chefe.id, fr: f.phase, x: f.x, y: f.y, scale: f.scale, facing: f.facing, t: 0, col: BOSS_COLOR[f.chefe.r] };
     SFX.dissolve(); g.shake = 12;
     const def = f.chefe, novo = !save.memorias.includes(def.id);
-    if (novo) { save.memorias.push(def.id); persist(); }
+    if (novo) { save.memorias.push(def.id); persist(); checkTalentEarn(); }
     g.memory = def;
     g.queued.push({ t: 1.6, fn: () => { showBanner(`MEMÓRIA: ${def.memoria.toUpperCase()}`, 2.4); SFX.quest(); } });
     if (tal('T40') && g.bossFalls === 0 && !g.used.t40) { g.used.t40 = true; g.coins += talV('T40'); g.queued.push({ t: 2.2, fn: () => popup(g.player.x, g.player.y - 150, `Coroa errante: +${talV('T40')} moedas`, '#ffd25d', 14) }); }
@@ -3406,7 +3429,7 @@ function finishStage(win, reason) {
   const r = g.region, newly = [];
   if (win && !save.cleared.includes(r.i)) {
     const before = REGIONS.filter(isUnlocked).map(o => o.i);
-    save.cleared.push(r.i);
+    save.cleared.push(r.i); checkTalentEarn();
     REGIONS.forEach(o => { if (isUnlocked(o) && !before.includes(o.i)) newly.push(o.i); });
   }
   save.coins += g.coins;
@@ -3998,7 +4021,7 @@ function drawMap() {
   button('Livro de Ressonâncias', W - 282, 12, 160, 28, () => { scene = 'book'; }, { style: 'ghost', size: 12 });
   const nNew = save.inv.filter(x => x.n).length;
   button(nNew ? `Inventário (${nNew} novos)` : 'Inventário', W - 332, 46, 160, 28, () => openInventory('map'), { style: 'ghost', size: 12 });
-  button(talentFree() ? `Talentos (${talentFree()} pts)` : 'Talentos', W - 166, 46, 150, 28, () => openTalents('map'), { style: talentFree() === TALENT_POINTS ? 'primary' : 'ghost', size: 12 });
+  button(talentFree() ? `Talentos (${talentFree()} pts)` : 'Talentos', W - 166, 46, 150, 28, () => openTalents('map'), { style: talentFree() > 0 ? 'primary' : 'ghost', size: 12 });
   button('Ajustes', W - 116, 12, 100, 28, () => { settingsBack = 'map'; scene = 'settings'; }, { style: 'ghost', size: 12 });
   if (pressed.confirm && unl) { scene = 'select'; sceneT = 0; }
 }
@@ -4176,13 +4199,33 @@ function drawDiary(dt) {
 
 // ---------------------------------------------------------------- tela de talentos (pacote 12)
 let talentSel = 'T01', talentBack = 'map';
-function openTalents(back) { talentBack = back; scene = 'talents'; sceneT = 0; }
+let talentHelp = false;
+function openTalents(back) { talentBack = back; scene = 'talents'; sceneT = 0; talentHelp = false; }
+function drawTalentHelp() {
+  uiButtons = uiButtons.filter(b => b.label === 'Fechar' || b.label === 'Como ganhar pontos');
+  roundRect(120, 50, W - 240, 430, 10, 'rgba(12,9,26,0.97)', '#ffd25d');
+  text('Como ganhar pontos de talento', W / 2, 82, { size: 18, align: 'center', weight: 900, shadow: false });
+  let y = 100;
+  if (save.talentReset) {
+    wrapText('Os pontos de talento agora são conquistados ao longo da jornada. Sua árvore voltou vazia para você escolher de novo com os pontos que já ganhou.', 150, y + 8, W - 300, 15, { size: 12, color: '#ffce83', weight: 700, shadow: false });
+    y += 40;
+  }
+  TALENT_SOURCES.forEach((S, i) => {
+    const col = i < 8 ? 0 : 1, row = i < 8 ? i : i - 8, x = 150 + col * 310, yy = y + 16 + row * 26, done = S.ok();
+    text(done ? '✔' : '○', x, yy, { size: 13, color: done ? '#7dffd8' : '#7c7395', weight: 900, shadow: false });
+    text(S.nome, x + 20, yy, { size: 12, color: done ? '#efe6ff' : '#bdb2cc', weight: 700, shadow: false });
+    if (!done && S.prog) text(S.prog(), x + 280, yy, { size: 11, color: '#9a8fb0', align: 'right', weight: 600, shadow: false });
+  });
+  text(`Conquistados ${talentEarned()} de ${TALENT_POINTS}. Remover um talento ou fechar um ramo devolve o ponto.`, W / 2, 440, { size: 11, align: 'center', color: '#9a8fb0', weight: 600, shadow: false });
+  button(save.talentReset ? 'Entendi' : 'Voltar à árvore', W / 2 - 80, 452, 160, 22, () => { save.talentReset = false; talentHelp = false; persist(); }, { style: 'primary', size: 12, arrow: false });
+}
 function drawTalents(dt) {
   menuBackdrop(4, false, 0);
   ctx.fillStyle = 'rgba(10,6,22,0.7)'; ctx.fillRect(0, 0, W, H);
   const t = performance.now() / 1000;
   label('◈ Talentos', 24, 32, '#fff6ed');
-  label(`Pontos livres ${talentFree()} / ${TALENT_POINTS}`, W - 24, 32, talentFree() ? '#ffce83' : '#9a8fb0', 'right');
+  label(`Livres ${talentFree()} · conquistados ${talentEarned()}/${TALENT_POINTS}`, W - 24, 32, talentFree() ? '#ffce83' : '#9a8fb0', 'right');
+  button(talentHelp ? 'Fechar' : 'Como ganhar pontos', W / 2 - 80, 14, 160, 26, () => { talentHelp = !talentHelp; }, { style: 'ghost', size: 12 });
   const PW = 210, PX = i => 14 + i * (PW + 6), GX = (i, x) => PX(i) + 40 + x * 65, GY = y => 108 + y * 46;
   BRANCHES.forEach((B, i) => {
     const open = save.branches.includes(B.nome), x0 = PX(i);
@@ -4215,6 +4258,7 @@ function drawTalents(dt) {
       button('Abrir ramo · 1 pt', x0 + 30, 240, PW - 60, 32, () => { if (openBranch(B.nome)) { SFX.quest(); talentSel = TALENTS.find(x => x.ramo === B.nome).id; } else SFX.locked(); }, { style: talentFree() > 0 ? 'primary' : 'ghost', size: 13 });
     }
   });
+  if (talentHelp || save.talentReset) { drawTalentHelp(); if (pressed.pause) talentHelp = false; return; }
   // detalhe
   const T = TALENT_BY_ID[talentSel], B = BRANCHES.find(b => b.nome === T.ramo), st = talentState(T.id);
   roundRect(14, 394, W - 28, 98, 8, 'rgba(16,13,32,0.9)', 'rgba(255,255,255,0.2)');

@@ -25,6 +25,7 @@ fases em 65% e 30% e janelas de vulnerabilidade (×1,5 de dano; fora delas ×0,7
 - Efeitos de combate deixam claro o que aconteceu: crítico, quebra de guarda, estado de cada inimigo, cura e escudo.
 
 ## Progressão
+- Pontos de talento são conquistados (v5.6): 2 no início, depois por nível (10/20/30/40), memórias de chefe, 8 dimensões e 300 nocautes. A árvore completa só fecha perto do fim do jogo.
 - Talentos T01–T40 em ramos.
 - **Nível 1–50 (v5):** XP de inimigos (lacaio 6, criatura 10, elite 40, chefe 150, ×1+0,25 por nível de região), vitória (80), poder liberado (30). Cada nível dá +1% de dano e de vida. XP para o próximo nível: 50 + 30 × nível.
 

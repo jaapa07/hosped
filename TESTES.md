@@ -17,8 +17,14 @@ SHOTS=/tmp/ node tests/t7-equipamentos.js
 | t6 (v4) | criaturas das 8 regiões, clipes de combo | sem erros |
 | t2, t3 (antigos) | fluxo de fases, chefe, missões, defesa | sem erros |
 
+## v5.6 — Pontos de talento conquistados
+`tests/t14-talentos.js`: 14/14 OK, sem erros. Jogo novo com 2 pontos; abrir ramo e primeiro nó gastam os 2; nível 10,
+memórias, 8 dimensões e 300 nocautes dão pontos; teto de 16; botão do mapa; painel "Como ganhar pontos"; save antigo com
+pontos demais volta com a árvore vazia e aviso (resto do progresso intacto); save que já conquistou o bastante não muda.
+Regressões: t7 21/21, t9 17/17, t10 24/24, t12 11/11, t13 27/27.
+
 ## v5.5 — Pacote 15
-`tests/t13-clima.js`: 28/28 OK, sem erros. Cobre:
+`tests/t13-clima.js`: 27/27 OK, sem erros. Cobre:
 - 8 dimensões × 4 horas com camadas e rótulo; aurora e vaga-lumes à noite; os 24 climas usados em alguma dimensão;
 - tempestade com relâmpago; teto de partículas com todas as camadas juntas e objetos reaproveitados; modos Leve e Desligado;
 - passagem do tempo (Manhã → Tarde) e hora congelada com o ciclo desligado; hora salva no save;

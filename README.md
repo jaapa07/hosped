@@ -49,7 +49,7 @@ Para jogar, abra `index.html` por um servidor local (por exemplo `python3 -m htt
   - A defesa perfeita tem janela de 115 ms; logo depois, SOCO faz o **contra-ataque** de dois golpes.
   - Quem cai usa os quadros de queda e levanta.
   - Os tempos de cada clipe seguem a velocidade do corpo, de 0,8 a 1,22.
-- **Talentos** (mapa → Talentos): 16 pontos em 4 ramos (Fúria, Guarda, Alma e Trilha) com 40 passivas.
+- **Talentos** (mapa → Talentos): até 16 pontos, conquistados ao longo da jornada (início, níveis 10/20/30/40, memórias de chefe, 8 dimensões e 300 nocautes), em 4 ramos (Fúria, Guarda, Alma e Trilha) com 40 passivas.
   - Abrir um ramo custa 1 ponto, e cada talento custa mais 1.
   - Um talento que sustenta outro ativo não pode ser removido. Fora isso, dá para refazer a configuração livremente.
   - A ordem das proteções contra golpe fatal é Selo do Escaravelho, depois Última fortaleza, depois Renascença.
