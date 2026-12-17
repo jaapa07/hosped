@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## v8.3 — Peças vestidas no corpo
+- Elmo, armadura, luvas e botas deixaram de ser ícones colados sobre o personagem (a armadura caía na cintura, o elmo
+  tapava o rosto e as botas pareciam figurinhas). Agora a arte de cada peça é recortada pela silhueta do próprio quadro
+  do sprite e recebe a sombra do desenho original: a armadura veste o peito (do pescoço à cintura), cada bota usa uma
+  metade do par no seu pé e a luva cobre a mão da frente. O elmo fica no alto da cabeça, com a base na testa.
+- Funciona nos 20 corpos e nas 680 poses com encaixe (parado, corrida, ataques, combos, golpes e especiais), na fase e
+  na prévia do Santuário → Visuais. Capa, arma, asas e amuleto continuam como antes (o amuleto ficou menor, no peito).
+- Cada pose vestida é montada uma vez (cerca de 1 ms) e guardada; até 260 ficam na memória.
+- Código novo em `trajes.js` (carregado antes de game.js). Teste `tests/t17-trajes.js` (8 verificações).
+
 ## v8.2 — QA de ponta a ponta e robustez
 Feita sobre a 8.1 recebida. Nenhuma regra de jogo, ID, preço ou formato de save (HOSP1, chaves, 3 espaços) mudou.
 - Um erro numa tela não trava mais o jogo. Antes, o laço de quadros parava e a tela congelava. Agora a fase vai para a

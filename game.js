@@ -3615,7 +3615,9 @@ function drawFighter(f) {
   if (f.state === 'dodge') drawSprite(img, key, fr, sx - f.facing * 22, sy, sc, f.facing, { alpha: 0.3, tint: FACTIONS[f.faction].cor, tintA: 0.6 }, fw, fax, fay, cols);
   const rig=f.isPlayer?{a:mount81[key]?.[fr],rot,alpha,qx,qy}:null
   if(rig){wings81(f,sx+ox,sy+oy,sc,rig);armor8(f,sx+ox,sy+oy,sc,true,rig)}
-  drawSprite(img, key, fr, sx + ox, sy + oy, sc, f.facing, { rot, alpha, flash: f.flash, tint, tintA, qx, qy }, fw, fax, fay, cols);
+  const suit=rig&&trajeFrame(img,key,fr,fw,fax,fay,cols,rig.a);
+  if(suit)drawSprite(suit[0], suit[1], 0, sx + ox, sy + oy, sc, f.facing, { rot, alpha, flash: f.flash, tint, tintA, qx, qy }, fw, fax, fay, 0);
+  else drawSprite(img, key, fr, sx + ox, sy + oy, sc, f.facing, { rot, alpha, flash: f.flash, tint, tintA, qx, qy }, fw, fax, fay, cols);
   if(rig){armor8(f,sx+ox,sy+oy,sc,false,rig);wear7(f,sx+ox,sy+oy,sc,rig)}if(f.nem8)badge8(f,sx,sy);if (f.state === 'power') drawAttachedMagic(f, sx, sy, sc);
   if (f.isPlayer && game.scarab > 0) drawSprite(IMG.mag[20], 'mg20', 2, sx, sy - 150 * sc / BASE_SCALE + Math.sin(game.t * 4) * 3, 0.16, 1, { alpha: 0.85 }, 192, 96, 96);
   if (f.state === 'ko' && g.possessTarget === f) {
@@ -3959,7 +3961,7 @@ function drawTitle(dt) {
   button('Espaços', 392, 282, 100, 44, () => { slotsBack = 'title'; scene = 'slots'; }, { style: 'flat', size: 15 });
   if (save.lastWin) button('Última vitória', 30, H - 58, 130, 36, () => { resultData = Object.assign({}, save.lastWin, { region: save.lastWin.report?.mode?.startsWith('limiar')?{...regionByI(save.lastWin.ri),nome:save.lastWin.report.name}:regionByI(save.lastWin.ri), win: true, replay: true }); scene = 'result'; sceneT = 0; resultView = 'rotas'; }, { style: 'flat', size: 14 });
   button('Ajustes', W - 130, H - 58, 100, 36, () => { settingsBack = 'title'; scene = 'settings'; }, { style: 'flat', size: 14 });
-  text('v8.2', W - 12, H - 10, { size: 10, align: 'right', color: '#8a80a8', weight: 600, shadow: false });
+  text('v8.3', W - 12, H - 10, { size: 10, align: 'right', color: '#8a80a8', weight: 600, shadow: false });
   if (pressed.confirm) goMap();
 }
 
@@ -5237,9 +5239,8 @@ function armor8(p,x,y,sc,behind,r={}){
  }
  if(behind){ctx.translate(bx-11*z,by-8*z);ctx.rotate((p.state==='run'?.87:.36)+Math.sin((p.anim||0)*6)*.14);draw('capa',-6,27*z,42,64)}
  else{
- draw('armadura',bx,by+2*z,39,34);draw('elmo',hx,hy+5*z,38,22)
- draw('botas',lx,ly-8*z,18,20,0);draw('botas',rx,ry-8*z,18,20,1)
- draw('luvas',gx,gy,14,19,1);draw('amuleto',bx+2,by-5*z,13,15);draw('anel',gx+3,gy+3,8,8)
+ // elmo, armadura, luvas e botas são pintados no corpo (trajes.js); aqui fica só o amuleto, pequeno, no peito
+  draw('amuleto',bx+1,(hy+by)/2+6*z,9,10)
  }
  ctx.restore()
 }
@@ -5250,7 +5251,8 @@ function mannequin81(t){
  const x=164,y=367,sc=1.02
  ctx.save();ctx.beginPath();ctx.rect(22,114,311,278);ctx.clip()
  orbit7(170,266,102,[choice8]);wings81(f,x,y,sc,r);armor8(f,x,y,sc,true,r)
- drawSprite(im,key,fr,x,y,sc,1,{},fw,ax,ay,cols)
+ const suit=trajeFrame(im,key,fr,fw,ax,ay,cols,r.a)
+ if(suit)drawSprite(suit[0],suit[1],0,x,y,sc,1,{},fw,ax,ay,0);else drawSprite(im,key,fr,x,y,sc,1,{},fw,ax,ay,cols)
  armor8(f,x,y,sc,false,r);wear7(f,x,y,sc,r);ctx.restore()
 }
 function result8(d,t){

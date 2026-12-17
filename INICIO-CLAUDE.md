@@ -1,4 +1,8 @@
-# HOSPEDEIRO 8.2 · Continuidade
+# HOSPEDEIRO 8.3 · Continuidade
+
+**8.3:** as peças (elmo, armadura, luvas, botas) são pintadas no quadro do sprite por `trajes.js`, recortadas pela silhueta,
+usando os mesmos encaixes de mount81. Para ajustar uma região, mexa nas medidas em `trajeFrame` (neck, waist, tw, bw, gr,
+posição do elmo). Lembre que o ponto de cabeça de mount81 marca o alto da cabeça, não o centro.
 
 **8.2:** QA de ponta a ponta sobre a 8.1 e correções de robustez, sem mudar regras de jogo. Veja Hospedeiro-8.2-QA.md e o
 CHANGELOG. O laço de quadros agora tem `try/catch` (variáveis `frameErr82` e `errNote82`), e `soul7()` e `home8()` validam
