@@ -1,3 +1,10 @@
+# Notas 9.9.x (Claude)
+
+- 9.9.1 `PLAYER_WALK` (velocidade do jogador). 9.9.2 chuva/noite mais claras em clima.js. 9.9.3: `VISUAL_EQUIP=false`;
+  `hudName99`, `touchBehind99`, `drawTouchEdit` (cena `touchedit`, `prefs.touchPos`), `drawPadRemap` (cena `padremap`,
+  `prefs.padMap`, `padMapNow()`), em clima.js `wxAmbientTick`, `wxWindPush99`, `wxRaining99`, `wxHint99`.
+- Ainda não feito: aproveitar telas 20:9 (exige refazer o layout 896×504) e balanceamento com dados de jogadores reais.
+
 **Versão atual 9.9. Comece por V9.9.md e QA-9.9.md. As notas seguintes são históricas.**
 
 **Versão atual 9.3. Leia [V9.3.md](V9.3.md) antes das notas históricas.**

@@ -3,7 +3,7 @@
    As almas dos corpos anteriores ficam com você (Corrente de Almas).
    Canvas 2D puro, sem dependências. Resolução interna 896x504 (16:9). */
 'use strict';
-const VISUAL_EQUIP=true;
+const VISUAL_EQUIP=false;
 var practiceSave8=null;let storageWarning81=false;let frameErr82=0,errNote82=0;
 
 // ================================================================ base
@@ -560,7 +560,7 @@ let save = DEFAULT_SAVE();
 // ================================================================ pacote 16: preferências, espaços de save, controle
 // preferências valem para o aparelho inteiro (não para um espaço)
 const PREFS_KEY = 'hospedeiro_prefs';
-const DEFAULT_PREFS = () => ({ slot: 1, music: 0.8, sfx: 1, mute: false, vib: true, shake: true, touchSize: 1, touchAlpha: 0.72, wx: 2, day: true });
+const DEFAULT_PREFS = () => ({ slot: 1, music: 0.8, sfx: 1, mute: false, vib: true, shake: true, touchSize: 1, touchAlpha: 0.72, touchPos: {}, padMap: {}, wx: 2, day: true });
 let prefs = DEFAULT_PREFS();
 try { const p = JSON.parse(localStorage.getItem(PREFS_KEY)); if (p && typeof p === 'object') for (const k of Object.keys(prefs)) if (typeof p[k] === typeof prefs[k]) prefs[k] = p[k]; } catch (e) {}
 if (![1, 2, 3].includes(prefs.slot)) prefs.slot = 1;
@@ -716,13 +716,51 @@ function drawControls(dt) {
     ['Eco da alma', 'U ou Q', 'LB', 'ECO'], ['Cinto 1 / 2', 'R / F', 'LT / Select', 'botões abaixo do HUD'], ['Pausa', 'Esc ou P', 'Start', 'botão ⏸']];
   const cx = [50, 230, 420, 640];
   ['Ação', 'Teclado', 'Controle', 'Toque'].forEach((h, i) => label(h, cx[i], 110));
+  const live = ['', 'attack', 'jump', 'special', 'supreme', 'guard', 'possess', 'eco', 'item1', 'pause'];
+  rows.forEach((r, j) => { if (j && live[j] && !(j === 8)) r[2] = padLabel(live[j]); if (j === 8) r[2] = padLabel('item1') + ' / ' + padLabel('item2'); if (j === 9) r[2] = padLabel('pause'); });
   rows.forEach((r, j) => r.forEach((c, i) => text(c, cx[i], 136 + j * 26, { size: 13, color: i ? '#efe6ff' : '#ffd25d', weight: i ? 600 : 800, shadow: false })));
-  text('Nos menus com controle: direcional escolhe, A confirma, B volta. Defesa + direção = esquiva. Supremo: fúria cheia.', 50, 418, { size: 12, color: '#bdb2cc', weight: 500, shadow: false });
+  button('Remapear controle', 50, 440, 200, 32, () => { padWait = null; scene = 'padremap'; sceneT = 0; }, { style: 'ghost', size: 13 });
+  text('Nos menus com controle: direcional escolhe, Pulo confirma, Possuir volta. Defesa + direção = esquiva. Supremo: fúria cheia.', 50, 418, { size: 12, color: '#bdb2cc', weight: 500, shadow: false });
   backButton(controlsBack, () => goBack(controlsBack));
 }
 // ---- controle de videogame (layout padrão)
 const PAD_MAP = { 2: 'attack', 0: 'jump', 3: 'special', 1: 'possess', 5: 'guard', 7: 'supreme', 10: 'supreme', 11: 'supreme', 4: 'eco', 6: 'item1', 8: 'item2', 9: 'pause' };
 let padPrev = {}, padDirPrev = '', padRepeat = 0, padFocus = null, padConnected = false;
+// remapear controle (v9.9.3): prefs.padMap guarda ação → botão escolhido; o resto segue o PAD_MAP padrão
+const PAD_NAMES = ['A (Xis)', 'B (Círculo)', 'X (Quadrado)', 'Y (Triângulo)', 'LB', 'RB', 'LT', 'RT', 'Select', 'Start', 'L3', 'R3', '↑', '↓', '←', '→', 'Botão central'];
+const PAD_ACTIONS = [['attack', 'Soco'], ['jump', 'Pulo · confirmar'], ['special', 'Especial'], ['supreme', 'Golpe Supremo'], ['guard', 'Defesa / esquiva'],
+  ['possess', 'Possuir · voltar'], ['eco', 'Eco da alma'], ['item1', 'Cinto 1'], ['item2', 'Cinto 2'], ['pause', 'Pausa']];
+let padMapKey = null, padMapCache = PAD_MAP, padWait = null, padRawPrev = [];
+function padMapNow() {
+  const m = prefs.padMap && typeof prefs.padMap === 'object' ? prefs.padMap : {}, key = JSON.stringify(m);
+  if (key === padMapKey) return padMapCache;
+  const out = { ...PAD_MAP };
+  for (const [k, i] of Object.entries(m)) {
+    if (!PAD_ACTIONS.some(a => a[0] === k) || !Number.isInteger(i) || i < 0 || i > 16 || (i >= 12 && i <= 15)) continue;
+    for (const j of Object.keys(out)) if (out[j] === k || +j === i) delete out[j];
+    out[i] = k;
+  }
+  padMapKey = key; return (padMapCache = out);
+}
+const padName = i => PAD_NAMES[i] || 'Botão ' + i;
+const padLabel = k => Object.entries(padMapNow()).filter(([, a]) => a === k).map(([i]) => padName(+i)).join(' ou ') || '—';
+function drawPadRemap() {
+  menuBackdrop(2, false, 0);
+  ctx.fillStyle = 'rgba(8,6,18,0.72)'; ctx.fillRect(0, 0, W, H);
+  label('Controle de videogame', 50, 40);
+  text('Remapear controle', 50, 74, { size: 28, weight: 900, shadow: false });
+  const gp = activePad();
+  text(gp ? (padWait ? `Aperte o botão para: ${PAD_ACTIONS.find(a => a[0] === padWait)[1]}  (Esc cancela)` : 'Escolha uma ação e aperte o botão do controle que quer usar.') : 'Conecte um controle e aperte qualquer botão.',
+    50, 100, { size: 13, color: padWait ? '#ffd25d' : gp ? '#d8ccff' : '#ff9a9a', weight: 700, shadow: false });
+  PAD_ACTIONS.forEach(([k, n], i) => {
+    const x = 50 + (i % 2) * 400, y = 124 + Math.floor(i / 2) * 50;
+    button(`${n}: ${padWait === k ? '…' : padLabel(k)}`, x, y, 380, 38, () => { if (gp) { padWait = k; padRawPrev = gp.buttons.map(b => b.pressed); } }, { style: padWait === k ? 'primary' : 'ghost', size: 13, arrow: false });
+  });
+  button('Restaurar padrão', 50, 390, 200, 34, () => { prefs.padMap = {}; padWait = null; savePrefs(); }, { style: 'ghost', size: 13 });
+  text('O direcional e o analógico sempre movem. Vale para este aparelho.', 270, 412, { size: 11, color: '#bdb2cc', weight: 500, shadow: false });
+  if (padWait) { if (pressed.pause) { pressed.pause = false; padWait = null; } return; }
+  backButton('controls', () => goBack('controls'));
+}
 const padAxis = { x: 0, y: 0 };
 function activePad() { const ps = navigator.getGamepads ? navigator.getGamepads() : []; for (const p of ps) if (p && p.connected) return p; return null; }
 addEventListener('gamepadconnected', () => { padConnected = true; });
@@ -732,14 +770,25 @@ function pollPad(dt) {
   const dz = v => Math.abs(v) < 0.3 ? 0 : v, bt = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
   let x = dz(gp.axes[0] || 0), y = dz(gp.axes[1] || 0);
   if (bt(14)) x = -1; if (bt(15)) x = 1; if (bt(12)) y = -1; if (bt(13)) y = 1;
-  const now = {};
-  for (const [i, k] of Object.entries(PAD_MAP)) if (bt(+i)) now[k] = true;
+  if (scene === 'padremap' && padWait) {
+    const raw = gp.buttons.map(b => b.pressed), hit = raw.findIndex((v, i) => v && !padRawPrev[i] && !(i >= 12 && i <= 15));
+    padRawPrev = raw;
+    if (hit >= 0) {
+      const pm = (prefs.padMap = prefs.padMap && typeof prefs.padMap === 'object' ? prefs.padMap : {}), cur = padMapNow();
+      // troca: a ação que usava esse botão fica com o botão antigo desta (nenhuma ação fica sem botão)
+      const other = cur[hit], old = Object.keys(cur).find(i => cur[i] === padWait);
+      if (other && other !== padWait && old != null) pm[other] = +old;
+      pm[padWait] = hit; padWait = null; savePrefs(); SFX.ui(); padPrev = Object.fromEntries(Object.values(padMapNow()).map(k => [k, true])); }
+    return;
+  }
+  const now = {}, PMAP = padMapNow();
+  for (const [i, k] of Object.entries(PMAP)) if (bt(+i)) now[k] = true;
   if (x || y || Object.keys(now).length) { if (!usingPad) padFocus = null; usingPad = true; usingTouch = false; }
   if (!usingPad) return;
   const inStage = scene === 'stage';
   if (inStage) {
     padAxis.x = x; padAxis.y = y;
-    for (const k of new Set(Object.values(PAD_MAP))) {
+    for (const k of new Set(Object.values(PMAP))) {
       if (now[k] && !padPrev[k]) pressed[k] = true;
       if (!!now[k] !== !!padPrev[k]) keys[k] = !!now[k];
     }
@@ -857,7 +906,7 @@ function gearProc(target, amount, from, finisher) {
         if (o) { spawnBolt(target.x, target.y - 50, o.x, o.y - 50, E.cor); directHit(o, amount * 0.4, E.cor); o.shockT = 0.6; }
         break;
       }
-      case 'fogo': target.burn = { t: 3, tick: 0.5, dmg: Math.max(1, amount * 0.15) }; break;
+      case 'fogo': target.burn = { t: wxRaining99() ? 1.8 : 3, tick: 0.5, dmg: Math.max(1, amount * 0.15) }; break; // chuva apaga o fogo mais cedo
       case 'gelo': target.frozen = target.chefe ? 0.25 : 0.8; fx('gelo', target.x, target.y, 60, 0.4); break;
       case 'sombra': directHit(target, amount * 0.4, E.cor); break;
       case 'agua': if (!target.chefe) target.vx = dir * 260; ring(target.x, target.y, E.cor, 70, 0.3); break;
@@ -1265,7 +1314,13 @@ function toGame(cx, cy) { return { x: (cx - viewOX) / viewScale, y: (cy - viewOY
 
 function touchButtons() {
   const s = prefs.touchSize;
-  return touchLayout().map(b => b.cons ? Object.assign(b, { r: b.r * s }) : Object.assign(b, { x: W - (W - b.x) * s, y: H - (H - b.y) * s, r: b.r * s }));
+  const pos = prefs.touchPos || {};
+  return touchLayout().map(b => {
+    const o = b.cons ? Object.assign(b, { r: b.r * s }) : Object.assign(b, { x: W - (W - b.x) * s, y: H - (H - b.y) * s, r: b.r * s });
+    const q = pos[b.k]; // posição escolhida pelo jogador em Ajustes → Posicionar botões
+    if (Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])) { o.x = clamp(q[0], o.r + 4, W - o.r - 4); o.y = clamp(q[1], o.r + 4, H - o.r - 4); }
+    return o;
+  });
 }
 function touchLayout() {
   return [
@@ -1292,12 +1347,34 @@ function hitButton(gx, gy, isTouch) {
   }
   return best;
 }
+let touchDrag = null;
+// Ajustes → Posicionar botões: arraste cada botão de toque para onde preferir (fica salvo neste aparelho)
+function drawTouchEdit() {
+  menuBackdrop(6, false);
+  ctx.fillStyle = 'rgba(8,4,20,0.45)'; ctx.fillRect(0, 0, W, H);
+  label('Botões de toque', 24, 30);
+  text('Posicionar botões', 24, 58, { size: 22 });
+  text('Arraste cada botão para onde for mais confortável. Fica salvo neste aparelho.', 24, 80, { size: 12, color: '#d8ccff', weight: 600 });
+  ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.beginPath(); ctx.arc(120, H - 110, 52, 0, Math.PI * 2); ctx.fill();
+  text('analógico (metade esquerda)', 120, H - 40, { size: 11, align: 'center', color: 'rgba(255,255,255,0.7)', weight: 600 });
+  for (const b of touchButtons()) {
+    const drag = touchDrag && touchDrag.k === b.k;
+    ctx.globalAlpha = drag ? 0.95 : 0.8; ctx.fillStyle = b.col; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = drag ? '#ffe08a' : 'rgba(255,255,255,0.7)'; ctx.lineWidth = drag ? 3 : 2; ctx.stroke(); ctx.globalAlpha = 1;
+    if (b.cons) { const img = IMG.cons[b.cons]; if (img) { ctx.imageSmoothingEnabled = false; ctx.drawImage(img, b.x - 17, b.y - 17, 34, 34); } }
+    else if (b.icon) { drawAtlas('interface', b.icon, b.x, b.y - 4, b.r / 64 * 0.95); text(b.label, b.x, b.y + b.r - 8, { size: 9, align: 'center' }); }
+    else text(b.label, b.x, b.y + 1, { size: 10, align: 'center', base: 'middle' });
+  }
+  button('Restaurar padrão', W - 310, 12, 170, 32, () => { prefs.touchPos = {}; savePrefs(); }, { style: 'ghost', size: 13 });
+  backButton('settings', () => { touchDrag = null; savePrefs(); goBack('settings'); });
+}
 function handleDown(id, gx, gy) {
   audio();
   const hb = hitButton(gx, gy, id !== 'm');
   // no toque, ações que o navegador só permite num gesto completo (arquivo, compartilhar, tela cheia) rodam ao soltar o dedo
   if (hb && hb.gesture && id !== 'm') { SFX.ui(); pendingGesture = { id, cb: hb.cb }; return; }
   if (hb) { SFX.ui(); hb.cb(); return; }
+  if (scene === 'touchedit') { for (const b of touchButtons()) if (Math.hypot(gx - b.x, gy - b.y) <= b.r + 10) { touchDrag = { id, k: b.k, dx: b.x - gx, dy: b.y - gy }; return; } return; }
   if (scene === 'stage' && usingTouch) {
     for (const b of touchButtons()) {
       if (Math.hypot(gx - b.x, gy - b.y) <= b.r + 10) { touch.buttons[id] = b.k; keys[b.k] = true; pressed[b.k] = true; return; }
@@ -1305,8 +1382,9 @@ function handleDown(id, gx, gy) {
     if (gx < W * 0.5 && !touch.stick) { touch.stick = { id, ox: gx, oy: gy, x: gx, y: gy }; return; }
   }
 }
-function handleMove(id, gx, gy) { if (touch.stick && touch.stick.id === id) { touch.stick.x = gx; touch.stick.y = gy; } }
+function handleMove(id, gx, gy) { if (touchDrag && touchDrag.id === id) { (prefs.touchPos = prefs.touchPos || {})[touchDrag.k] = [Math.round(gx + touchDrag.dx), Math.round(gy + touchDrag.dy)]; return; } if (touch.stick && touch.stick.id === id) { touch.stick.x = gx; touch.stick.y = gy; } }
 function handleUp(id) {
+  if (touchDrag && touchDrag.id === id) { touchDrag = null; savePrefs(); }
   if (touch.stick && touch.stick.id === id) touch.stick = null;
   const k = touch.buttons[id]; if (k) { keys[k] = false; delete touch.buttons[id]; }
 }
@@ -1408,7 +1486,7 @@ function lighten(hex) {
 }
 // Navegação padrão: todo menu secundário tem o botão de voltar no mesmo lugar (canto superior direito), com o nome
 // da tela de destino, e Esc (ou B no controle) faz o mesmo que o botão.
-const BACK_NAME = { title: 'Início', map: 'Mapa', settings: 'Ajustes', pause: 'Pausa', sanctuary: 'Santuário', rift: 'Fenda',
+const BACK_NAME = { controls: 'Controles', title: 'Início', map: 'Mapa', settings: 'Ajustes', pause: 'Pausa', sanctuary: 'Santuário', rift: 'Fenda',
   inventory: 'Mochila', result: 'Resultado', stage: 'Jogo', slots: 'Espaços', diary: 'Diário', talents: 'Talentos' };
 const BACK_RECT = [W - 130, 12, 116, 32];
 function backButton(dest, go) {
@@ -1738,7 +1816,7 @@ function startStage(regionI, heroId, mode="campanha") {
   pauseHelp=false;exitUntil=0;scene = 'stage'; sceneT = 0;
   enter7(game,mode,heroId);begin8(game);setMusic(region.music);
   showBanner(game.region.nome, 2.2);
-  showTip(game.realm8!=null?world8[game.realm8][1]:game.mode7==="treino"?"Acerte o alvo. Defesa + ataque arremessa de perto.":region.nome+" · "+wxLabel(), 4,true);
+  showTip(game.realm8!=null?world8[game.realm8][1]:game.mode7==="treino"?"Acerte o alvo. Defesa + ataque arremessa de perto.":region.nome+" · "+wxLabel()+wxHint99(), 4,true);
   iniciar91(game);if (game.tutorial) showTip('Mova-se para a direita. Nocauteie inimigos e POSSUA os corpos caídos!', 6);
 }
 
@@ -2882,7 +2960,7 @@ function updatePlayer(dt) {
   switch (p.state) {
     case 'idle': case 'run': case 'jump': {
       const air = p.z > 0;
-      p.x += ax.x * spd * dt; p.y += ax.y * spd * 0.55 * dt;
+      p.x += ax.x * spd * dt + (ax.x ? wxWindPush99() * Math.abs(ax.x) * dt : 0); p.y += ax.y * spd * 0.55 * dt;
       if (Math.abs(ax.x) > 0.1) p.facing = Math.sign(ax.x);
       if (!air) p.state = (Math.abs(ax.x) + Math.abs(ax.y) > 0.1) ? 'run' : 'idle';
       if (pressed.jump && !air) { p.vz = 390 * (1 + talV('T32') / 100); p.z = 1; p.state = 'jump'; p.jumps = 1; SFX.jump(); }
@@ -3659,13 +3737,14 @@ function drawFighter(f) {
   if (f.isPlayer && game.scarab > 0) drawSprite(IMG.mag[20], 'mg20', 2, sx, sy - 150 * sc / BASE_SCALE + Math.sin(game.t * 4) * 3, 0.16, 1, { alpha: 0.85 }, 192, 96, 96);
   if (f.state === 'ko' && g.possessTarget === f) {
     const by = f.y - 70 - Math.sin(g.t * 5) * 4;
-    roundRect(sx - 44, by - 14, 88, 22, 8, 'rgba(60,20,100,0.9)', '#b36bff');
-    text(usingTouch ? 'POSSUIR' : 'POSSUIR [E]', sx, by + 1, { size: 11, align: 'center', base: 'middle' });
+    const lim = usingTouch ? W - 270 * prefs.touchSize - 50 : W - 48, px = Math.min(sx, lim);
+    roundRect(px - 44, by - 14, 88, 22, 8, 'rgba(60,20,100,0.9)', '#b36bff');
+    text(usingTouch ? (px < sx ? 'POSSUIR →' : 'POSSUIR') : 'POSSUIR [E]', px, by + 1, { size: 11, align: 'center', base: 'middle' });
   }
   if (!f.isPlayer && f.alive && !f.boss) {
     const w = 46, y = sy - 118 * sc / BASE_SCALE;
     if (f.hp < f.maxHp) bar(sx - w / 2, y, w, 4, f.hp / f.maxHp, f.creature ? '#ffb35d' : f.minion ? '#bbbbbb' : '#ff5d5d');
-    if (f.elite) text('ELITE', sx, y - 4, { size: 9, color: '#ffd25d', align: 'center' });
+    if (f.elite && !f.nem8) text('ELITE', sx, y - 4, { size: 9, color: '#ffd25d', align: 'center' });
     if (neutral) text('●', sx, y - 6, { size: 12, color: FACTIONS[f.faction].cor, align: 'center' });
   }
 }
@@ -3749,6 +3828,17 @@ function drawPickup(it) {
   ctx.globalAlpha = 1;
 }
 
+// nome do corpo + facção no painel: mede com a fonte certa e encolhe para não encostar em "Nv"
+function hudName99(nome, sub, cor) {
+  const lim = 296 - 44 - 82;
+  const wOf = (t, size, weight) => { ctx.font = `${weight} ${size}px system-ui, -apple-system, "Segoe UI", sans-serif`; return ctx.measureText(t).width; };
+  let ns = 15, ss = 11;
+  while (ns > 12 && wOf(nome, ns, 800) + 8 + wOf(sub, ss, 700) > lim) { ns--; if (ss > 9) ss--; }
+  const nw = wOf(nome, ns, 800);
+  text(nome, 82, 32, { size: ns });
+  if (nw + 8 + wOf(sub, ss, 700) <= lim) text(sub, 82 + nw + 8, 32, { size: ss, color: cor, weight: 700 });
+  else { let t = sub; while (t.length > 3 && nw + 8 + wOf(t + '…', ss, 700) > lim) t = t.slice(0, -1); text(t + '…', 82 + nw + 8, 32, { size: ss, color: cor, weight: 700 }); }
+}
 function drawStageHUD() {
   const g = game, p = g.player;
   if (g.supFlash > 0) { ctx.fillStyle = `rgba(255,236,190,${Math.min(0.55, g.supFlash * 1.6)})`; ctx.fillRect(0, 0, W, H); }
@@ -3761,9 +3851,8 @@ function drawStageHUD() {
   } else {
     drawPortrait(p.heroId, 16, 16, 60);
     const F = FACTIONS[p.faction];
-    text(p.hero.nome, 82, 32, { size: 15 });
+    hudName99(p.hero.nome, `${F.nome} · ${p.cls.nome}`, F.cor);
     text(`Nv ${save.level}`, 296, 32, { size: 11, align: 'right', color: '#ffd25d' });
-    text(`${F.nome} · ${p.cls.nome}`, 82 + ctx.measureText(p.hero.nome).width + 8, 32, { size: 11, color: F.cor, weight: 700 });
     bar(82, 40, 216, 11, p.hp / p.maxHp, p.hp / p.maxHp < 0.3 ? '#c06bff' : '#5dff8a', 'rgba(0,0,0,0.6)', p.ghostHp / p.maxHp);
     text(`${Math.ceil(p.hp)}/${p.maxHp}`, 296, 50, { size: 10, align: 'right', weight: 700 });
     if (hasPower(p.heroId)) {
@@ -3827,6 +3916,12 @@ function drawStageHUD() {
   if (g.scarab > 0) { text(`Escaravelho ${Math.ceil(g.scarab)}s`, ix, 61, { size: 10, color: '#ffd25d' }); }
   // missões ativas nesta ilha
   let my = 100;
+  // DISFARÇADO entra na lista da direita (antes ficava por cima do clima)
+  if (!g.spirit && g.enemies.some(e => e.alive && disguised(e))) {
+    roundRect(W - 238, my - 12, 228, 20, 6, 'rgba(10,6,24,0.8)', FACTIONS[p.faction].cor);
+    text('DISFARÇADO', W - 124, my - 1, { size: 11, color: FACTIONS[p.faction].cor, align: 'center', base: 'middle' });
+    my += 23;
+  }
   for (const m of missionsHere().slice(0, 3)) {
     const md = mData(m.id);
     roundRect(W - 238, my - 12, 228, 20, 6, 'rgba(10,6,24,0.7)', 'rgba(159,230,255,0.35)');
@@ -3838,10 +3933,6 @@ function drawStageHUD() {
     const a = clamp(g.streakT * 2, 0, 1); ctx.globalAlpha = a;
     text(`${g.streak}`, 46, 130, { size: 34, align: 'center', color: '#ffd25d', weight: 900 });
     text('COMBO', 46, 146, { size: 11, align: 'center', color: '#ffe9b4' }); ctx.globalAlpha = 1;
-  }
-  if (!g.spirit && g.enemies.some(e => e.alive && disguised(e))) {
-    roundRect(W - 230, 70, 120, 20, 7, 'rgba(10,6,24,0.8)', FACTIONS[p.faction].cor);
-    text('DISFARÇADO', W - 170, 81, { size: 11, color: FACTIONS[p.faction].cor, align: 'center', base: 'middle' });
   }
   if(!g.over) button('II', W - 52, 10, 42, 34, () => { scene = 'pause'; }, { col: '#3a2c5c', size: 14 });
 
@@ -3902,6 +3993,17 @@ function drawBeltHud() {
     text(String(n), x + 39, yy + 39, { size: 10, align: 'right' });
   });
 }
+// há um lutador por trás deste botão? (então o botão fica mais transparente para não esconder a luta)
+function touchBehind99(b) {
+  const g = game; if (!g) return false;
+  const list = g.enemies ? [...g.enemies, g.player] : [g.player];
+  for (const f of list) {
+    if (!f || f.alive === false && f.state !== 'ko') continue;
+    const sx = f.x - g.camX, top = f.y - 130 * (f.scale || BASE_SCALE) / BASE_SCALE;
+    if (sx > b.x - b.r - 34 && sx < b.x + b.r + 34 && b.y + b.r > top && b.y - b.r < f.y + 6) return true;
+  }
+  return false;
+}
 function drawTouchControls() {
   const g = game, st = touch.stick;
   if (st) {
@@ -3915,14 +4017,16 @@ function drawTouchControls() {
     const pw = hasPower(g.player.heroId);
     const disabled = (b.k === 'special' && (pw ? g.powerCd > 0 : g.fury < cost)) || (b.k === 'possess' && !g.canPossess) || (b.k === 'eco' && (!g.chain.length || g.ecoCd > 0)) || (b.k === 'supreme' && !supremeReady());
     if (b.k === 'supreme' && !disabled) { ctx.globalAlpha = 0.35 + 0.25 * Math.sin(g.t * 8); ctx.fillStyle = '#ffd25d'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 7, 0, Math.PI * 2); ctx.fill(); }
-    ctx.globalAlpha = disabled ? prefs.touchAlpha * 0.5 : (down ? 0.95 : prefs.touchAlpha);
+    const behind = !down && !b.cons && touchBehind99(b);
+    ctx.globalAlpha = (disabled ? prefs.touchAlpha * 0.5 : (down ? 0.95 : prefs.touchAlpha)) * (behind ? 0.5 : 1);
     ctx.fillStyle = b.col; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2; ctx.stroke();
     if (b.cons) {
       const img = IMG.cons[b.cons], n = save.cons[b.cons] || 0;
       ctx.globalAlpha = n ? 0.95 : 0.4; if (img) { ctx.imageSmoothingEnabled = false; ctx.drawImage(img, b.x - 17, b.y - 17, 34, 34); }
-      text(String(n), b.x + b.r - 4, b.y + b.r - 2, { size: 11, align: 'right' });
-    } else if (b.icon) { drawAtlas('interface', b.icon, b.x, b.y - 4, b.r / 64 * 0.95, { alpha: disabled ? 0.5 : 1 }); text(b.label, b.x, b.y + b.r - 8, { size: 9, align: 'center' }); }
+      ctx.globalAlpha = 1; roundRect(b.x + b.r - 20, b.y + b.r - 14, 20, 15, 6, 'rgba(10,6,24,0.92)', 'rgba(255,255,255,0.45)');
+      text(String(n), b.x + b.r - 10, b.y + b.r - 6, { size: 11, align: 'center', base: 'middle', color: n ? '#fff' : '#8a80a8', shadow: false });
+    } else if (b.icon) { drawAtlas('interface', b.icon, b.x, b.y - 4, b.r / 64 * 0.95, { alpha: (disabled ? 0.5 : 1) * (behind ? 0.45 : 1) }); text(b.label, b.x, b.y + b.r - 8, { size: 9, align: 'center' }); }
     else text(b.label, b.x, b.y + 1, { size: 10, align: 'center', base: 'middle' });
     ctx.globalAlpha = 1;
   }
@@ -4000,7 +4104,7 @@ function drawTitle(dt) {
   button('Ajustes', W - 130, H - 58, 100, 36, () => { settingsBack = 'title'; scene = 'settings'; }, { style: 'flat', size: 14 });
   button(reg98().aula?'Repetir tutorial':'Aprender a jogar',54,341,220,42,iniciar95,{style:'ghost',size:15,arrow:false});
   button('Conquistas',284,341,208,42,abrir98,{style:'ghost',size:15,arrow:false});
-  text('v9.9.2', W - 12, H - 10, { size: 10, align: 'right', color: '#8a80a8', weight: 600, shadow: false });
+  text('v9.9.3', W - 12, H - 10, { size: 10, align: 'right', color: '#8a80a8', weight: 600, shadow: false });
   if (pressed.confirm) goMap();
 }
 
@@ -4025,16 +4129,17 @@ function drawSettings(dt) {
   label('Jogo', 320, 158);
   button(`Vibração: ${onoff(prefs.vib)}`, 320, 176, 240, 34, () => { prefs.vib = !prefs.vib; savePrefs(); rumble(80, 0.6); }, { style: 'ghost', size: 13 });
   button(`Tremor de tela: ${onoff(prefs.shake)}`, 320, 220, 240, 34, () => { prefs.shake = !prefs.shake; savePrefs(); }, { style: 'ghost', size: 13 });
-  label('Ambiente', 600, 280);
-  button(`Clima e efeitos: ${['Desligado', 'Leve', 'Completo'][prefs.wx]}`, 600, 296, 240, 34, () => { prefs.wx = (prefs.wx + 2) % 3; savePrefs(); }, { style: 'ghost', size: 13 });
-  button(`Dia e noite: ${prefs.day ? 'Ligado' : 'Desligado'}`, 600, 340, 240, 34, () => { prefs.day = !prefs.day; savePrefs(); }, { style: 'ghost', size: 13 });
+  label('Ambiente', 600, 300);
+  button(`Clima e efeitos: ${['Desligado', 'Leve', 'Completo'][prefs.wx]}`, 600, 312, 240, 30, () => { prefs.wx = (prefs.wx + 2) % 3; savePrefs(); }, { style: 'ghost', size: 13 });
+  button(`Dia e noite: ${prefs.day ? 'Ligado' : 'Desligado'}`, 600, 350, 240, 30, () => { prefs.day = !prefs.day; savePrefs(); }, { style: 'ghost', size: 13 });
   if (canFullscreen()) button(`Tela cheia: ${onoff(isFullscreen())}`, 320, 264, 240, 34, () => { isFullscreen() ? exitFullscreen() : enterFullscreen(); }, { style: 'ghost', size: 13, gesture: true });
   // toque
   label('Botões de toque', 600, 158);
   const sizes = [[0.85, 'Pequeno'], [1, 'Médio'], [1.2, 'Grande']], alphas = [[0.5, '50%'], [0.72, '70%'], [0.9, '90%']];
   const cyc = (list, k) => { const i = list.findIndex(o => o[0] === prefs[k]); prefs[k] = list[(i + 1) % list.length][0]; savePrefs(); };
   button(`Tamanho: ${(sizes.find(o => o[0] === prefs.touchSize) || sizes[1])[1]}`, 600, 176, 240, 34, () => cyc(sizes, 'touchSize'), { style: 'ghost', size: 13 });
-  button(`Opacidade: ${(alphas.find(o => o[0] === prefs.touchAlpha) || alphas[1])[1]}`, 600, 220, 240, 34, () => cyc(alphas, 'touchAlpha'), { style: 'ghost', size: 13 });
+  button(`Opacidade: ${(alphas.find(o => o[0] === prefs.touchAlpha) || alphas[1])[1]}`, 600, 216, 240, 30, () => cyc(alphas, 'touchAlpha'), { style: 'ghost', size: 13 });
+  button('Posicionar botões', 600, 252, 240, 30, () => { scene = 'touchedit'; sceneT = 0; }, { style: 'ghost', size: 13 });
   // outras telas
   button(`Espaços de save (em uso: ${prefs.slot})`, 54, 340, 280, 40, () => { slotsBack = 'settings'; scene = 'slots'; }, { style: 'primary', size: 14, arrow: false });
   button('Controles', 350, 340, 160, 40, () => { controlsBack = 'settings'; scene = 'controls'; }, { style: 'ghost', size: 14 });
@@ -4766,6 +4871,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   sceneT += dt;
   pollPad(dt);
+  if (typeof wxAmbientTick === 'function') try { wxAmbientTick(); } catch (e) {}
   if (scene === 'stage' && game && !game.over) save.playT = (save.playT || 0) + dt;
   uiButtons = [];
   if (scene === 'stage' && !game?.over && portraitMQ.matches) scene = 'pause'; // celular em pé: pausa até girar
@@ -4775,6 +4881,8 @@ function frame(now) {
   switch (scene) {
     case 'loading': drawLoading(); break;
     case 'records': painel98();break;
+    case 'touchedit': drawTouchEdit(); break;
+    case 'padremap': drawPadRemap(); break;
     case 'title': drawTitle(dt); break;
     case 'sanctuary':hall8();break;case 'rift': hub7();break;case 'map': drawMap(); break;
     case 'book': drawBook(); break;
@@ -5193,8 +5301,8 @@ function defeat8(e){
  showBanner('RIVAL VENCIDO',1.6)
 }
 function badge8(e,x,y){
- const n=e.nem8;roundRect(x-64,y-150,128,21,5,'#411326','#ff8194')
- text((n.level>=3?'REGENTE':'NÊMESIS')+'  '+n.level,x,y-135,{size:11,color:'#ffe3b0',align:'center'})
+ const n=e.nem8,top=Math.min(y-150,y-118*e.scale/BASE_SCALE-30);roundRect(x-64,top,128,21,5,'#411326','#ff8194')
+ text((n.level>=3?'REGENTE':'NÊMESIS')+'  '+n.level,x,top+15,{size:11,color:'#ffe3b0',align:'center'})
  drawItemIcon(n.gear,x-52,y-65,29)
 }
 function remember8(id,e){

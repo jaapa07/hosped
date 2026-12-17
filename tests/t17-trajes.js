@@ -55,8 +55,14 @@ const { chromium } = require('playwright');
     CanvasRenderingContext2D.prototype.drawImage = di;
     return { VISUAL_EQUIP, inStage, page: page8, tab: uiButtons.some(b => b.label === 'Visuais'), dano: gear().st.atk };
   });
-  ok('equipamento é desenhado no personagem durante a fase', v.VISUAL_EQUIP && v.inStage > 0, JSON.stringify(v));
-  ok('aba Visuais aparece no Santuário', v.tab && v.page === 2);
+  // segue a chave VISUAL_EQUIP do topo de game.js (v9.9.3: desligada, a pedido do dono do projeto)
+  if (v.VISUAL_EQUIP) {
+    ok('equipamento é desenhado no personagem durante a fase', v.inStage > 0, JSON.stringify(v));
+    ok('aba Visuais aparece no Santuário', v.tab && v.page === 2);
+  } else {
+    ok('equipamento NÃO é desenhado no personagem durante a fase', v.inStage === 0, JSON.stringify(v));
+    ok('aba Visuais não aparece no Santuário', !v.tab);
+  }
   ok('equipamento continua dando atributos', v.dano > 0, 'dano +' + v.dano);
   ok('sem erros de página', !err.length, JSON.stringify(err));
   await b.close();

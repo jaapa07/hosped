@@ -585,3 +585,34 @@ function wxDrawLights() {
 }
 // rótulo curto do clima para o HUD e o mapa
 function wxLabel() { const ph = dayPhase(); return `${ph.icon} ${ph.nome} · ${WX.nome}`; }
+
+// ---------------------------------------------------------------- som ambiente (v9.9.3)
+// Chuva e vento feitos com ruído no próprio navegador (sem arquivo de som). Só toca dentro da fase,
+// com "Clima e efeitos" ligado, e segue o volume de Efeitos. Some suave ao pausar ou sair.
+let AMB = null;
+function wxAmbientTick() {
+  if (typeof AC === 'undefined' || !AC || !sfxGain) return;
+  if (!AMB) {
+    const n = AC.sampleRate * 2, mk = brown => { const b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; if (brown) { l = (l + 0.02 * w) / 1.02; d[i] = l * 3.5; } else d[i] = w; } return b; };
+    const chain = (buf, nodes) => { const src = AC.createBufferSource(); src.buffer = buf; src.loop = true; const g = AC.createGain(); g.gain.value = 0; let x = src; for (const f of nodes) { x.connect(f); x = f; } x.connect(g).connect(sfxGain); src.start(); return g; };
+    const hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
+    const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6000;
+    const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = 0.6;
+    AMB = { rain: chain(mk(false), [hp, lp]), wind: chain(mk(true), [bp]), bp };
+  }
+  const on = scene === 'stage' && typeof game !== 'undefined' && game && !game.over && WX.region && prefs.wx;
+  const L = WX.layers || new Set(), t = AC.currentTime;
+  const rain = !on ? 0 : L.has('tempestade') ? 0.2 : L.has('chuva_forte') ? 0.14 : L.has('chuva_leve') ? 0.06 : 0;
+  const windy = on && (L.has('vento') || L.has('nevasca') || L.has('tempestade'));
+  const wind = windy ? 0.12 + 0.07 * Math.sin(t * 0.6) + 0.03 * Math.sin(t * 1.7) : 0;
+  AMB.rain.gain.setTargetAtTime(rain, t, 0.5);
+  AMB.wind.gain.setTargetAtTime(wind, t, 0.6);
+  if (windy) AMB.bp.frequency.setTargetAtTime(380 + 160 * Math.sin(t * 0.45), t, 0.8);
+}
+
+// ---------------------------------------------------------------- clima no jogo (v9.9.3)
+// Vento: andando, o jogador é levado um pouco no sentido do vento (cerca de 5%; contra o vento fica um pouco mais lento).
+// Chuva: a queimadura dura 1,8 s em vez de 3 s.
+function wxWindPush99() { return (prefs.wx && WX.region) ? (WX.wind || 0) * 0.05 : 0; }
+function wxRaining99() { const L = WX.layers; return !!(prefs.wx && WX.region && L && (L.has('chuva_leve') || L.has('chuva_forte') || L.has('tempestade'))); }
+function wxHint99() { if (!prefs.wx) return ''; const h = []; if (wxWindPush99()) h.push('o vento empurra'); if (wxRaining99()) h.push('a chuva apaga o fogo'); return h.length ? ' · ' + h.join(' e ') : ''; }

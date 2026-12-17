@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## v9.9.3 — HUD sem sobreposições, clima no jogo, botões e controle personalizáveis
+- HUD: nome do corpo não encosta mais em "Feras · Médio" (a largura era medida com a fonte errada); nomes longos encolhem.
+- Nêmesis: a placa sobe acima da barra de vida e o rótulo "ELITE" não aparece mais por baixo dela.
+- "DISFARÇADO" foi para a lista da direita (antes cobria o clima).
+- Toque: botões ficam mais transparentes quando há um lutador atrás; o aviso "POSSUIR" não fica escondido atrás deles
+  (vai para a esquerda com uma seta). Contador dos itens do cinto em uma etiqueta legível.
+- Som ambiente de chuva e vento, gerado no navegador (sem arquivo), só dentro da fase e seguindo o volume de Efeitos.
+- Clima no jogo: o vento leva o jogador ~5% no sentido do vento enquanto anda; a chuva faz a queimadura durar 1,8 s em vez de 3 s.
+  O aviso do início da fase diz quando isso vale.
+- Ajustes → Posicionar botões: arraste cada botão de toque; "Restaurar padrão" volta ao original (`prefs.touchPos`).
+- Controles → Remapear controle: escolha a ação e aperte o botão; a ação que usava esse botão fica com o antigo
+  (`prefs.padMap`). A tabela de Controles mostra os botões atuais.
+- Equipamentos voltam a NÃO ser desenhados no corpo (`VISUAL_EQUIP=false`), a pedido do dono do projeto. t17 segue a chave.
+
 ## v9.9.2 — Chuva e noite menos escuras
 - Chuva escurece bem menos o cenário: tempestade 0,42 → 0,20; chuva forte/nevasca 0,30 → 0,14; garoa 0,16 → 0,07
   (`wxDrawGrade` em clima.js).
