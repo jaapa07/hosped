@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v5.4 — Pulo duplo e Golpe Supremo
+- Pulo duplo: aperte pulo de novo no ar para um segundo impulso (anel de vento). Sobe cerca do dobro do pulo simples. Volta ao pousar.
+- Golpe Supremo (tecla T ou G; controle RT, L3 ou R3; botão SUPREMO no toque): exige fúria cheia e gasta toda ela. Meio segundo de carga invulnerável, depois explosão em área (raio 250) com 3,2× o dano base do corpo, derrubando todos em volta. Não pode ser bloqueado por inimigos de guarda. Funciona com qualquer corpo, inclusive os que têm poder próprio.
+- HUD: barra fina de fúria para o Supremo em todos os corpos e aviso "SUPREMO PRONTO" piscando; botão de toque brilha quando pronto.
+- Tela de controles e dica de teclas atualizadas. RT do controle deixou de ser defesa (agora é Supremo; defesa fica no RB).
+
 ## v5.3 — Pacote 16 (interface e controles)
 - 3 espaços de save, cada um com resumo: nível, regiões, memórias, almas, moedas, peças, relíquias, tempo de jogo e última vez jogada. Botão "Espaços" no título; o título mostra o espaço em uso.
 - O save antigo continua no Espaço 1, sem perda.

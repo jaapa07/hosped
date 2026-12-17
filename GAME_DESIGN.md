@@ -12,6 +12,11 @@ Soco, chute, finalização, contra-ataque, esquiva e defesa perfeitas (janela de
 possessão de corpos nocauteados, criaturas com funções (flanco, veloz, pesado, controle, guarda, suporte), chefes com
 fases em 65% e 30% e janelas de vulnerabilidade (×1,5 de dano; fora delas ×0,7).
 
+## Pulo duplo e Golpe Supremo (v5.4)
+- Pulo duplo dá alcance vertical para fugir de cercos e encadear soco no ar.
+- O Supremo é a recompensa por encher a fúria: troca a barra inteira por uma explosão em área (3,2× o dano base), com carga
+  invulnerável. Especial custa 50 de fúria; o Supremo pede a barra cheia, então guardar fúria vira uma decisão.
+
 ## Progressão
 - Talentos T01–T40 em ramos.
 - **Nível 1–50 (v5):** XP de inimigos (lacaio 6, criatura 10, elite 40, chefe 150, ×1+0,25 por nível de região), vitória (80), poder liberado (30). Cada nível dá +1% de dano e de vida. XP para o próximo nível: 50 + 30 × nível.

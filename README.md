@@ -69,11 +69,12 @@ Para jogar, abra `index.html` por um servidor local (por exemplo `python3 -m htt
 |---|---|---|---|
 | Mover | Setas ou WASD | Analógico ou direcional | Arrastar na metade esquerda |
 | Soco (soco, chute, gancho; contra-ataque após defesa perfeita) | J ou Z | X / Quadrado | SOCO |
-| Pulo (soco no ar) | K, X ou Espaço | A / Xis | PULO |
+| Pulo (de novo no ar: pulo duplo; soco no ar) | K, X ou Espaço | A / Xis | PULO |
+| Golpe Supremo (fúria cheia) | T ou G | RT, L3 ou R3 | SUPREMO |
 | Especial | L ou C | Y / Triângulo | ESPEC |
 | Possuir | E ou V | B / Círculo | POSSUIR |
 | Eco da corrente | U ou Q | LB | ECO |
-| Defesa (com direção: esquiva) | I, O ou Shift | RB ou RT | DEFESA |
+| Defesa (com direção: esquiva) | I, O ou Shift | RB | DEFESA |
 | Cinto 1 / 2 | R / F | LT / Select | botões abaixo do HUD |
 | Pausa | Esc ou P | Start | botão II |
 

@@ -707,18 +707,18 @@ function drawControls(dt) {
   menuBackdrop(2, false, 0); drawSparks(dt);
   ctx.fillStyle = 'rgba(8,6,18,0.7)'; ctx.fillRect(0, 0, W, H);
   text('Controles', 50, 70, { size: 36, weight: 900, shadow: false });
-  const rows = [['Mover', 'Setas / WASD', 'Analógico / direcional', 'Arraste à esquerda'], ['Soco', 'J ou Z', 'X (Quadrado)', 'SOCO'], ['Pulo', 'K, X ou Espaço', 'A (Xis)', 'PULO'],
-    ['Especial', 'L ou C', 'Y (Triângulo)', 'ESPEC'], ['Defesa / esquiva', 'I, O ou Shift', 'RB ou RT', 'DEFESA'], ['Possuir', 'E ou V', 'B (Círculo)', 'POSSUIR'],
+  const rows = [['Mover', 'Setas / WASD', 'Analógico / direcional', 'Arraste à esquerda'], ['Soco', 'J ou Z', 'X (Quadrado)', 'SOCO'], ['Pulo (2x = duplo)', 'K, X ou Espaço', 'A (Xis)', 'PULO'],
+    ['Especial', 'L ou C', 'Y (Triângulo)', 'ESPEC'], ['Golpe Supremo', 'T ou G', 'RT ou L3/R3', 'SUPREMO'], ['Defesa / esquiva', 'I, O ou Shift', 'RB', 'DEFESA'], ['Possuir', 'E ou V', 'B (Círculo)', 'POSSUIR'],
     ['Eco da alma', 'U ou Q', 'LB', 'ECO'], ['Cinto 1 / 2', 'R / F', 'LT / Select', 'botões abaixo do HUD'], ['Pausa', 'Esc ou P', 'Start', 'botão ⏸']];
   const cx = [50, 230, 420, 640];
   ['Ação', 'Teclado', 'Controle', 'Toque'].forEach((h, i) => label(h, cx[i], 110));
-  rows.forEach((r, j) => r.forEach((c, i) => text(c, cx[i], 138 + j * 28, { size: 13, color: i ? '#efe6ff' : '#ffd25d', weight: i ? 600 : 800, shadow: false })));
-  text('Nos menus com controle: direcional escolhe, A confirma, B volta. Defesa + direção = esquiva.', 50, 410, { size: 12, color: '#bdb2cc', weight: 500, shadow: false });
+  rows.forEach((r, j) => r.forEach((c, i) => text(c, cx[i], 136 + j * 26, { size: 13, color: i ? '#efe6ff' : '#ffd25d', weight: i ? 600 : 800, shadow: false })));
+  text('Nos menus com controle: direcional escolhe, A confirma, B volta. Defesa + direção = esquiva. Supremo: fúria cheia.', 50, 418, { size: 12, color: '#bdb2cc', weight: 500, shadow: false });
   button('← Voltar', 24, H - 46, 110, 36, () => { SFX.back(); scene = controlsBack; }, { style: 'flat', size: 14 });
   if (pressed.pause) scene = controlsBack;
 }
 // ---- controle de videogame (layout padrão)
-const PAD_MAP = { 2: 'attack', 0: 'jump', 3: 'special', 1: 'possess', 5: 'guard', 7: 'guard', 4: 'eco', 6: 'item1', 8: 'item2', 9: 'pause' };
+const PAD_MAP = { 2: 'attack', 0: 'jump', 3: 'special', 1: 'possess', 5: 'guard', 7: 'supreme', 10: 'supreme', 11: 'supreme', 4: 'eco', 6: 'item1', 8: 'item2', 9: 'pause' };
 let padPrev = {}, padDirPrev = '', padRepeat = 0, padFocus = null, padConnected = false;
 const padAxis = { x: 0, y: 0 };
 function activePad() { const ps = navigator.getGamepads ? navigator.getGamepads() : []; for (const p of ps) if (p && p.connected) return p; return null; }
@@ -1214,7 +1214,7 @@ const pressed = {};
 const KEYMAP = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
   KeyJ: 'attack', KeyZ: 'attack', KeyK: 'jump', KeyX: 'jump', Space: 'jump', KeyL: 'special', KeyC: 'special',
-  KeyE: 'possess', KeyV: 'possess', KeyR: 'item1', KeyF: 'item2', KeyU: 'eco', KeyQ: 'eco', KeyI: 'guard', ShiftLeft: 'guard', ShiftRight: 'guard', KeyO: 'guard', Escape: 'pause', KeyP: 'pause', Enter: 'confirm',
+  KeyE: 'possess', KeyV: 'possess', KeyR: 'item1', KeyF: 'item2', KeyU: 'eco', KeyQ: 'eco', KeyT: 'supreme', KeyG: 'supreme', KeyI: 'guard', ShiftLeft: 'guard', ShiftRight: 'guard', KeyO: 'guard', Escape: 'pause', KeyP: 'pause', Enter: 'confirm',
 };
 addEventListener('keydown', e => {
   const k = KEYMAP[e.code]; if (!k) return;
@@ -1242,6 +1242,7 @@ function touchLayout() {
     { k: 'guard',   x: W - 112, y: H - 198, r: 30, label: 'DEFESA',  col: '#5dffa8', icon: 'defesa' },
     { k: 'eco',     x: W - 204, y: H - 236, r: 28, label: 'ECO',     col: '#9c8cff' },
     { k: 'possess', x: W - 44,  y: H - 200, r: 30, label: 'POSSUIR', col: '#b36bff' },
+    { k: 'supreme', x: W - 300, y: H - 52,  r: 30, label: 'SUPREMO', col: '#ff8a3d' },
     ...[0, 1].filter(i => save.belt[i]).map(i => ({ k: 'item' + (i + 1), x: 40 + i * 60, y: 122, r: 24, label: '', col: '#2c2448', cons: save.belt[i] })),
   ];
 }
@@ -1599,6 +1600,7 @@ function pose(f) {
       case 'airatk': return C(5);
       case 'dash': return C(9);
       case 'cast': return C(f.t < 0.12 ? 12 : 13);
+      case 'supreme': return C(f.t < SUP_HIT ? 12 : 13);
     }
   }
   switch (f.state) {
@@ -1613,6 +1615,7 @@ function pose(f) {
     case 'recover': return f.t < 0.18 ? [...A, 3] : [...B, 0];
     case 'dash': return [...A, 2];
     case 'cast': return G ? [...G, f.t < 0.12 ? 2 : 3] : [...A, 2];
+    case 'supreme': return G ? [...G, f.t < SUP_HIT ? 2 : 3] : [...A, 2];
     case 'power': {
       const P = POWER_BY_ID[id], k = f.t / P.dur;
       if (!IMG.mov[id]) return [...A, 2];
@@ -1847,7 +1850,7 @@ function disguised(e) {
 
 // ---------------------------------------------------------------- dano
 function playerDmg(base) { return base * (hasMark('sucata') ? 1.2 : 1) * (hasRes('selva') ? 1.3 : 1); }
-function damage(target, amount, from, { kb = 60, knockdown = false, stun = 0.28, heavy = false, echo = false, special = false, launch = 0 } = {}) {
+function damage(target, amount, from, { kb = 60, knockdown = false, stun = 0.28, heavy = false, echo = false, special = false, launch = 0, unblockable = false } = {}) {
   if (!target.alive) return false;
   const g = game;
   if (target.isPlayer && target.state === 'dodge') {
@@ -1866,7 +1869,7 @@ function damage(target, amount, from, { kb = 60, knockdown = false, stun = 0.28,
   if (target.invul > 0) return false;
   if (target.chefe && target.state === 'bphase') return false;
   // inimigo de guarda: bloqueia o primeiro golpe de frente e revida
-  if (target.creature && target.guardUp && from && from.isPlayer && !echo && target.state !== 'windup' && target.state !== 'attack') {
+  if (target.creature && target.guardUp && from && from.isPlayer && !echo && !unblockable && target.state !== 'windup' && target.state !== 'attack') {
     const front = (Math.sign(from.x - target.x) || target.facing) === target.facing;
     if (front) {
       target.guardUp = false; target.guardT = 3; SFX.guard(); g.hitstop = 0.05;
@@ -2497,6 +2500,36 @@ function useSpecial(f, isEnemy) {
     }
   }
 }
+// ---- golpe supremo: gasta a fúria cheia, carrega meio segundo invulnerável e explode em volta
+const SUP_HIT = 0.5, SUP_END = 0.9, SUP_R = 250, SUP_MUL = 3.2;
+const supremeReady = () => { const g = game; return !!g && !g.spirit && g.fury >= furyMax() - 0.01; };
+function startSupreme(p) {
+  const g = game;
+  g.fury = 0; p.state = 'supreme'; p.t = 0; p.supDone = false; p.invul = Math.max(p.invul, SUP_END + 0.2);
+  SFX.special(); rumble(120, 0.5);
+  popup(p.x, p.y - 160, 'GOLPE SUPREMO', '#ffd25d', 22);
+}
+function updateSupreme(p, dt) {
+  const g = game, col = FACTIONS[p.faction].cor;
+  if (!p.supDone) {
+    // partículas sugadas para o corpo durante a carga
+    for (let i = 0; i < 3; i++) { const a = rand(0, Math.PI * 2), d = rand(90, 170); particles.push({ x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d * 0.45, z: rand(20, 110), vx: -Math.cos(a) * d * 2.4, vy: -Math.sin(a) * d * 1.1, vz: 0, g: 0, life: 0.4, max: 0.4, col: i ? col : '#ffd25d', size: 3 }); }
+    g.shake = Math.max(g.shake, 2);
+  }
+  if (!p.supDone && p.t >= SUP_HIT) {
+    p.supDone = true;
+    const dmg = playerDmg(p.cls.dano) * SUP_MUL;
+    ring(p.x, p.y, '#ffd25d', SUP_R, 0.55); ring(p.x, p.y, col, SUP_R * 0.7, 0.45); ring(p.x, p.y, '#ffffff', SUP_R * 0.4, 0.3);
+    burst(p.x, p.y, 60, '#ffd25d', 40, 360, 4, 0.7); burst(p.x, p.y, 60, col, 30, 260, 3, 0.6);
+    for (const e of g.enemies) {
+      if (!e.alive || disguised(e)) continue;
+      if (Math.hypot(e.x - p.x, (e.y - p.y) * 1.8) < SUP_R) damage(e, dmg, p, { kb: 340, knockdown: true, heavy: true, special: true, unblockable: true });
+    }
+    hitProps(p, SUP_R * 0.6);
+    SFX.heavy(); g.shake = 12; g.hitstop = 0.12; g.supFlash = 0.35; rumble(260, 1);
+  }
+  if (p.t >= SUP_END) p.state = 'idle';
+}
 function useEco() {
   const g = game, p = g.player, id = g.chain[0];
   if (!id) { popup(p.x, p.y - 130, 'nenhuma alma na corrente', '#bbb', 12); return; }
@@ -2553,6 +2586,7 @@ function updateStage(dt) {
   if (g.tipT <= 0 && g.tipQ.length) { const n = g.tipQ.shift(); g.tip = n.s; g.tipT = n.t; }
   if (g.bannerT > 0) g.bannerT -= dt;
   updateAmbient(dt, g.region.fx);
+  if (g.supFlash > 0) g.supFlash -= dt;
   if (g.hitstop > 0) { g.hitstop -= dt; updateParticles(dt * 0.3); return; }
   g.shake = Math.max(0, g.shake - dt * 30);
   if (pressed.pause) { scene = 'pause'; return; }
@@ -2748,6 +2782,7 @@ function updatePlayer(dt) {
     p.vz -= 1150 * dt; p.z += p.vz * dt;
     if (p.z <= 0) {
       p.z = 0; p.vz = 0; p.land = 0.12; SFX.land(); fx('poeira', p.x, p.y, 8, 0.35);
+      p.jumps = 0;
       if (p.state === 'jump' || p.state === 'airatk') p.state = 'idle';
       for (const o of g.mobjs) if (o.kind === 'marca' && !o.done && Math.abs(o.x - p.x) < 40 && Math.abs(o.y - p.y) < 22) activateObj(o);
     }
@@ -2762,7 +2797,13 @@ function updatePlayer(dt) {
       p.x += ax.x * spd * dt; p.y += ax.y * spd * 0.55 * dt;
       if (Math.abs(ax.x) > 0.1) p.facing = Math.sign(ax.x);
       if (!air) p.state = (Math.abs(ax.x) + Math.abs(ax.y) > 0.1) ? 'run' : 'idle';
-      if (pressed.jump && !air) { p.vz = 390 * (1 + talV('T32') / 100); p.z = 1; p.state = 'jump'; SFX.jump(); }
+      if (pressed.jump && !air) { p.vz = 390 * (1 + talV('T32') / 100); p.z = 1; p.state = 'jump'; p.jumps = 1; SFX.jump(); }
+      else if (pressed.jump && air && (p.jumps || 1) < 2) {
+        // pulo duplo: um novo impulso no ar, com anel de vento
+        p.vz = Math.max(p.vz, 0) * 0.25 + 360 * (1 + talV('T32') / 100); p.jumps = 2; p.state = 'jump'; SFX.jump();
+        ring(p.x, p.y, 'rgba(200,235,255,0.9)', 46, 0.25); burst(p.x, p.y, p.z, '#dff4ff', 8, 120, 2, 0.3);
+      }
+      if (pressed.supreme) { if (supremeReady()) { startSupreme(p); break; } else popup(p.x, p.y - 130, `Supremo: fúria ${Math.floor(g.fury)}/${furyMax()}`, '#bbb', 12); }
       if (pressed.attack && p.cool <= 0 && !nearChest) {
         if (air) { p.state = 'airatk'; p.t = 0; p.hitDone = false; SFX.swing(); }
         else if (g.counterT > 0) startClip(p, 'contra');
@@ -2834,6 +2875,7 @@ function updatePlayer(dt) {
       break;
     }
     case 'cast': if (p.t > 0.3) p.state = 'idle'; break;
+    case 'supreme': updateSupreme(p, dt); break;
     case 'hurt': p.stun -= dt; if (p.stun <= 0) p.state = (keys.guard ? 'guard' : 'idle'); p.guardT = 1; break;
     case 'down':
       if (p.z <= 0 && p.t > Math.max(0.7, clipDur('queda', heroSpeed(p)))) { p.state = 'idle'; p.invul = Math.max(p.invul, 0.25 + talV('T19') / 1000); }
@@ -3589,6 +3631,7 @@ function drawPickup(it) {
 
 function drawStageHUD() {
   const g = game, p = g.player;
+  if (g.supFlash > 0) { ctx.fillStyle = `rgba(255,236,190,${Math.min(0.55, g.supFlash * 1.6)})`; ctx.fillRect(0, 0, W, H); }
   roundRect(10, 10, 300, 74, 10, 'rgba(10,6,24,0.72)', 'rgba(185,167,255,0.35)');
   if (g.spirit) {
     text('ESPÍRITO', 22, 34, { size: 16, color: '#d8ccff' });
@@ -3611,6 +3654,14 @@ function drawStageHUD() {
       const cost = hasRes('sobrecarga') ? 30 : 50;
       bar(82, 58, 216, 6, g.fury / 100, g.fury >= cost ? '#ffd25d' : '#8a7340');
       text(g.fury >= cost ? `ESPECIAL PRONTO: ${F.esp}` : `Fúria · ${F.esp}`, 82, 77, { size: 10, color: g.fury >= cost ? '#ffd25d' : '#aaa', weight: 700 });
+    }
+  }
+  if (!g.spirit) {
+    const rdy = supremeReady(), fm = furyMax();
+    bar(82, 66, 216, 3, Math.min(1, g.fury / fm), rdy ? ((Math.floor(g.t * 6) % 2) ? '#ff8a3d' : '#ffd25d') : '#7a4a2a');
+    if (rdy) {
+      roundRect(80, 68, 220, 14, 4, 'rgba(10,6,24,0.95)');
+      text(`SUPREMO PRONTO · ${usingTouch ? 'botão SUPREMO' : usingPad ? 'RT' : 'tecla T'}`, 82, 79, { size: 10, color: (Math.floor(g.t * 4) % 2) ? '#ffb35d' : '#ffe08a', weight: 800 });
     }
   }
   // corrente de almas
@@ -3708,7 +3759,7 @@ function drawStageHUD() {
   }
   drawBeltHud();
   if (usingTouch) drawTouchControls();
-  else if (g.t < 8) text('Mover: setas/WASD · Soco: J · Pulo: K · Especial: L · Defesa: I ou Shift (com direção = esquiva) · Possuir: E · Eco: U · Pausa: Esc', W / 2, H - 8, { size: 11, align: 'center', color: '#ddd', weight: 600 });
+  else if (g.t < 8) text('Mover: setas/WASD · Soco: J · Pulo: K (2x = duplo) · Especial: L · Supremo: T · Defesa: I/Shift · Possuir: E · Eco: U · Pausa: Esc', W / 2, H - 8, { size: 11, align: 'center', color: '#ddd', weight: 600 });
 }
 const BUFF_NOME = { atk: 'Dano', def: 'Defesa', vel: 'Velocidade', crit: 'Crítico', regen: 'Regeneração', invul: 'Invulnerável', ima: 'Ímã' };
 function drawBeltHud() {
@@ -3740,7 +3791,8 @@ function drawTouchControls() {
   for (const b of touchButtons()) {
     const down = Object.values(touch.buttons).includes(b.k);
     const pw = hasPower(g.player.heroId);
-    const disabled = (b.k === 'special' && (pw ? g.powerCd > 0 : g.fury < cost)) || (b.k === 'possess' && !g.canPossess) || (b.k === 'eco' && (!g.chain.length || g.ecoCd > 0));
+    const disabled = (b.k === 'special' && (pw ? g.powerCd > 0 : g.fury < cost)) || (b.k === 'possess' && !g.canPossess) || (b.k === 'eco' && (!g.chain.length || g.ecoCd > 0)) || (b.k === 'supreme' && !supremeReady());
+    if (b.k === 'supreme' && !disabled) { ctx.globalAlpha = 0.35 + 0.25 * Math.sin(g.t * 8); ctx.fillStyle = '#ffd25d'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 7, 0, Math.PI * 2); ctx.fill(); }
     ctx.globalAlpha = disabled ? prefs.touchAlpha * 0.5 : (down ? 0.95 : prefs.touchAlpha);
     ctx.fillStyle = b.col; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2; ctx.stroke();

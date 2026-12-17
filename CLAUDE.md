@@ -48,6 +48,11 @@ ficam com você (Corrente de Almas) e mudam o que você pode fazer.
 - `rumble(ms, força)` respeita `prefs.vib`. Tremor de tela respeita `prefs.shake`. Botões de toque escalam com `prefs.touchSize`.
 - Campo novo de save: `playT`, `lastPlayed`. Campo novo de save precisa entrar em `DEFAULT_SAVE` (senão `cleanSave` descarta).
 
+## Pulo duplo e Supremo (v5.4)
+- Pulo duplo: `p.jumps` (1 no chão, 2 no ar), zerado no pouso em `updatePlayer`.
+- Supremo: `SUP_HIT`, `SUP_END`, `SUP_R`, `SUP_MUL`, `supremeReady()`, `startSupreme()`, `updateSupreme()` antes de `useEco()`;
+  estado do jogador `'supreme'`; ação `supreme` (KeyT, KeyG, botões 7/10/11 do controle, botão de toque). `damage(..., { unblockable })`.
+
 ## Limitação de ferramentas
 Esta sessão não tem ferramenta de geração de imagem. Toda arte nova foi feita por recolorização de assets existentes ou
 desenhada por código (pixel art 24×24). Os ícones desenhados por código são **provisórios**. Prompts para a arte final em

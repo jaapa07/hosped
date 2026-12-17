@@ -17,8 +17,13 @@ SHOTS=/tmp/ node tests/t7-equipamentos.js
 | t6 (v4) | criaturas das 8 regiões, clipes de combo | sem erros |
 | t2, t3 (antigos) | fluxo de fases, chefe, missões, defesa | sem erros |
 
+## v5.4 — Pulo duplo e Golpe Supremo
+`tests/t12-pulo-supremo.js`: 11/11 OK, sem erros. Pulo simples (64 px) e duplo (122 px), sem terceiro pulo, contador zera ao pousar;
+Supremo bloqueado sem fúria cheia, gasta a fúria, deixa invulnerável, acerta os 3 inimigos em volta (35 de dano cada, contra 7 do
+especial Rugido do Tigre), tecla T, botão SUPREMO no toque (Pixel 7 emulado). Regressões: t7 21/21, t8 13/13 por aparelho, t9 17/17, t10 24/24.
+
 ## v5.3 — Pacote 16
-`tests/t10-pacote16.js`: 25/25 OK, sem erros. Cobre:
+`tests/t10-pacote16.js`: 24/24 OK, sem erros. Cobre:
 - save v1 antigo migrado para o Espaço 1, com o som desligado levado às preferências; título com o espaço em uso;
 - tela de espaços; novo jogo no Espaço 2 sem tocar no 1; troca de espaço ida e volta;
 - exportar e ler o código; códigos inválidos recusados; campos estranhos (`__proto__`) e tipos errados descartados;
