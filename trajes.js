@@ -2,7 +2,7 @@
 // A arte do ícone é recortada pela silhueta do quadro e recebe a sombra do desenho original por cima. As regiões saem dos pontos de encaixe de mount81 (cabeça, tronco, mão e pés).
 // Carregado antes de game.js; só é chamado durante o desenho.
 'use strict';
-const TRAJE_SLOTS = ['elmo', 'armadura', 'luvas', 'botas'];
+const TRAJE_SLOTS = ['armadura', 'luvas', 'botas'];
 const trajeCache = new Map();  // quadro + peças -> canvas
 const TRAJE_MAX = 260;
 
@@ -22,11 +22,11 @@ function trajeBoxOf(im, key, half) {
   trajeBox.set(k, box); return box;
 }
 
-function trajePieces() {
+function trajePieces(body) {
   if (typeof home8 === 'function' && home8().hide) return null;
   const out = {}; let sig = '';
   for (const s of TRAJE_SLOTS) {
-    const it = typeof skin8 === 'function' ? skin8(s) : equippedItem(s); if (!it) continue;
+    const it = typeof skin8 === 'function' ? skin8(s,body) : equippedItem(s); if (!it) continue;
     const G = GEAR_BY_ID[it.id]; if (!G) continue;
     const k = iconKey(G), im = IMG.eq[k]; if (!im || !im.complete || !im.width) continue;
     out[s] = { im, k }; sig += s[0] + k + ';';
@@ -37,8 +37,8 @@ function trajePieces() {
 // Desenha o quadro com as peças vestidas. Devolve [canvas, chave] ou null (sem peças, sem encaixe ou imagem não pronta).
 function trajeFrame(img, key, fr, fw, ax, ay, cols, a) {
   if (!img || !a || !img.complete) return null;
-  const P = trajePieces(); if (!P) return null;
-  const ck = key + '#' + fr + '#' + P.sig;
+  const P = trajePieces(+key.slice(1)); if (!P && (home8().hide||!skin8('elmo',+key.slice(1)))&&!visual94(+key.slice(1))) return null;
+  const helm=!home8().hide&&skin8('elmo',+key.slice(1));const ck=key+'#'+fr+'#'+(P?.sig||'')+'#'+(helm?.id||'')+nivel88(helm)+'-'+Number(visual94(+key.slice(1)));
   let c = trajeCache.get(ck);
   if (c) { trajeCache.delete(ck); trajeCache.set(ck, c); return [c, ck]; }
   const sx = cols ? (fr % cols) * fw : fr * fw, sy = cols ? Math.floor(fr / cols) * fw : 0;
@@ -58,8 +58,8 @@ function trajeFrame(img, key, fr, fw, ax, ay, cols, a) {
   const bx = X(A.chest), gx = X(A.hand), gy = Y(A.wrist), ext = u[8];
   const rH = Hp * .14, feet = Math.max(ly, ry);
   // hy marca o alto da cabeça (gerado pela silhueta); o pescoço fica cerca de dois raios abaixo
-  const neck = hy + rH * 2.05, waist = by + (feet - by) * .18, tw = u[7] * k / B * .5;
-  const O = P.out, regions = [];
+  const neck = Math.min(by-5,hy + rH * 2.05), waist = by + (feet - by) * .18, tw = u[7] * k / B * .5;
+  const O = P?.out||{}, regions = [];
   const piece = (slot, half, x, y, w, h, path) => {
     const o = O[slot]; if (!o) return; const bx0 = trajeBoxOf(o.im, o.k, half); if (!bx0) return;
     regions.push(path);
@@ -83,29 +83,29 @@ function trajeFrame(img, key, fr, fw, ax, ay, cols, a) {
     for (const r of regions) { g.save(); r(g); g.clip(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = .55; g.drawImage(sh, 0, 0); g.restore(); }
     g.globalCompositeOperation = 'destination-in'; g.drawImage(img, sx, sy, fw, fw, 0, 0, fw, fw); g.globalCompositeOperation = 'source-over';
   }
-  // elmo: procura a cabeça no próprio desenho (topo e centro dos pixels perto do ponto de encaixe), porque em alguns
-  // corpos e poses o ponto de encaixe fica acima ou atrás da cabeça real. Largura, deslocamento lateral e avanço em
-  // movimento vêm de capacete81 (pacote Equipamentos-20); a base da peça fica na testa, sem cobrir o rosto.
-  const e = O.elmo, eb = e && trajeBoxOf(e.im, e.k);
-  if (eb) {
-    const moving = key[0] !== 'h' || (fr >= 1 && fr <= 6);
-    const [cx, cy, w] = capacete81({ heroId: id, state: moving ? 'run' : 'idle' }, a[0], a[1], k);
-    let top = hy, mid = X(cx);
-    try {
-      const al = gs.getImageData(0, 0, fw, fw).data, x0 = Math.max(0, Math.round(mid - rH * 1.7)), x1 = Math.min(fw - 1, Math.round(mid + rH * 1.7));
-      const y0 = Math.max(0, Math.round(hy - rH * 1.2)), y1 = Math.min(fw - 1, Math.round(hy + rH * 1.6));
-      let found = -1;
-      for (let y = y0; y <= y1 && found < 0; y++) { let n = 0; for (let x = x0; x <= x1; x++) if (al[(y * fw + x) * 4 + 3] > 120) n++; if (n >= 3) found = y; }
-      if (found >= 0) {
-        let sx2 = 0, n = 0;
-        for (let y = found; y < Math.min(fw, found + rH * 1.5); y++) for (let x = x0; x <= x1; x++) if (al[(y * fw + x) * 4 + 3] > 120) { sx2 += x; n++; }
-        top = found; if (n) mid = sx2 / n;
-      }
-    } catch (err) { /* sem leitura de pixels: usa o ponto de encaixe */ }
-    const W2 = w * k / B * .92, H2 = Math.min(W2 * eb[3] / eb[2], rH * 2.1);
-    g.drawImage(e.im, eb[0], eb[1], eb[2], eb[3], mid - W2 / 2, top + rH * .95 + (cy - a[1]) / B * .5 - H2, W2, H2);
-  }
+  if(helm)casco88(g,id,a,key,fr);
+  if(visual94(id))tingir93(g,id,fw);
   trajeCache.set(ck, c);
   if (trajeCache.size > TRAJE_MAX) trajeCache.delete(trajeCache.keys().next().value);
   return [c, ck];
+}
+// Encosta a borda do elmo na testa. Cache por pose, independente da cor do traje.
+const seated87=new Map();
+function seatHead87(r,p,cx,cy){
+ if(!r.key||!r.a)return [cx,cy];
+ const key=r.key+'#'+r.fr;
+ if(seated87.has(key))return seated87.get(key);
+ const img=({h:IMG.hero,c:IMG.cmb,g:IMG.gol,a:IMG.atk,v:IMG.mov})[r.key[0]]?.[p.heroId];
+ if(!img?.naturalWidth)return [cx,cy];
+ const c=document.createElement('canvas');c.width=17;c.height=51;
+ const g=c.getContext('2d');
+ const sx=Math.round(r.fr*192+96+cx/.6)-8,sy=Math.round(187+cy/.6)-17;
+ g.drawImage(img,sx,sy,17,51,0,0,17,51);
+ let data;try{data=g.getImageData(0,0,17,51).data}catch{return [cx,cy]}
+ const tops=[];
+ for(let x=0;x<17;x++)for(let y=0;y<49;y++)if(data[4*(17*y+x)+3]>142&&data[4*(17*y+x+17)+3]>142){tops.push(y);break}
+ tops.sort((a,b)=>a-b);
+ const top=tops.length?cy+(tops[tops.length>>1]-17)*.6:cy;
+ const result=[cx,clamp(top+4.3,cy-2,cy+10)];
+ seated87.set(key,result);return result;
 }

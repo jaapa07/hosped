@@ -3,6 +3,7 @@ const { chromium, devices } = require('playwright');
 const PORT = process.argv[2] || '8765', OUT = process.env.SHOTS || '/tmp/';
 const SCREENS = [
   ['titulo', `scene='title'`],
+  ["legado","scene='records'"],["lendas","open8(5)"],["jornadas","open7(6)"],
   ['espacos', `drawSlots&&(scene='slots')`],
   ['ajustes', `scene='settings'`],
   ['controles', `scene='controls'`],

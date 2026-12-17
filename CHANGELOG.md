@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v9.9.1 — Base 9.9 + passo um pouco mais rápido
+- Projeto atualizado para a entrega 9.9 (Jogo + Recursos). Novidades da 8.7 à 9.9 estão em V8.7.md, V9.3.md, V9.4.md,
+  V9.9.md e QA-9.9.md.
+- O jogador anda 8% mais rápido (`PLAYER_WALK = 1.08` em game.js). Inimigos, golpes, esquiva e pulo não mudaram.
+
 ## v8.6 — Menus organizados
 - Todo menu secundário tem o mesmo botão de voltar, no mesmo lugar (canto superior direito), dizendo para onde vai:
   "← Início", "← Mapa", "← Ajustes", "← Pausa", "← Mochila".

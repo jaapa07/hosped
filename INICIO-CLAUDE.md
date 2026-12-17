@@ -1,3 +1,9 @@
+**Versão atual 9.9. Comece por V9.9.md e QA-9.9.md. As notas seguintes são históricas.**
+
+**Versão atual 9.3. Leia [V9.3.md](V9.3.md) antes das notas históricas.**
+
+**Versão 8.7. Leia primeiro [V8.7.md](V8.7.md). As notas abaixo são históricas.**
+
 # HOSPEDEIRO 8.6 · Continuidade
 
 **8.6:** navegação padronizada. Use `backButton(dest, go)` (antes de `function button(`) em toda tela nova: desenha

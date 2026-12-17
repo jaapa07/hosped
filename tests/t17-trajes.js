@@ -1,4 +1,4 @@
-// v8.5: equipamentos só dão atributos (VISUAL_EQUIP=false); o módulo trajes.js continua funcionando se for religado. Uso: python3 -m http.server 8765 &  node tests/t17-trajes.js
+// 8.7 — Traje recortado e elmo externo.
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 896, height: 504 } });
@@ -38,7 +38,7 @@ const { chromium } = require('playwright');
     return { none, slots: P && Object.keys(P.out), n, bad: bad.slice(0, 5), nbad: bad.length, changed, leak, cached, hidden };
   });
   ok('sem peças, nada é pintado', r.none === null);
-  ok('elmo, armadura, luvas e botas entram', JSON.stringify(r.slots) === '["elmo","armadura","luvas","botas"]', JSON.stringify(r.slots));
+  ok('armadura, luvas e botas entram', JSON.stringify(r.slots) === '["armadura","luvas","botas"]', JSON.stringify(r.slots));
   ok('todos os registros de encaixe montam quadro', r.n >= 680 && r.nbad === 0, r.n + ' registros, falhas ' + r.nbad + ' ' + r.bad.join(','));
   ok('armadura cobre o peito', r.changed > 60, r.changed + ' de 169 pixels');
   ok('nada vaza fora da silhueta abaixo do pescoço', r.leak === 0, String(r.leak));
@@ -55,8 +55,8 @@ const { chromium } = require('playwright');
     CanvasRenderingContext2D.prototype.drawImage = di;
     return { VISUAL_EQUIP, inStage, page: page8, tab: uiButtons.some(b => b.label === 'Visuais'), dano: gear().st.atk };
   });
-  ok('equipamento não é desenhado no personagem durante a fase', !v.VISUAL_EQUIP && v.inStage === 0, JSON.stringify(v));
-  ok('aba Visuais some do Santuário', !v.tab && v.page !== 2);
+  ok('equipamento é desenhado no personagem durante a fase', v.VISUAL_EQUIP && v.inStage > 0, JSON.stringify(v));
+  ok('aba Visuais aparece no Santuário', v.tab && v.page === 2);
   ok('equipamento continua dando atributos', v.dano > 0, 'dano +' + v.dano);
   ok('sem erros de página', !err.length, JSON.stringify(err));
   await b.close();

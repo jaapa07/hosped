@@ -1,3 +1,11 @@
+**Versão atual 9.9. Comece por V9.9.md e QA-9.9.md. As notas seguintes são históricas.**
+
+**Atualização 9.4. Leia V9.4.md antes das notas anteriores.**
+
+**Versão atual 9.3. Leia [V9.3.md](V9.3.md) antes das notas históricas.**
+
+**Versão 8.7. Leia primeiro [V8.7.md](V8.7.md). As notas abaixo são históricas.**
+
 # CLAUDE.md — estado real do projeto HOSPEDEIRO
  
 **Versão 8.1** — Comece por INICIO-CLAUDE.md. As instruções e notas abaixo são históricas.
