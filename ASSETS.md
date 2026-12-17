@@ -25,3 +25,7 @@ Tudo listado aqui existe em `assets/`. Origem: pacotes enviados pelo usuário (0
 
 ## Não existe ainda
 Nenhum asset dos Pacotes 14–22 foi produzido: cenários novos, clima, molduras de interface, retratos emocionais, cinemáticas, sprites do chefe final, animações novas. Ver PENDENCIAS.md.
+
+## Pacote 15 (v5.5)
+Nenhuma imagem nova. Clima, luz e efeitos de combate são desenhados por código em `clima.js`.
+Texturas opcionais para trocar o desenho por código estão listadas em PENDENCIAS.md.

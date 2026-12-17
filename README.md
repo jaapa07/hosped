@@ -81,6 +81,10 @@ Para jogar, abra `index.html` por um servidor local (por exemplo `python3 -m htt
 Nos menus com controle: direcional escolhe, A confirma, B volta. Ajustes permitem mudar volume, vibração, tremor de tela e
 tamanho e opacidade dos botões de toque.
 
+## Clima e dia/noite
+- Cada dimensão tem clima próprio e o dia passa enquanto você joga (manhã, tarde, pôr do sol, noite).
+- Ajustes → Ambiente: "Clima e efeitos" (Completo, Leve, Desligado) e "Dia e noite".
+
 ## Progresso
 - 3 espaços de save (título → Espaços). O progresso fica no navegador do aparelho.
 - Exportar gera um arquivo e copia um código `HOSP1:…`; importe em outro aparelho por arquivo ou "Colar código".
@@ -89,6 +93,7 @@ tamanho e opacidade dos botões de toque.
 
 - `index.html`: página e escala da tela.
 - `game.js`: o jogo inteiro (Canvas 2D, sem dependências).
+- `clima.js`: clima, dia e noite e efeitos de combate, desenhados por código.
 - `assets/`: tudo convertido para WebP ou MP3.
   - `herois/` (parado, corrida e pulo) e `ataque/` (preparo, soco e recuperação), quadros de 192 px.
   - `lacaios/`, `efeitos/`, `mundo/` (itens, objetos, NPCs, interface e decoração em grade).

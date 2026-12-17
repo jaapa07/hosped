@@ -31,7 +31,8 @@ ficam com você (Corrente de Almas) e mudam o que você pode fazer.
 | 01–12 | Integrados (v1–v4). |
 | 13 Equipamentos | **Completo (v5–v5.2)**: 80 peças de conjunto + 24 armas avulsas, 7 raridades, bônus 2/4/8, 10 elementos, 6 traços, inventário, forja, +10, venda, desmontagem, 16 materiais, 20 consumíveis (cinto R/F), 12 cristais (engaste), 12 relíquias (3 espaços), loja, nível 1–50. |
 | 16 Interface | **v5.3**: 3 espaços de save, exportar/importar (arquivo e código `HOSP1:`), controle de videogame, ajustes ampliados, tela de controles. Falta: molduras premium (arte). |
-| 14, 15, 17–22 | Não iniciados no código. Arte depende de geração de imagem (ver PENDENCIAS.md). |
+| 15 Clima/VFX | **v5.5**: 24 climas por código, clima por dimensão, dia e noite, 16 efeitos de combate (`clima.js`). |
+| 14, 17–22 | Não iniciados no código. Arte depende de geração de imagem (ver PENDENCIAS.md). |
 
 ## Celular (v5.1)
 - `resize()` ajusta `cv.width` à resolução do aparelho (até 2x, máx. 2560 px) e `renderScale`; o laço aplica
@@ -53,6 +54,17 @@ ficam com você (Corrente de Almas) e mudam o que você pode fazer.
 - Supremo: `SUP_HIT`, `SUP_END`, `SUP_R`, `SUP_MUL`, `supremeReady()`, `startSupreme()`, `updateSupreme()` antes de `useEco()`;
   estado do jogador `'supreme'`; ação `supreme` (KeyT, KeyG, botões 7/10/11 do controle, botão de toque). `damage(..., { unblockable })`.
 
+## Pacote 15 (v5.5): onde está
+- `clima.js`, carregado ANTES de `game.js` (só definições; nada no topo usa W, H, ctx, game ou prefs).
+- `WX_REGION`: clima por dimensão (grade, sempre, opcoes, fase, e pontos do cenário em coordenadas da imagem 1536×504:
+  quedas, mar, fogo, chão). `wxBgEach`/`wxBgWorld` tratam o cenário que alterna normal e espelhado.
+- Ordem de desenho em `drawStage`: cenário → `wxDrawBack` → `vfxDraw(true)` (rastros) → personagens → partículas →
+  `vfxDraw(false)` → `wxDrawFront` → (fim do tremor) `wxDrawGrade` (tinta do horário) → `wxDrawLights` → HUD.
+- Reservas fixas `WXP` e `VFXP` (`pget`, `pstep`); nunca crie objetos por partícula. `wxCap()` define o teto.
+- Hora: `save.dayT` (0–1), `DAY_CYCLE`, `dayPhase()`, `dayGrade()`. Preferências `prefs.wx` (0/1/2) e `prefs.day`.
+- Efeitos de combate: `vfxHit`, `vfxShock`, `vfxExplosion`, `vfxHeal`, `vfxLevelUp`, `vfxTeleport`, `vfxAbsorb`, `vfxArmorBreak`;
+  estados lidos de `f.frozen`, `f.burn`, `f.poison`, `f.shockT`, `game.dome`, `game.buffs.invul`.
+
 ## Limitação de ferramentas
 Esta sessão não tem ferramenta de geração de imagem. Toda arte nova foi feita por recolorização de assets existentes ou
 desenhada por código (pixel art 24×24). Os ícones desenhados por código são **provisórios**. Prompts para a arte final em
@@ -72,5 +84,5 @@ desenhada por código (pixel art 24×24). Os ícones desenhados por código são
 - Save: `cons`, `crys`, `relics`, `relEq`, `belt`, `kos`, `gift13b`; peças guardam o cristal em `it.k`.
 
 ## Próxima tarefa
-Pacote 15 (clima e dia/noite por código), depois Etapa 5 (consciência, afinidade, corrupção).
+Etapa 5 (consciência das almas, afinidade, corrupção) e Etapa 8 (bestiário, conquistas, arena).
 Pacote 14 (cenários) depende de arte.

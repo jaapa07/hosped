@@ -13,7 +13,7 @@ Prompts detalhados para a arte que falta: `docs/PROMPTS_ARTE.md`.
 | Pacote | Viável só com código | Depende de arte |
 |---|---|---|
 | 14 Cenários | rolagem em 6 camadas (motor) | 16 cenas × 6 camadas |
-| 15 Clima/VFX | chuva, neve, neblina, ciclo dia e noite por filtros e partículas | texturas de clima opcionais |
+| 15 Clima/VFX | **feito na v5.5**: 24 climas, dia e noite, 16 efeitos de combate | texturas opcionais (gotas, flocos, chamas em quadros) para substituir o desenho por código |
 | 16 Interface | **feito na v5.3**: 3 slots, exportar/importar, controle, ajustes | molduras premium de painel e botão (prompt em docs/PROMPTS_ARTE.md) |
 | 17 História | sistema de diálogos e cinemáticas com imagens existentes | 160 retratos emocionais, quadros de cinemática |
 | 18 Abismo | fase, padrões do chefe em 4 formas | sprites do Primeiro Hospedeiro |
@@ -33,6 +33,11 @@ Prompts detalhados para a arte que falta: `docs/PROMPTS_ARTE.md`.
 - [ ] Controle físico (Xbox, PlayStation, genérico): o mapeamento segue o padrão "standard" do navegador; testado só com controle simulado.
 - [ ] Exportar no celular real (folha de compartilhar) e importar arquivo no iPhone.
 - [ ] Controles sem o mapeamento padrão podem ter botões trocados; uma tela de remapear resolveria.
+
+## Pacote 15 — ajustes futuros
+- [ ] Desempenho real em celular com clima "Completo" (medido só no navegador do computador: até 1,9 ms por quadro com todas as camadas juntas).
+- [ ] Clima ainda é só visual (exceto o veneno do Laboratório). Efeitos de jogo (vento empurrando, chuva apagando fogo) ficaram de fora.
+- [ ] Som ambiente de chuva e vento; hoje só o trovão tem som.
 
 ## Achados da auditoria ainda abertos
 - Folhas H do Pacote 11 não são usadas (o jogo usa o atlas A).

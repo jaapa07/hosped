@@ -543,7 +543,7 @@ function needMet(n, souls) {
 // ================================================================ salvar
 const DEFAULT_SAVE = () => ({ cleared: [], known: [13], book: [], coins: 0, mute: false, former: [], missions: {}, powers: [], lastWin: null, talents: [], branches: [], memorias: [],
   inv: [], uid: 0, equip: {}, mats: {}, xp: 0, level: 1, gift13: false,
-  cons: {}, crys: {}, relics: [], relEq: [], belt: [null, null], kos: 0, gift13b: false, playT: 0, lastPlayed: 0 });
+  cons: {}, crys: {}, relics: [], relEq: [], belt: [null, null], kos: 0, gift13b: false, playT: 0, lastPlayed: 0, dayT: 0.05 });
 // estado da missão de memória de uma alma
 function mState(id) {
   if (!save.known.includes(id)) return 'oculta';
@@ -556,10 +556,11 @@ let save = DEFAULT_SAVE();
 // ================================================================ pacote 16: preferências, espaços de save, controle
 // preferências valem para o aparelho inteiro (não para um espaço)
 const PREFS_KEY = 'hospedeiro_prefs';
-const DEFAULT_PREFS = () => ({ slot: 1, music: 0.8, sfx: 1, mute: false, vib: true, shake: true, touchSize: 1, touchAlpha: 0.72 });
+const DEFAULT_PREFS = () => ({ slot: 1, music: 0.8, sfx: 1, mute: false, vib: true, shake: true, touchSize: 1, touchAlpha: 0.72, wx: 2, day: true });
 let prefs = DEFAULT_PREFS();
 try { const p = JSON.parse(localStorage.getItem(PREFS_KEY)); if (p && typeof p === 'object') for (const k of Object.keys(prefs)) if (typeof p[k] === typeof prefs[k]) prefs[k] = p[k]; } catch (e) {}
 if (![1, 2, 3].includes(prefs.slot)) prefs.slot = 1;
+if (![0, 1, 2].includes(prefs.wx)) prefs.wx = 2;
 function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {} }
 const slotKey = n => n === 1 ? 'hospedeiro_save_v1' : `hospedeiro_save_v1_s${n}`;
 // só aceita campos conhecidos e do tipo certo (protege contra save corrompido ou adulterado)
@@ -846,7 +847,8 @@ function gearProc(target, amount, from, finisher) {
       case 'impacto': if (!target.chefe) { target.vx = dir * 320; if (target.state === 'hurt') target.stun = Math.max(target.stun, 0.5); } break;
       case 'eletrico': {
         const o = g.enemies.filter(e => e !== target && e.alive && !disguised(e) && Math.abs(e.x - target.x) < 170).sort((a, b) => Math.abs(a.x - target.x) - Math.abs(b.x - target.x))[0];
-        if (o) { spawnBolt(target.x, target.y - 50, o.x, o.y - 50, E.cor); directHit(o, amount * 0.4, E.cor); }
+        target.shockT = 0.6;
+        if (o) { spawnBolt(target.x, target.y - 50, o.x, o.y - 50, E.cor); directHit(o, amount * 0.4, E.cor); o.shockT = 0.6; }
         break;
       }
       case 'fogo': target.burn = { t: 3, tick: 0.5, dmg: Math.max(1, amount * 0.15) }; break;
@@ -876,7 +878,7 @@ function gainXp(n) {
     gearCache = null; checkRelics();
     if (game && scene === 'stage' && !game.spirit) {
       const p = game.player, old = p.maxHp; p.maxHp = bodyMaxHp(p); p.hp += p.maxHp - old;
-      showBanner(`NÍVEL ${save.level}`, 1.6); ring(p.x, p.y, '#ffd25d', 160, 0.6); burst(p.x, p.y, 60, '#ffd25d', 24, 220, 3, 0.7); SFX.quest();
+      showBanner(`NÍVEL ${save.level}`, 1.6); ring(p.x, p.y, '#ffd25d', 160, 0.6); vfxLevelUp(p); burst(p.x, p.y, 60, '#ffd25d', 24, 220, 3, 0.7); SFX.quest();
     }
   }
 }
@@ -970,8 +972,8 @@ function useCons(slot) {
     case 'escudo': g.dome = Math.max(g.dome, Math.round(p.maxHp * C.v / 100)); break;
     case 'invul': p.invul = Math.max(p.invul || 0, C.v); B.invul = { t: C.v, v: 1 }; break;
     case 'bomba':
-      ring(p.x, p.y, '#ffb35d', 300, 0.5); g.shake = 10; SFX.brk();
-      for (const e of g.enemies) if (onScreen(e) && !e.isGhost) { burst(e.x, e.y, 50, '#ffb35d', 10, 200, 3, 0.5); directHit(e, (C.v + save.level * 4) * (e.chefe ? 0.5 : 1), '#ffb35d'); }
+      ring(p.x, p.y, '#ffb35d', 300, 0.5); g.shake = 10; SFX.brk(); vfxExplosion(p.x, p.y, 50, '#ffb35d', 1.3);
+      for (const e of g.enemies) if (onScreen(e) && !e.isGhost) { burst(e.x, e.y, 50, '#ffb35d', 10, 200, 3, 0.5); vfxExplosion(e.x, e.y, 50, '#ff8a3d', 0.6); directHit(e, (C.v + save.level * 4) * (e.chefe ? 0.5 : 1), '#ffb35d'); }
       break;
     case 'gelo':
       for (const e of g.enemies) if (onScreen(e)) { e.frozen = e.chefe ? C.v * 0.4 : C.v; fx('gelo', e.x, e.y, 60, 0.45); }
@@ -1687,9 +1689,11 @@ function startStage(regionI, heroId) {
   refreshSouls(true);
   for (const m of MISSIONS) if (m.r === region.i && mState(m.id) === 'ativa') spawnMissionObjects(m);
   particles = []; popups = []; ambient = []; fxs = []; dissolves = [];
+  wxInit(region);
   scene = 'stage'; sceneT = 0;
   setMusic(region.music);
   showBanner(region.nome, 2.2);
+  showTip(`${region.nome}: ${wxLabel()}`, 3);
   if (game.tutorial) showTip('Mova-se para a direita. Nocauteie inimigos e POSSUA os corpos caídos!', 6);
 }
 
@@ -1809,7 +1813,7 @@ function healPlayer(amount, col = '#8dff6a', silent = false) {
   const g = game, p = g.player; if (g.spirit || !p.alive) return 0;
   const h = Math.max(1, Math.round(amount * (1 + (talV('T27') + gear().st.heal) / 100)));
   p.hp = Math.min(p.maxHp, p.hp + h);
-  if (!silent) { popup(p.x, p.y - 140, '+' + h, col); fx('cura', p.x, p.y, 60, 0.45); }
+  if (!silent) { popup(p.x, p.y - 140, '+' + h, col); fx('cura', p.x, p.y, 60, 0.45); vfxHeal(p, col); }
   return h;
 }
 function spawnEnemy(kind, side) {
@@ -1873,7 +1877,7 @@ function damage(target, amount, from, { kb = 60, knockdown = false, stun = 0.28,
     const front = (Math.sign(from.x - target.x) || target.facing) === target.facing;
     if (front) {
       target.guardUp = false; target.guardT = 3; SFX.guard(); g.hitstop = 0.05;
-      popup(target.x, target.y - 120, 'BLOQUEIO', '#ffd25d', 14); fx('impacto', target.x + target.facing * 20, target.y, 60, 0.35);
+      popup(target.x, target.y - 120, 'BLOQUEIO · GUARDA QUEBRADA', '#ffd25d', 13); vfxArmorBreak(target.x + target.facing * 24, target.y, 60); fx('impacto', target.x + target.facing * 20, target.y, 60, 0.35);
       if (target.creature === 'E22') { target.vx = -target.facing * 260; target.cool = 0.5; target.state = 'idle'; }
       else { target.state = 'windup'; target.t = CREATURES[target.creature].aviso * 0.55; }
       return false;
@@ -1901,7 +1905,7 @@ function damage(target, amount, from, { kb = 60, knockdown = false, stun = 0.28,
       const finisher = from.state === 'attack' && (from.clip === 'final' || from.clip === 'contra');
       g.queued.push({ t: 0, fn: () => { if (target.alive) gearProc(target, amount * mul, from, finisher); } });
     }
-    if (Math.random() < Math.min(1, 0.04 + (talV('T07') + gear().st.crit + buffV('crit')) / 100)) { mul *= relic('R05') ? 1.95 : 1.5; heavy = true; popup(target.x, target.y - 165, 'CRÍTICO', '#ff5d5d', 13); }
+    if (Math.random() < Math.min(1, 0.04 + (talV('T07') + gear().st.crit + buffV('crit')) / 100)) { mul *= relic('R05') ? 1.95 : 1.5; heavy = true; target._crit = true; popup(target.x, target.y - 165, 'CRÍTICO!', '#ff5d5d', 18); }
     amount *= mul;
   }
   if (target.creature === 'E16' && !(target.cloudCd > 0)) { target.cloudCd = 2.5; addHazard('nuvem', target.x, target.y, 70, 0.15, 1.6, target); }
@@ -1964,10 +1968,13 @@ function damage(target, amount, from, { kb = 60, knockdown = false, stun = 0.28,
   g.hitstop = heavy ? 0.09 : 0.05; g.shake = Math.max(g.shake, heavy ? 7 : 3);
   const sc = target.scale / BASE_SCALE;
   fx('impacto', target.x - dir * 10, target.y, 70 * sc, heavy ? 0.55 : 0.4);
-  burst(target.x, target.y, 60 * sc, '#fff6c0', heavy ? 10 : 5, 220, 3, 0.3);
+  if (prefs.wx) vfxHit(target.x - dir * 10, target.y, 70 * sc, heavy, target._crit); else burst(target.x, target.y, 60 * sc, '#fff6c0', heavy ? 10 : 5, 220, 3, 0.3);
+  if (knockdown && heavy && kb >= 240) vfxShock(target.x, target.y, '#fff6c0', 80);
+  target._crit = false;
   popup(target.x + rand(-10, 10), target.y - 120 * sc, String(amount), target.isPlayer ? '#ff6b6b' : echo ? '#ff9b5d' : '#ffe76b', heavy ? 20 : 16);
   heavy ? SFX.heavy() : SFX.hit();
   if (target.isPlayer) {
+    if (from && !from.isPlayer && WX.def && WX.def.veneno && Math.random() < 0.2) { target.poison = { t: 3, tick: 0.5, dmg: Math.max(1, target.maxHp * 0.012) }; popup(target.x, target.y - 150, 'ENVENENADO', '#9dff6a', 13); }
     g.fury = Math.min(furyMax(), g.fury + 5); target.invul = 0.45; SFX.hurt(); g.dodgeStreak = 0; rumble(heavy ? 140 : 70, heavy ? 0.8 : 0.45);
     // proteções contra golpe fatal, nesta ordem; só a primeira disponível é gasta
     if (target.hp <= 0 && g.scarab > 0) {
@@ -2021,6 +2028,7 @@ function knockOut(f, dir, from) {
   if (from && from.isPlayer && g.streak >= 3 && tal('T08')) healPlayer(g.player.maxHp * talV('T08') / 100, '#ff9b5d');
   lootFrom(f); lootExtra(f);
   if (from && from.isPlayer) {
+    vfxAbsorb(f.x, f.y, f.minion ? 3 : 6, f.minion ? '#bfb2d8' : '#cfa8ff');
     save.kos = (save.kos || 0) + 1; if (save.kos === 300) checkRelics();
     const T = gear().trait; if (T && T[0] === 'colheita') g.fury = Math.min(furyMax(), g.fury + T[1]);
     if (relic('R07') && !g.spirit) healPlayer(g.player.maxHp * 0.03, '#ff4d6a', true);
@@ -2121,6 +2129,7 @@ function possess(e) {
   g.spirit = null; g.possessed++;
   if (!save.known.includes(e.heroId)) { save.known.push(e.heroId); persist(); popup(p.x, p.y - 150, 'NOVO CORPO NA COLEÇÃO!', '#b8ff6b', 15); }
   burst(p.x, p.y, 50, FACTIONS[p.faction].cor, 26, 260, 4, 0.7); ring(p.x, p.y, '#b36bff', 140, 0.5);
+  vfxTeleport(p.x, p.y, FACTIONS[p.faction].cor); p.poison = null;
   showBanner(`POSSUÍDO: ${p.hero.nome}`, 1.4);
   SFX.possess(); g.shake = 6; rumble(90, 0.5);
   gainMark(p.faction);
@@ -2527,6 +2536,7 @@ function updateSupreme(p, dt) {
     }
     hitProps(p, SUP_R * 0.6);
     SFX.heavy(); g.shake = 12; g.hitstop = 0.12; g.supFlash = 0.35; rumble(260, 1);
+    vfxExplosion(p.x, p.y, 60, col, 1.4); vfxShock(p.x, p.y, '#ffd25d', SUP_R);
   }
   if (p.t >= SUP_END) p.state = 'idle';
 }
@@ -2585,7 +2595,7 @@ function updateStage(dt) {
   if (g.tipT > 0) g.tipT -= dt;
   if (g.tipT <= 0 && g.tipQ.length) { const n = g.tipQ.shift(); g.tip = n.s; g.tipT = n.t; }
   if (g.bannerT > 0) g.bannerT -= dt;
-  updateAmbient(dt, g.region.fx);
+  wxUpdate(dt);
   if (g.supFlash > 0) g.supFlash -= dt;
   if (g.hitstop > 0) { g.hitstop -= dt; updateParticles(dt * 0.3); return; }
   g.shake = Math.max(0, g.shake - dt * 30);
@@ -2758,6 +2768,11 @@ function updatePlayer(dt) {
   p.ghostHp = lerp(p.ghostHp, p.hp, dt * 3);
   if (p.reborn > 0) p.reborn -= dt;
   if (p.state === 'dead') return;
+  if (p.poison) {
+    const ps = p.poison; ps.t -= dt; ps.tick -= dt;
+    if (ps.tick <= 0) { ps.tick = 0.5; const d = Math.min(Math.round(ps.dmg), Math.max(0, Math.ceil(p.hp) - 1)); if (d > 0) { p.hp -= d; popup(p.x + rand(-8, 8), p.y - 130, String(d), '#9dff6a', 12); } }
+    if (ps.t <= 0) p.poison = null;
+  }
   if (p.defT !== undefined) p.defT += dt;
   p.dodgeCd = (p.dodgeCd || 0) - dt;
   // Segundo fôlego: uma vez por arena
@@ -3416,6 +3431,7 @@ function drawStage() {
   const img = IMG.stage[r.i], flip = IMG.stageFlip[r.i], tw = img.width;
   const cam = Math.floor(g.camX), k0 = Math.floor(cam / tw);
   for (let k = k0; k <= k0 + 1; k++) ctx.drawImage(k % 2 === 0 ? img : flip, k * tw - cam, 0);
+  wxDrawBack();
 
   const vis = x => x - g.camX > -160 && x - g.camX < W + 160;
   for (const h of g.hazards) drawHazard(h);
@@ -3441,6 +3457,7 @@ function drawStage() {
   D.sort((a, b) => a.y - b.y);
   for (const e of g.enemies) shadow(e);
   if (!g.spirit && g.player.state !== 'dead') shadow(g.player);
+  vfxDraw(true);
   for (const d of D) d.d();
   if (g.spirit) drawSpirit();
 
@@ -3460,13 +3477,16 @@ function drawStage() {
     ctx.fillRect(Math.round(p.x - g.camX - p.size / 2), Math.round(p.y - p.z - p.size / 2), p.size, p.size);
   }
   ctx.globalAlpha = 1;
-  drawAmbient(r.fx);
+  vfxDraw(false);
+  wxDrawFront();
   for (const p of popups) {
     ctx.globalAlpha = clamp(p.life / p.max * 1.5, 0, 1); text(p.str, p.x - g.camX, p.y, { size: p.size, color: p.col, align: 'center' }); ctx.globalAlpha = 1;
   }
   if (g.guard.near && !g.spirit && g.bannerT <= 0) drawGuardBubble();
   if (tal('T33') && !g.spirit) drawCompass();
   ctx.restore();
+  wxDrawGrade();
+  wxDrawLights();
   drawStageHUD();
 }
 // Bússola (T33): aponta a próxima interação de missão a até 300 px
@@ -3524,6 +3544,7 @@ function drawFighter(f) {
     if (f.state === 'bphase') { tint = BOSS_COLOR[f.chefe.r]; tintA = 0.6 * (1 - f.t / 1.2); }
   }
   if (f.creature && f.guardUp && f.alive && f.state !== 'windup') { ctx.strokeStyle = 'rgba(255,220,120,0.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(sx + f.facing * 26 * sc / BASE_SCALE, sy - 50 * sc / BASE_SCALE, 10, 34 * sc / BASE_SCALE, 0, 0, Math.PI * 2); ctx.stroke(); }
+  if (f.poison) { tint = '#7dff6a'; tintA = 0.28 + 0.1 * Math.sin(g.t * 8); }
   if (f.frozen > 0) { tint = '#bff0ff'; tintA = 0.6; }
   const neutral = !f.isPlayer && f.alive && disguised(f);
   if (f.state === 'ko' && g.possessTarget === f) {
@@ -3700,6 +3721,7 @@ function drawStageHUD() {
   }
   drawAtlas('itens', 'moeda', W - 186, 56, 0.14);
   text(String(save.coins + g.coins), W - 174, 61, { size: 12, color: '#ffd25d' });
+  if (WX.region) text(wxLabel(), W - 60, 80, { size: 10, align: 'right', color: '#d8ccff', weight: 700 });
   let ix = W - 140;
   if (g.potions > 0) { drawAtlas('itens', 'pocao_vermelha', ix, 56, 0.14); text('x' + g.potions, ix + 10, 61, { size: 11 }); ix += 36; }
   if (g.pkg) { drawAtlas('itens', 'bolsa', ix, 56, 0.14); ix += 26; }
@@ -3901,6 +3923,9 @@ function drawSettings(dt) {
   label('Jogo', 320, 158);
   button(`Vibração: ${onoff(prefs.vib)}`, 320, 176, 240, 34, () => { prefs.vib = !prefs.vib; savePrefs(); rumble(80, 0.6); }, { style: 'ghost', size: 13 });
   button(`Tremor de tela: ${onoff(prefs.shake)}`, 320, 220, 240, 34, () => { prefs.shake = !prefs.shake; savePrefs(); }, { style: 'ghost', size: 13 });
+  label('Ambiente', 600, 280);
+  button(`Clima e efeitos: ${['Desligado', 'Leve', 'Completo'][prefs.wx]}`, 600, 296, 240, 34, () => { prefs.wx = (prefs.wx + 2) % 3; savePrefs(); }, { style: 'ghost', size: 13 });
+  button(`Dia e noite: ${prefs.day ? 'Ligado' : 'Desligado'}`, 600, 340, 240, 34, () => { prefs.day = !prefs.day; savePrefs(); }, { style: 'ghost', size: 13 });
   if (canFullscreen()) button(`Tela cheia: ${onoff(isFullscreen())}`, 320, 264, 240, 34, () => { isFullscreen() ? exitFullscreen() : enterFullscreen(); }, { style: 'ghost', size: 13, gesture: true });
   // toque
   label('Botões de toque', 600, 158);
@@ -3950,11 +3975,14 @@ function drawMap() {
   text('ARQUIPÉLAGO DAS DIMENSÕES', 18, 32, { size: 20, color: '#efe6ff', weight: 900 });
   text(`Corpos: ${save.known.length}/20 · Ilhas: ${save.cleared.length}/8 · Memórias: ${save.memorias.length}/8 · Ressonâncias: ${save.book.length}/${RESONANCES.length}`, 18, 52, { size: 12, color: '#c9b8ff', weight: 600 });
   drawAtlas('itens', 'moeda', 30, 70, 0.14); text(String(save.coins), 42, 75, { size: 12, color: '#ffd25d' });
+  { const ph = dayPhase(); text(`${ph.icon} ${ph.nome}${prefs.day ? '' : ' (fixo)'}`, 110, 75, { size: 12, color: '#ffe2a8', weight: 700 }); }
 
   const r = regionByI(selectedRegion), unl = isUnlocked(r);
   roundRect(12, H - 96, W - 24, 84, 12, 'rgba(10,6,24,0.88)', 'rgba(185,167,255,0.4)');
   ctx.drawImage(IMG.island[r.i], 22, H - 92, 76, 76);
   text(r.nome, 108, H - 70, { size: 18 });
+  if (WX_REGION[r.i]) { const nm = [...new Set(WX_REGION[r.i].opcoes.flatMap(o => o[1]).filter(l => WX_NOME[l]).map(l => WX_NOME[l]))].slice(0, 4).join(', ');
+    text(`Clima: ${nm || 'céu limpo'}`, 108 + ctx.measureText(r.nome).width + 14, H - 71, { size: 11, color: '#9fe6ff', weight: 700 }); }
   const RB = BOSS_BY_R[r.i];
   text(`Facções: ${r.pool.map(f => FACTIONS[f].nome).join(' + ')} · Elite: ${heroById(r.boss).nome} · Chefe: ${RB.nome}${save.memorias.includes(RB.id) ? ' ✔' : ''} · Perigo ${'★'.repeat(r.tier + 1)}`, 108, H - 50, { size: 12, color: '#ccc', weight: 600 });
   text(`Guardião (${r.npc.nome}) pede ${needText(r.npc.need)}`, 108, H - 32, { size: 12, color: '#cfc4ff', weight: 700 });

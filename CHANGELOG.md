@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## v5.5 — Pacote 15 (clima, dia e noite, efeitos de combate)
+Tudo desenhado por código, em `clima.js` (sem imagens novas).
+- 24 climas: garoa, chuva forte, tempestade, relâmpagos (com trovão), neve, nevasca, neblina, fumaça, fogo, brasas, cinzas, folhas, pétalas, vento, poeira, bolhas, goteiras, ondas, cachoeiras, reflexos no chão molhado, almas errantes, vaga-lumes, meteoros e aurora.
+- Clima próprio por dimensão, sorteado a cada entrada, com camadas que dependem da hora (aurora à noite no Reino Congelado, vaga-lumes no Santuário, neblina de manhã no porto). Cachoeiras, mar e braseiros já pintados nos cenários ganharam movimento.
+- Ciclo de dia e noite: manhã, tarde, pôr do sol e noite, com transição suave. Um dia dura 8 minutos de fase e a hora fica salva. À noite a tela escurece nas bordas e há uma luz em volta do personagem; as luzes (fogo, almas, vaga-lumes) continuam brilhando. Cenários com luz própria pintada recebem menos tinta. Chuva fecha o céu.
+- Mapa mostra a hora atual e o clima típico de cada dimensão; o HUD mostra hora e clima da fase.
+- 16 efeitos de combate: faíscas de impacto, rastro de movimento, ondas de choque, explosões, congelamento, envenenamento, queimadura, eletricidade, escudo, cura, invulnerabilidade, absorção espiritual, teletransporte, quebra de guarda, acerto crítico e subida de nível.
+- Veneno novo: inimigos do Laboratório Abandonado têm 20% de chance de envenenar (3 s, sem poder matar). Possuir outro corpo cura o veneno.
+- Partículas em duas reservas fixas (900 de clima, 420 de combate) com objetos reaproveitados; teto de 640/400 no computador e 320/200 no celular.
+- Ajustes: "Clima e efeitos" (Completo, Leve, Desligado) e "Dia e noite" (Ligado, Desligado).
+
 ## v5.4 — Pulo duplo e Golpe Supremo
 - Pulo duplo: aperte pulo de novo no ar para um segundo impulso (anel de vento). Sobe cerca do dobro do pulo simples. Volta ao pousar.
 - Golpe Supremo (tecla T ou G; controle RT, L3 ou R3; botão SUPREMO no toque): exige fúria cheia e gasta toda ela. Meio segundo de carga invulnerável, depois explosão em área (raio 250) com 3,2× o dano base do corpo, derrubando todos em volta. Não pode ser bloqueado por inimigos de guarda. Funciona com qualquer corpo, inclusive os que têm poder próprio.

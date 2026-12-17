@@ -17,6 +17,17 @@ SHOTS=/tmp/ node tests/t7-equipamentos.js
 | t6 (v4) | criaturas das 8 regiões, clipes de combo | sem erros |
 | t2, t3 (antigos) | fluxo de fases, chefe, missões, defesa | sem erros |
 
+## v5.5 — Pacote 15
+`tests/t13-clima.js`: 28/28 OK, sem erros. Cobre:
+- 8 dimensões × 4 horas com camadas e rótulo; aurora e vaga-lumes à noite; os 24 climas usados em alguma dimensão;
+- tempestade com relâmpago; teto de partículas com todas as camadas juntas e objetos reaproveitados; modos Leve e Desligado;
+- passagem do tempo (Manhã → Tarde) e hora congelada com o ciclo desligado; hora salva no save;
+- faíscas, crítico, onda de choque, explosão da bomba, congelado/queimando/eletrizado, veneno que não mata, bolhas,
+  cura, escudo, invulnerável, subida de nível, absorção no nocaute, teletransporte na possessão, quebra de guarda, rastro;
+- botões de ajuste.
+Custo medido no Chromium do computador (sem celular): 0,6 ms por quadro com tempestade à noite, 1,9 ms com todas as camadas,
+0,1 ms desligado. Regressões: t7 21/21, t8 13/13 por aparelho, t9 17/17, t10 24/24, t11 OK, t12 11/11.
+
 ## v5.4 — Pulo duplo e Golpe Supremo
 `tests/t12-pulo-supremo.js`: 11/11 OK, sem erros. Pulo simples (64 px) e duplo (122 px), sem terceiro pulo, contador zera ao pousar;
 Supremo bloqueado sem fúria cheia, gasta a fúria, deixa invulnerável, acerta os 3 inimigos em volta (35 de dano cada, contra 7 do

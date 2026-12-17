@@ -17,6 +17,13 @@ fases em 65% e 30% e janelas de vulnerabilidade (×1,5 de dano; fora delas ×0,7
 - O Supremo é a recompensa por encher a fúria: troca a barra inteira por uma explosão em área (3,2× o dano base), com carga
   invulnerável. Especial custa 50 de fúria; o Supremo pede a barra cheia, então guardar fúria vira uma decisão.
 
+## Clima e hora (v5.5)
+- Cada dimensão tem temperamento próprio: o Distrito fumega, a Cidade Neon chove, o Santuário solta folhas e pétalas,
+  o Reino Congelado neva e mostra a aurora à noite, a Estação vê meteoros, o Laboratório borbulha e envenena, o Porto tem
+  mar e vento, o Castelo tem cinzas, neblina e almas errantes.
+- O dia passa enquanto você joga (8 minutos por dia). A noite fecha a visão nas bordas: o personagem leva a própria luz.
+- Efeitos de combate deixam claro o que aconteceu: crítico, quebra de guarda, estado de cada inimigo, cura e escudo.
+
 ## Progressão
 - Talentos T01–T40 em ramos.
 - **Nível 1–50 (v5):** XP de inimigos (lacaio 6, criatura 10, elite 40, chefe 150, ×1+0,25 por nível de região), vitória (80), poder liberado (30). Cada nível dá +1% de dano e de vida. XP para o próximo nível: 50 + 30 × nível.
