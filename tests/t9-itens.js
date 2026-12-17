@@ -63,7 +63,7 @@ const W8 = (pg, ms) => pg.waitForTimeout(ms);
   await pg.evaluate(() => { forgeSel = 'AV05'; }); await W8(pg, 100);
   await click('Forjar');
   ok(await pg.evaluate(() => save.inv.length) === n0 + 1, 'forjar arma avulsa');
-  await click('Voltar');
+  await click('← ');
   // fase: cinto, efeitos, relíquia R02
   await pg.evaluate(() => { save.relEq = ['R02', 'R06']; __hosp.startStage(6, 13); });
   await W8(pg, 500);

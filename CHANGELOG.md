@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## v8.6 — Menus organizados
+- Todo menu secundário tem o mesmo botão de voltar, no mesmo lugar (canto superior direito), dizendo para onde vai:
+  "← Início", "← Mapa", "← Ajustes", "← Pausa", "← Mochila".
+- Esc (teclado) e B/Start (controle) fazem sempre o mesmo que esse botão, em todas as telas.
+- Antes não voltavam com Esc: escolha de corpo e tela de resultado. Agora voltam ao mapa.
+- O mapa ganhou "← Início" (antes não havia como voltar ao título pelo mapa).
+- Diário e Mochila abertos pela pausa voltam para a pausa; a Fenda aberta pela Mochila volta para a Mochila.
+- Linha de cima do mapa reorganizada: Santuário · Diário · Ressonâncias · Ajustes · ← Início.
+- Textos de cabeçalho do Diário, Talentos e Mochila afastados do botão de voltar.
+
 ## v8.5 — Equipamentos só dão atributos
 - Os equipamentos deixaram de aparecer no personagem: nada de elmo, armadura, luvas, botas, capa, arma, amuleto, anel
   nem asas do conjunto completo. Continuam dando todos os atributos, passivas, cristais, traços e bônus de conjunto

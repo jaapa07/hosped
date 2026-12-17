@@ -25,7 +25,7 @@ const W8 = (pg, ms) => pg.waitForTimeout(ms);
     // toque 8 px CSS à esquerda da borda do botão Inventário (botão pequeno)
     p = await at('Inventário', 8); await tap(p[0], p[1]);
     ok(await pg.evaluate(() => __hosp.scene) === 'inventory', 'botão pequeno aceita toque perto da borda');
-    p = await at('Voltar'); await tap(p[0], p[1]);
+    p = await at('← '); await tap(p[0], p[1]);
     ok(await pg.evaluate(() => __hosp.scene) === 'map', 'voltar por toque');
     // fase: analógico na faixa preta + soco ao mesmo tempo
     await pg.evaluate(() => { __hosp.startStage(6, 13); __hosp.game.player.invul = 999; }); await W8(pg, 600);

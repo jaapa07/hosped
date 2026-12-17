@@ -12,7 +12,7 @@ with sync_playwright() as p:
  ev("""()=>{save.known=[13,14,15];save.level=50;save.former=[14,15];for(let j=1;j<=8;j++){const it=addItem('S03-'+j,true);save.equip[SLOTS[j-1]]=it.u}gearCache=null;open8()}""")
  t.wait_for_timeout(250)
  for x,y in [(593,140),(783,140),(600,190)]:
-  click(x,y);ev('uiButtons.find(o=>o.label==="Voltar").cb()');t.wait_for_timeout(170)
+  click(x,y);ev('uiButtons.find(o=>String(o.label).startsWith("← ")).cb()');t.wait_for_timeout(170)
   assert ev('scene')=='sanctuary'
  # v8.5: sem aba Visuais (equipamento só dá atributos); a prévia só roda se VISUAL_EQUIP for religado
  if ev('VISUAL_EQUIP'):

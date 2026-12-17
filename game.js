@@ -703,8 +703,7 @@ function drawSlots(dt) {
   }
   if (slotMsg && performance.now() - slotMsg.t < 3500) text(slotMsg.s, W / 2, 466, { size: 13, color: slotMsg.col, align: 'center' });
   else text('Exportar gera um arquivo (e copia um código) para levar o progresso a outro aparelho.', W / 2, 466, { size: 11, color: '#bdb2cc', align: 'center', weight: 500, shadow: false });
-  button('← Voltar', 24, H - 34, 110, 30, () => { SFX.back(); pendingImport = null; scene = slotsBack; }, { style: 'flat', size: 14 });
-  if (pressed.pause) { pendingImport = null; scene = slotsBack; }
+  backButton(slotsBack, () => { pendingImport = null; goBack(slotsBack); });
 }
 // ---- tela de controles
 let controlsBack = 'settings';
@@ -719,8 +718,7 @@ function drawControls(dt) {
   ['Ação', 'Teclado', 'Controle', 'Toque'].forEach((h, i) => label(h, cx[i], 110));
   rows.forEach((r, j) => r.forEach((c, i) => text(c, cx[i], 136 + j * 26, { size: 13, color: i ? '#efe6ff' : '#ffd25d', weight: i ? 600 : 800, shadow: false })));
   text('Nos menus com controle: direcional escolhe, A confirma, B volta. Defesa + direção = esquiva. Supremo: fúria cheia.', 50, 418, { size: 12, color: '#bdb2cc', weight: 500, shadow: false });
-  button('← Voltar', 24, H - 46, 110, 36, () => { SFX.back(); scene = controlsBack; }, { style: 'flat', size: 14 });
-  if (pressed.pause) scene = controlsBack;
+  backButton(controlsBack, () => goBack(controlsBack));
 }
 // ---- controle de videogame (layout padrão)
 const PAD_MAP = { 2: 'attack', 0: 'jump', 3: 'special', 1: 'possess', 5: 'guard', 7: 'supreme', 10: 'supreme', 11: 'supreme', 4: 'eco', 6: 'item1', 8: 'item2', 9: 'pause' };
@@ -1407,6 +1405,18 @@ function lighten(hex) {
   const n = parseInt(hex.slice(1), 16);
   return `rgb(${Math.min(255, (n >> 16) + 40)},${Math.min(255, ((n >> 8) & 255) + 40)},${Math.min(255, (n & 255) + 40)})`;
 }
+// Navegação padrão: todo menu secundário tem o botão de voltar no mesmo lugar (canto superior direito), com o nome
+// da tela de destino, e Esc (ou B no controle) faz o mesmo que o botão.
+const BACK_NAME = { title: 'Início', map: 'Mapa', settings: 'Ajustes', pause: 'Pausa', sanctuary: 'Santuário', rift: 'Fenda',
+  inventory: 'Mochila', result: 'Resultado', stage: 'Jogo', slots: 'Espaços', diary: 'Diário', talents: 'Talentos' };
+const BACK_RECT = [W - 130, 12, 116, 32];
+function backButton(dest, go) {
+  const run = () => { SFX.back(); go(); };
+  button('← ' + (BACK_NAME[dest] || 'Voltar'), ...BACK_RECT, run, { style: 'ghost', size: 14, arrow: false });
+  if (pressed.pause) { pressed.pause = false; run(); return true; }
+  return false;
+}
+const goBack = dest => { if (dest === 'map') goMap(); else { scene = dest; sceneT = 0; } };
 function button(label, x, y, w, h, cb, { col = '#7b4dff', size = 16, style = null, arrow = true, gesture = false } = {}) {
   const hover = mouse.x >= x && mouse.x <= x + w && mouse.y >= y && mouse.y <= y + h;
   uiButtons.push({ x, y, w, h, cb, label, gesture });
@@ -3964,7 +3974,7 @@ function drawTitle(dt) {
   button('Espaços', 392, 282, 100, 44, () => { slotsBack = 'title'; scene = 'slots'; }, { style: 'flat', size: 15 });
   if (save.lastWin) button('Última vitória', 30, H - 58, 130, 36, () => { resultData = Object.assign({}, save.lastWin, { region: save.lastWin.report?.mode?.startsWith('limiar')?{...regionByI(save.lastWin.ri),nome:save.lastWin.report.name}:regionByI(save.lastWin.ri), win: true, replay: true }); scene = 'result'; sceneT = 0; resultView = 'rotas'; }, { style: 'flat', size: 14 });
   button('Ajustes', W - 130, H - 58, 100, 36, () => { settingsBack = 'title'; scene = 'settings'; }, { style: 'flat', size: 14 });
-  text('v8.5', W - 12, H - 10, { size: 10, align: 'right', color: '#8a80a8', weight: 600, shadow: false });
+  text('v8.6', W - 12, H - 10, { size: 10, align: 'right', color: '#8a80a8', weight: 600, shadow: false });
   if (pressed.confirm) goMap();
 }
 
@@ -4004,8 +4014,7 @@ function drawSettings(dt) {
   button('Controles', 350, 340, 160, 40, () => { controlsBack = 'settings'; scene = 'controls'; }, { style: 'ghost', size: 14 });
   text(activePad() ? `Controle conectado: ${activePad().id.slice(0, 48)}` : 'Controle de videogame: conecte e aperte qualquer botão.', 54, 412, { size: 11, color: activePad() ? '#7dffd8' : '#bdb2cc', weight: 600, shadow: false });
   text('As preferências valem para este aparelho. O progresso fica em cada espaço de save, só neste navegador.', 54, 430, { size: 11, color: '#bdb2cc', weight: 500, shadow: false });
-  button('← Início', 24, H - 46, 110, 36, () => { SFX.back(); scene = settingsBack; }, { style: 'flat', size: 14 });
-  if (pressed.pause) scene = settingsBack;
+  backButton(settingsBack, () => goBack(settingsBack));
 }
 
 let resetArm = 0;
@@ -4062,13 +4071,14 @@ function drawMap() {
   } else text(r.needs ? 'Bloqueada: liberte o Reino Congelado e o Laboratório' : 'Bloqueada: liberte uma ilha vizinha primeiro', 108, H - 16, { size: 11, color: '#8890a8', weight: 600 });
 
   const pend = HEROES.filter(h => ['disponivel', 'retorno'].includes(mState(h.id))).length;
-  button(pend ? `Diário das Almas (${pend})` : 'Diário das Almas', W - 448, 12, 160, 28, () => openDiary('map'), { style: 'ghost', size: 12 });
-  button('Livro de Ressonâncias', W - 282, 12, 160, 28, () => { scene = 'book'; }, { style: 'ghost', size: 12 });
+  button(pend ? `Diário (${pend})` : 'Diário', 402, 12, 113, 28, () => openDiary('map'), { style: 'ghost', size: 12 });
+  button('Ressonâncias', 521, 12, 113, 28, () => { scene = 'book'; }, { style: 'ghost', size: 12 });
   const nNew = save.inv.filter(x => x.n).length;
   button(nNew ? `Inventário (${nNew} novos)` : 'Inventário', W - 332, 46, 160, 28, () => openInventory('map'), { style: 'ghost', size: 12 });
   button(talentFree() ? `Talentos (${talentFree()} pts)` : 'Talentos', W - 166, 46, 150, 28, () => openTalents('map'), { style: talentFree() > 0 ? 'primary' : 'ghost', size: 12 });
-  button('Ajustes', W - 116, 12, 100, 28, () => { settingsBack = 'map'; scene = 'settings'; }, { style: 'ghost', size: 12 });
-  button('Santuário',283,10,146,29,()=>open8(),{style:'ghost',size:14});
+  button('Ajustes', 640, 12, 120, 28, () => { settingsBack = 'map'; scene = 'settings'; }, { style: 'ghost', size: 12 });
+  if (backButton('title', () => goBack('title'))) return;
+  button('Santuário',283,12,113,28,()=>open8(),{style:'ghost',size:13});
   button('Fenda das almas',254,61,153,30,()=>open7(),{style:'primary',size:13});
   if (pressed.confirm && unl) { scene = 'select'; sceneT = 0; }
 }
@@ -4091,8 +4101,7 @@ function drawBook() {
     });
     text(found ? r.desc : 'Descubra esta sequência para revelar o efeito.', x + 14, y + 60, { size: 11, color: found ? '#eee' : '#777', weight: 600 });
   });
-  button('← Mapa', 14, 14, 96, 32, () => { SFX.back(); goMap(); }, { col: '#3a2c5c', size: 13 });
-  if (pressed.pause || pressed.confirm) goMap();
+  backButton('map', goMap);
 }
 
 function drawSelect() {
@@ -4115,7 +4124,7 @@ function drawSelect() {
     uiButtons.push({ x, y, w: cw - 8, h: ch, cb: () => startStage(r.i, id) });
   });
   if (list.length < 3) text('Possua novos corpos nas fases para liberar mais opções aqui.', W / 2, 250, { size: 13, align: 'center', color: '#aaa', weight: 600 });
-  button('← Mapa', 14, 14, 96, 32, () => { SFX.back(); goMap(); }, { col: '#3a2c5c', size: 13 });
+  if (backButton('map', goMap)) return;
   if (pressed.confirm) startStage(r.i, list[0]);
 }
 
@@ -4175,7 +4184,7 @@ function openDiary(back) {
   const cur = game && back === 'pause' ? game.player.heroId : null;
   diarySel = (pickFirst('retorno') || pickFirst('disponivel') || {}).id || cur || save.known[save.known.length - 1] || 13;
 }
-function closeDiary() { SFX.back(); scene = diaryBack; if (diaryBack === 'map') goMap(); }
+function closeDiary() { goBack(diaryBack); }
 function acceptMission(id) {
   const m = MISSION_BY_ID[id], md = mData(id);
   md.s = 'ativa'; persist(); SFX.accept();
@@ -4203,7 +4212,7 @@ function drawDiary(dt) {
   menuBackdrop(2, false, 0);
   ctx.fillStyle = 'rgba(12,8,26,0.55)'; ctx.fillRect(0, 0, W, H);
   label('◈ Diário das almas', 24, 32, '#fff6ed');
-  label(`Corpos ${pad2(save.known.length)} / 20 · Poderes ${pad2(save.powers.length)} / 20`, W - 24, 32, '#ffce83', 'right');
+  label(`Corpos ${pad2(save.known.length)} / 20 · Poderes ${pad2(save.powers.length)} / 20`, W - 148, 32, '#ffce83', 'right');
   const t = performance.now() / 1000;
   // grade de almas
   HEROES.forEach((h, i) => {
@@ -4257,8 +4266,7 @@ function drawDiary(dt) {
     diaryFx.t += dt;
     if (diaryFx.t < 1.6) { ctx.globalAlpha = clamp(1.6 - diaryFx.t, 0, 1); text(diaryFx.txt, px + 234, 470, { size: 20, align: 'center', color: '#7dffd8', weight: 900 }); ctx.globalAlpha = 1; }
   }
-  button('← Voltar', 14, H - 46, 110, 36, closeDiary, { style: 'flat', size: 14 });
-  if (pressed.pause) closeDiary();
+  backButton(diaryBack, closeDiary);
 }
 
 // ---------------------------------------------------------------- tela de talentos (pacote 12)
@@ -4288,8 +4296,8 @@ function drawTalents(dt) {
   ctx.fillStyle = 'rgba(10,6,22,0.7)'; ctx.fillRect(0, 0, W, H);
   const t = performance.now() / 1000;
   drawSparks(dt);label('◈ Talentos', 24, 32, '#fff6ed');
-  label(`Livres ${talentFree()} · conquistados ${talentEarned()}/${TALENT_POINTS}`, W - 24, 32, talentFree() ? '#ffce83' : '#9a8fb0', 'right');
-  button(talentHelp ? 'Fechar' : 'Como ganhar pontos', W / 2 - 80, 14, 160, 26, () => { talentHelp = !talentHelp; }, { style: 'ghost', size: 12 });
+  label(`Livres ${talentFree()} · conquistados ${talentEarned()}/${TALENT_POINTS}`, W - 148, 32, talentFree() ? '#ffce83' : '#9a8fb0', 'right');
+  button(talentHelp ? 'Fechar' : 'Como ganhar pontos', 196, 14, 160, 26, () => { talentHelp = !talentHelp; }, { style: 'ghost', size: 12 });
   const PW = 210, PX = i => 14 + i * (PW + 6), GX = (i, x) => PX(i) + 40 + x * 65, GY = y => 108 + y * 46;
   BRANCHES.forEach((B, i) => {
     const open = save.branches.includes(B.nome), x0 = PX(i);
@@ -4339,8 +4347,7 @@ function drawTalents(dt) {
     else button('Remover · +1 pt', W - 300, 438, 150, 34, () => { forgetTalent(T.id); SFX.back(); }, { style: 'ghost', size: 13 });
   } else if (st === 'livre') button('Aprender · 1 pt', W - 300, 438, 150, 34, () => { if (learnTalent(T.id)) SFX.quest(); }, { style: 'primary', size: 13 });
   else if (st === 'fechado' && talentFree() > 0) button('Abrir ramo · 1 pt', W - 300, 438, 150, 34, () => { openBranch(T.ramo); SFX.quest(); }, { style: 'primary', size: 13 });
-  button('Voltar', W - 136, 438, 110, 34, () => { SFX.back(); scene = talentBack; if (talentBack === 'map') goMap(); }, { size: 13 });
-  if (pressed.pause) { scene = talentBack; if (talentBack === 'map') goMap(); }
+  backButton(talentBack, () => goBack(talentBack));
 }
 
 // ---------------------------------------------------------------- pacote 13: tela de inventário, forja e materiais
@@ -4412,9 +4419,9 @@ function drawInventory(dt) {
   menuBackdrop(7, false, 0);
   ctx.fillStyle = 'rgba(8,6,18,0.78)'; ctx.fillRect(0, 0, W, H);
   button('Ver corpo',16,11,140,29,()=>open7(2,'inventory'),{style:'ghost',size:13});
-  drawAtlas('itens', 'moeda', W - 150, 25, 0.13); text(String(save.coins), W - 138, 30, { size: 12, color: '#ffd25d', shadow: false });
-  text(`Nível ${save.level}`, W - 90, 30, { size: 12, color: '#efe6ff', shadow: false });
-  bar(W - 90, 34, 70, 4, save.level >= LEVEL_MAX ? 1 : save.xp / xpNeed(save.level), '#ffd25d');
+  drawAtlas('itens', 'moeda', 594, 25, 0.13); text(String(save.coins), 606, 30, { size: 12, color: '#ffd25d', shadow: false });
+  text(`Nível ${save.level}`, 680, 30, { size: 12, color: '#efe6ff', shadow: false });
+  bar(680, 34, 70, 4, save.level >= LEVEL_MAX ? 1 : save.xp / xpNeed(save.level), '#ffd25d');
   // abas
   ['mochila', 'forja', 'materiais', 'itens'].forEach((t, i) => button({ mochila: `Mochila ${save.inv.length}/120`, forja: 'Forja', materiais: 'Materiais', itens: 'Itens' }[t], 172 + i * 102, 12, 96, 26, () => { invTab = t; invArm = null; }, { style: invTab === t ? 'primary' : 'ghost', size: 12, arrow: false }));
   // equipados
@@ -4439,10 +4446,9 @@ function drawInventory(dt) {
   roundRect(274, 46, 608, 444, 8, 'rgba(16,13,32,0.88)', 'rgba(255,255,255,0.16)');
   if (invTab === 'mochila') drawBag(); else if (invTab === 'forja') drawForge(); else if (invTab === 'itens') drawItens(); else drawMats();
   if (invMsg && performance.now() - invMsg.t < 2200) text(invMsg.s, 578, 482, { size: 12, color: invMsg.col, align: 'center' });
-  button('Voltar', 584, 12, 80, 26, closeInventory, { size: 12 });
-  if (pressed.pause) closeInventory();
+  backButton(invBack, closeInventory);
 }
-function closeInventory() { SFX.back(); for (const it of save.inv) it.n = false; persist(); scene = invBack; if (invBack === 'map') goMap(); }
+function closeInventory() { for (const it of save.inv) it.n = false; persist(); goBack(invBack); }
 function drawBag() {
   // filtros
   const slotOpts = ['todos', ...SLOTS], sortOpts = ['raridade', 'nivel', 'conjunto', 'novos'];
@@ -4708,7 +4714,7 @@ function drawResult() {
   if (d.win && routes.length) button(view === 'rotas' ? 'Ver partida' : '← Rotas', 24, H - 58, 120, 36, () => { resultView = view === 'rotas' ? 'partida' : 'rotas'; }, { style: 'flat', size: 14 });
   if(d.report?.mode && d.report.mode!=='campanha'&&!d.replay)button('Repetir desafio',300,H-58,160,36,()=>startStage(r.i,d.report.hero,d.report.mode),{style:'flat',size:14});else if (!d.replay) button(d.win ? 'Jogar de novo' : 'Tentar de novo', 300, H - 58, 150, 36, () => { scene = 'select'; }, { style: 'flat', size: 14 });
   button('Voltar ao mapa', W - 230, H - 64, 200, 44, () => { game = null; goMap(); }, { style: 'primary', size: 15 });
-  if (pressed.confirm) { game = null; goMap(); }
+  if (pressed.confirm || pressed.pause) { pressed.pause = false; game = null; SFX.back(); goMap(); }
 }
 
 function drawLoading() {
@@ -5003,8 +5009,7 @@ function hub7(){
  line('Humanidade  '+a.h+' / 100',491,32,167,13)
  bar(491,39,147,4,a.h/100,tone7())
  line(save.coins+' moedas',660,34,100,12,'#ffda84')
- btn('Voltar',765,12,107,leave)
- if(pressed.pause){leave();return}
+ if(backButton(back7,leave))return
  const tabs=['Desafios','Pacto','Corpo','Mercado','Bestiário','Legado']
  tabs.forEach((s,i)=>{if(back7==='inventory'&&i===0)return;btn(s,24+142*i,61,136,()=>{tab7=i;info7='';page7=0;confirm7=false},tab7===i)})
  roundRect(24,112,846,351,14,'#121026ee','#45375c')
@@ -5315,7 +5320,7 @@ function hall8(){
  const b=(s,x,y,w,cb,on=false,h=38)=>button(s,x,y,w,h,cb,{style:on?'primary':'ghost',size:14,arrow:false})
  const pay=(v,fn)=>{if(save.coins<v){info8='Faltam '+(v-save.coins)+' moedas.';return}save.coins-=v;fn();persist();SFX.chest()}
  l('SANTUÁRIO',26,39,290,25);l('Refúgio nível '+a.rank+'   /   '+save.coins+' moedas',324,35,282,15,'#ffd990')
- b('Mapa',751,11,118,goMap);if(pressed.pause)goMap()
+ if(backButton('map',goMap))return
  ;if(!VISUAL_EQUIP&&page8===2)page8=0
  ;(VISUAL_EQUIP?[0,1,2,3,4]:[0,1,3,4]).forEach((i,n,L)=>{const w=L.length===5?164:211,step=L.length===5?171:214;b(['Refúgio','Dimensões','Visuais','Vínculos','Nêmesis'][i],24+n*step,63,w,()=>{page8=i;info8=''},page8===i)})
  const cycle=()=>{choice8=save.known[(save.known.indexOf(choice8)+1)%save.known.length];a.favorite=choice8;persist();info8=''}

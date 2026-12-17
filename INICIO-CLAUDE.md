@@ -1,4 +1,8 @@
-# HOSPEDEIRO 8.5 · Continuidade
+# HOSPEDEIRO 8.6 · Continuidade
+
+**8.6:** navegação padronizada. Use `backButton(dest, go)` (antes de `function button(`) em toda tela nova: desenha
+"← <nome>" em `BACK_RECT` (canto superior direito) e já trata `pressed.pause` (Esc/B/Start). `BACK_NAME` mapeia cena →
+rótulo; `goBack(dest)` troca de cena (usa `goMap()` para o mapa). Testes acham o voltar por rótulo começando com "← ".
 
 **8.5:** a pedido do dono do projeto, equipamentos não são desenhados no personagem (`VISUAL_EQUIP=false` no topo de
 game.js); só dão atributos. A aba Visuais do Santuário fica oculta. Não religue sem pedido.

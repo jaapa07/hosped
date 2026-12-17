@@ -76,7 +76,7 @@ const W8 = (pg, ms) => pg.waitForTimeout(ms);
   ok(await pg.evaluate(() => save.inv.length) === n0 + 1, 'S10 bloqueado na forja');
   await click('Materiais'); await W8(pg, 120);
   await pg.screenshot({ path: out + 'p13-mats.png' });
-  await click('Voltar'); await W8(pg, 150);
+  await click('← '); await W8(pg, 150);
   ok(await pg.evaluate(() => __hosp.scene) === 'map', 'voltar ao mapa');
   // combate: drops e procs
   await pg.evaluate(() => { const h = __hosp; h.startStage(1, 13); const g = h.game; g.player.invul = 999; });
@@ -100,7 +100,7 @@ const W8 = (pg, ms) => pg.waitForTimeout(ms);
   // pausa -> inventário
   await pg.evaluate(() => { __hosp.scene; }); await pg.keyboard.press('Escape'); await W8(pg, 200);
   ok(await click('Inventário'), 'Inventário na pausa');
-  await W8(pg, 150); await click('Voltar'); await W8(pg, 150);
+  await W8(pg, 150); await click('← '); await W8(pg, 150);
   console.log('scene after back', await pg.evaluate(() => __hosp.scene));
   await pg.screenshot({ path: out + 'p13-hud.png' });
   // persistência
