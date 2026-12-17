@@ -89,6 +89,32 @@ Tema: O que restou do primeiro corpo. Ainda lembra de quem você era antes de le
 - **S10_anel.png — Anel do Hospedeiro**: ring, three-quarter view named "Anel do Hospedeiro", theme "Hospedeiro Primordial" (o que restou do primeiro corpo), primordial element accents, rarity color #bff6ff. + base comum.
 - **S10_amuleto.png — Amuleto da Memória Inteira**: amulet pendant on a short chain named "Amuleto da Memória Inteira", theme "Hospedeiro Primordial" (o que restou do primeiro corpo), primordial element accents, rarity color #bff6ff. + base comum.
 
+## Armas avulsas a substituir (24, provisórias)
+- **AV01.png — Estilete do Beco**: adaga weapon, adaga incomum de traço executor. Lore: "Achado numa poça de néon. Corta melhor quando ninguém está olhando." Element accents: eletrico. Rarity color #5dd65d. + base comum.
+- **AV02.png — Adaga do Sino Partido**: adaga weapon, adaga raro de traço executor. Lore: "Fundida com o bronze do sino rachado. Esquenta quando o fim está perto." Element accents: fogo. Rarity color #4d9dff. + base comum.
+- **AV03.png — Punhal Lunar**: adaga weapon, adaga épico de traço executor. Lore: "Só aparece por inteiro na fase minguante." Element accents: sombra. Rarity color #b35dff. + base comum.
+- **AV04.png — Presa do Carrasco**: adaga weapon, adaga lendário de traço executor. Lore: "Nunca errou um golpe final. Nunca deixou de cobrar por isso." Element accents: sangue. Rarity color #ffc23d. + base comum.
+- **AV05.png — Machadinha de Sucata**: machado weapon, machado incomum de traço berserker. Lore: "Um pedaço de trilho com cabo de cano. Fica mais pesada quanto mais você apanha." Element accents: impacto. Rarity color #5dd65d. + base comum.
+- **AV06.png — Machado do Lenhador Gelado**: machado weapon, machado raro de traço berserker. Lore: "O lenhador congelou com ele na mão. A raiva não." Element accents: gelo. Rarity color #4d9dff. + base comum.
+- **AV07.png — Cutelo do Convés**: machado weapon, machado épico de traço berserker. Lore: "Usado para cortar cordas em tempestades. E outras coisas." Element accents: agua. Rarity color #b35dff. + base comum.
+- **AV08.png — Machado da Fúria Rubra**: machado weapon, machado lendário de traço berserker. Lore: "Pulsa como um coração quando o seu fraqueja." Element accents: sangue. Rarity color #ffc23d. + base comum.
+- **AV09.png — Gadanho Enferrujado**: foice weapon, foice incomum de traço vampiro. Lore: "Ceifava trigo. Agora ceifa outra coisa." Element accents: impacto. Rarity color #5dd65d. + base comum.
+- **AV10.png — Foice da Névoa**: foice weapon, foice raro de traço vampiro. Lore: "A lâmina sua frio e bebe o calor de quem toca." Element accents: gelo. Rarity color #4d9dff. + base comum.
+- **AV11.png — Ceifadora Abissal**: foice weapon, foice épico de traço vampiro. Lore: "Puxada do fundo do porto junto com três âncoras." Element accents: agua. Rarity color #b35dff. + base comum.
+- **AV12.png — Foice do Banquete**: foice weapon, foice lendário de traço vampiro. Lore: "Serviu num jantar que durou um século." Element accents: sangue. Rarity color #ffc23d. + base comum.
+- **AV13.png — Marreta de Obra**: martelo weapon, martelo incomum de traço colosso. Lore: "Derrubou prédios. Chefes são só prédios que andam." Element accents: impacto. Rarity color #5dd65d. + base comum.
+- **AV14.png — Martelo de Choque**: martelo weapon, martelo raro de traço colosso. Lore: "A cabeça é um transformador roubado da Cidade Neon." Element accents: eletrico. Rarity color #4d9dff. + base comum.
+- **AV15.png — Malho do Ferreiro Antigo**: martelo weapon, martelo épico de traço colosso. Lore: "Forjou a primeira engrenagem do laboratório." Element accents: maquina. Rarity color #b35dff. + base comum.
+- **AV16.png — Martelo do Titã**: martelo weapon, martelo lendário de traço colosso. Lore: "Pesado demais para qualquer corpo. Por sorte você troca de corpo." Element accents: fogo. Rarity color #ffc23d. + base comum.
+- **AV17.png — Lança de Para-raios**: lança weapon, lança raro de traço tempestade. Lore: "Atrai os raios. E depois devolve." Element accents: eletrico. Rarity color #4d9dff. + base comum.
+- **AV18.png — Tridente do Corsário**: lança weapon, lança épico de traço tempestade. Lore: "Cada ponta aponta para um naufrágio diferente." Element accents: agua. Rarity color #b35dff. + base comum.
+- **AV19.png — Lança da Aurora**: lança weapon, lança lendário de traço tempestade. Lore: "Brilha em verde e rosa antes de cada golpe certeiro." Element accents: gelo. Rarity color #ffc23d. + base comum.
+- **AV20.png — Lança do Céu Partido**: lança weapon, lança mítico de traço tempestade. Lore: "Dizem que rasgou o céu da Estação Orbital." Element accents: eletrico. Rarity color #ff4d4d. + base comum.
+- **AV21.png — Espada de Treino Rachada**: espada weapon, espada raro de traço colheita. Lore: "Ensinou mil alunos. Lembra de todos." Element accents: impacto. Rarity color #4d9dff. + base comum.
+- **AV22.png — Katana das Lanternas**: espada weapon, espada épico de traço colheita. Lore: "Cada nocaute acende uma lanterna no Santuário." Element accents: fogo. Rarity color #b35dff. + base comum.
+- **AV23.png — Lâmina da Órbita**: espada weapon, espada lendário de traço colheita. Lore: "Gira em torno de quem a empunha, mesmo parada." Element accents: sombra. Rarity color #ffc23d. + base comum.
+- **AV24.png — Espada que Devora**: espada weapon, espada mítico de traço colheita. Lore: "Não corta corpos. Corta o que os mantém de pé." Element accents: alma. Rarity color #ff4d4d. + base comum.
+
 ## Pacote 14 — cenários (16 cenas × 6 camadas)
 Para cada cena: 6 PNG de 1536×504 (mesmo tamanho dos cenários atuais) que se repetem na horizontal: céu, fundo distante, fundo médio, prédios/estruturas, chão jogável (faixa inferior de 170 px vazia para os personagens), primeiro plano com transparência.
 > 16-bit pixel art side-scrolling beat em up background layer, [cena], [camada], seamless horizontal tiling, 1536x504, consistent with neon-noir anime arcade style, transparent where the layer is not opaque.

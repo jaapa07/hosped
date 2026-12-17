@@ -210,3 +210,92 @@ O que restou do primeiro corpo. Ainda lembra de quem você era antes de lembrar 
 | M14 | Óleo de Forja | Caixas e barris |
 | M15 | Pena de Vento | Inimigos velozes |
 | M16 | Núcleo de Memória | Poderes liberados no Diário |
+
+## Armas avulsas (24)
+Sem conjunto. Cada uma tem elemento, traço e atributos próprios.
+
+| ID | Nome | Forma/traço | Raridade | Nv | Atributos | Passiva | Preço | Drop |
+|---|---|---|---|---|---|---|---|---|
+| AV01 | Estilete do Beco | Adaga · Executor | Incomum | 5 | Dano +8.0%, Crítico +2.8 pp | 10% de chance de soltar um raio no inimigo vizinho ao acertar. +15% de dano em inimigos com menos de 30% de vida. | 87 | 1% |
+| AV02 | Adaga do Sino Partido | Adaga · Executor | Raro | 12 | Dano +10.8%, Crítico +3.8 pp | 12% de chance de queimar por 3 s ao acertar. +22% de dano em inimigos com menos de 30% de vida. | 201 | 0.8% |
+| AV03 | Punhal Lunar | Adaga · Executor | Épico | 20 | Dano +14.8%, Crítico +5.2 pp | 14% de chance de abrir um corte sombrio extra ao acertar. +30% de dano em inimigos com menos de 30% de vida. | 443 | 0.6% |
+| AV04 | Presa do Carrasco | Adaga · Executor | Lendário | 30 | Dano +19.9%, Crítico +7.0 pp | 16% de chance de roubar 20% do dano como vida ao acertar. +40% de dano em inimigos com menos de 30% de vida. | 935 | 0.5% |
+| AV05 | Machadinha de Sucata | Machado · Berserker | Incomum | 5 | Dano +8.0%, Velocidade +2.8% | 10% de chance de atordoar e arremessar longe ao acertar. +12% de dano enquanto sua vida estiver abaixo de 40%. | 87 | 1% |
+| AV06 | Machado do Lenhador Gelado | Machado · Berserker | Raro | 12 | Dano +10.8%, Velocidade +3.8% | 12% de chance de congelar ao acertar. +18% de dano enquanto sua vida estiver abaixo de 40%. | 201 | 0.8% |
+| AV07 | Cutelo do Convés | Machado · Berserker | Épico | 20 | Dano +14.8%, Velocidade +5.2% | 14% de chance de empurrar com uma onda ao acertar. +25% de dano enquanto sua vida estiver abaixo de 40%. | 443 | 0.6% |
+| AV08 | Machado da Fúria Rubra | Machado · Berserker | Lendário | 30 | Dano +19.9%, Velocidade +7.0% | 16% de chance de roubar 20% do dano como vida ao acertar. +32% de dano enquanto sua vida estiver abaixo de 40%. | 935 | 0.5% |
+| AV09 | Gadanho Enferrujado | Foice · Vampiro | Incomum | 5 | Dano +8.0%, Cura +5.6% | 10% de chance de atordoar e arremessar longe ao acertar. Cada golpe recupera 2% do dano causado como vida. | 87 | 1% |
+| AV10 | Foice da Névoa | Foice · Vampiro | Raro | 12 | Dano +10.8%, Cura +7.6% | 12% de chance de congelar ao acertar. Cada golpe recupera 3% do dano causado como vida. | 201 | 0.8% |
+| AV11 | Ceifadora Abissal | Foice · Vampiro | Épico | 20 | Dano +14.8%, Cura +10.4% | 14% de chance de empurrar com uma onda ao acertar. Cada golpe recupera 4% do dano causado como vida. | 443 | 0.6% |
+| AV12 | Foice do Banquete | Foice · Vampiro | Lendário | 30 | Dano +19.9%, Cura +14.0% | 16% de chance de roubar 20% do dano como vida ao acertar. Cada golpe recupera 5% do dano causado como vida. | 935 | 0.5% |
+| AV13 | Marreta de Obra | Martelo · Colosso | Incomum | 5 | Dano +8.0%, Defesa +2.8% | 10% de chance de atordoar e arremessar longe ao acertar. +10% de dano em elites e chefes. | 87 | 1% |
+| AV14 | Martelo de Choque | Martelo · Colosso | Raro | 12 | Dano +10.8%, Defesa +3.8% | 12% de chance de soltar um raio no inimigo vizinho ao acertar. +15% de dano em elites e chefes. | 201 | 0.8% |
+| AV15 | Malho do Ferreiro Antigo | Martelo · Colosso | Épico | 20 | Dano +14.8%, Defesa +5.2% | 14% de chance de gerar escudo de 4% da vida ao acertar. +20% de dano em elites e chefes. | 443 | 0.6% |
+| AV16 | Martelo do Titã | Martelo · Colosso | Lendário | 30 | Dano +19.9%, Defesa +7.0% | 16% de chance de queimar por 3 s ao acertar. +28% de dano em elites e chefes. | 935 | 0.5% |
+| AV17 | Lança de Para-raios | Lança · Tempestade | Raro | 12 | Dano +10.8%, Velocidade +5.7% | 12% de chance de soltar um raio no inimigo vizinho ao acertar. A cada 6 acertos seguidos, o elemento da arma dispara com certeza e causa +25% de dano extra. | 201 | 0.8% |
+| AV18 | Tridente do Corsário | Lança · Tempestade | Épico | 20 | Dano +14.8%, Velocidade +7.8% | 14% de chance de empurrar com uma onda ao acertar. A cada 6 acertos seguidos, o elemento da arma dispara com certeza e causa +32% de dano extra. | 443 | 0.6% |
+| AV19 | Lança da Aurora | Lança · Tempestade | Lendário | 30 | Dano +19.9%, Velocidade +10.5% | 16% de chance de congelar ao acertar. A cada 6 acertos seguidos, o elemento da arma dispara com certeza e causa +40% de dano extra. | 935 | 0.5% |
+| AV20 | Lança do Céu Partido | Lança · Tempestade | Mítico | 38 | Dano +26.2%, Velocidade +13.8% | 18% de chance de soltar um raio no inimigo vizinho ao acertar. A cada 6 acertos seguidos, o elemento da arma dispara com certeza e causa +50% de dano extra. | 1724 | 0.4% |
+| AV21 | Espada de Treino Rachada | Espada · Colheita | Raro | 12 | Dano +10.8%, Energia +10 | 12% de chance de atordoar e arremessar longe ao acertar. Cada nocaute devolve 6 de energia. | 201 | 0.8% |
+| AV22 | Katana das Lanternas | Espada · Colheita | Épico | 20 | Dano +14.8%, Energia +13 | 14% de chance de queimar por 3 s ao acertar. Cada nocaute devolve 8 de energia. | 443 | 0.6% |
+| AV23 | Lâmina da Órbita | Espada · Colheita | Lendário | 30 | Dano +19.9%, Energia +18 | 16% de chance de abrir um corte sombrio extra ao acertar. Cada nocaute devolve 10 de energia. | 935 | 0.5% |
+| AV24 | Espada que Devora | Espada · Colheita | Mítico | 38 | Dano +26.2%, Energia +23 | 18% de chance de absorver 6 de energia ao acertar. Cada nocaute devolve 12 de energia. | 1724 | 0.4% |
+
+## Consumíveis (20)
+
+| ID | Nome | Efeito | Preço |
+|---|---|---|---|
+| C01 | Poção Pequena | Recupera 25% da vida. | 20 |
+| C02 | Poção Grande | Recupera 50% da vida. | 45 |
+| C03 | Elixir Completo | Recupera toda a vida. | 110 |
+| C04 | Tônico de Energia | +50 de energia. | 35 |
+| C05 | Néctar de Fúria | Enche toda a energia. | 80 |
+| C06 | Maçã Crocante | Recupera 30% da vida em 10 s. | 15 |
+| C07 | Onigiri da Vovó | Recupera 50% da vida em 15 s. | 25 |
+| C08 | Frango Assado | Recupera 35% da vida e dá +15% de defesa por 20 s. | 40 |
+| C09 | Hambúrguer Duplo | Recupera 30% da vida e dá +15% de dano por 20 s. | 40 |
+| C10 | Óleo de Lâmina | +25% de dano por 30 s. | 60 |
+| C11 | Pó de Pedra | +30% de defesa por 30 s. | 60 |
+| C12 | Pena Veloz | +25% de velocidade por 30 s. | 50 |
+| C13 | Olho de Falcão | +15 pp de crítico por 30 s. | 60 |
+| C14 | Pergaminho de Escudo | Escudo de 30% da vida. | 55 |
+| C15 | Sino da Calma | Invulnerável por 4 s. | 120 |
+| C16 | Bomba de Sucata | Explode e fere todos os inimigos na tela. | 70 |
+| C17 | Granada de Gelo | Congela todos os inimigos na tela por 2,5 s. | 70 |
+| C18 | Ampulheta do Eco | Zera a recarga do eco e do poder. | 90 |
+| C19 | Ímã de Moedas | Atrai moedas e itens por 30 s. | 30 |
+| C20 | Amuleto da Fortuna | +50% de saques e experiência até o fim da fase. | 100 |
+
+## Cristais de engaste (12)
+
+| ID | Nome | Efeito | Preço |
+|---|---|---|---|
+| K01 | Rubi de Força | Dano +6.0%. | 180 |
+| K02 | Esmeralda Vital | Vida +8.0%. | 180 |
+| K03 | Safira Guardiã | Defesa +4.0%. | 180 |
+| K04 | Topázio Certeiro | Crítico +4.0 pp. | 180 |
+| K05 | Água-marinha Ágil | Velocidade +4.0%. | 180 |
+| K06 | Ametista de Fúria | Energia +10. | 180 |
+| K07 | Quartzo Rosa | Cura +8.0%. | 180 |
+| K08 | Brasa Cristalizada | +10% de chance de Fogo em cada golpe. | 260 |
+| K09 | Lágrima de Gelo | +10% de chance de Gelo em cada golpe. | 260 |
+| K10 | Faísca Presa | +10% de chance de Elétrico em cada golpe. | 260 |
+| K11 | Gota Carmesim | +10% de chance de Sangue em cada golpe. | 260 |
+| K12 | Estilhaço de Sombra | +10% de chance de Sombra em cada golpe. | 260 |
+
+## Relíquias (12)
+
+| ID | Nome | Efeito | Como obter |
+|---|---|---|---|
+| R01 | Engrenagem da Sorte | +25% de chance de saques. | Derrote o chefe do Distrito Industrial. |
+| R02 | Bateria Viva | Começa cada fase com 50 de energia. | Derrote o chefe da Cidade Neon. |
+| R03 | Sino do Templo | Defesa perfeita recupera 5% da vida. | Derrote o chefe do Santuário Escarlate. |
+| R04 | Escama Eterna | -15% de dano recebido de chefes. | Derrote o chefe do Reino Congelado. |
+| R05 | Fragmento Lunar | Críticos causam +30% de dano. | Derrote o chefe da Estação Orbital. |
+| R06 | Bússola do Corsário | +30% de moedas. | Derrote o chefe do Porto dos Corsários. |
+| R07 | Cálice Carmesim | Cada nocaute recupera 3% da vida. | Derrote o chefe do Castelo da Lua Sangrenta. |
+| R08 | Núcleo Ancestral | Cada arena começa com escudo de 10% da vida. | Derrote o chefe do Laboratório Abandonado. |
+| R09 | Pena do Viajante | +10% de velocidade e recarga da esquiva 15% menor. | Alcance o nível 20. |
+| R10 | Mapa das Oito Ilhas | +20% de experiência. | Liberte as oito regiões. |
+| R11 | Coleira do Caçador | +15% de dano em elites e chefes. | Nocauteie 300 inimigos. |
+| R12 | Coração do Hospedeiro | Possuir um corpo recupera 20% da vida e 20 de energia. | Recupere as oito memórias dos chefes. |

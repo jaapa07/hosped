@@ -19,7 +19,7 @@ const W8 = (pg, ms) => pg.waitForTimeout(ms);
     await pg.mouse.click(r[0], r[1]); await W8(pg, 120); return true;
   };
   let s = await pg.evaluate(() => ({ inv: save.inv.length, eq: save.equip, coins: save.coins, lvl: save.level, cleared: save.cleared, gear: GEAR.length, icons: Object.keys(IMG.eq).length, mats: Object.keys(IMG.mat).length }));
-  ok(s.gear === 80, 'GEAR = 80 itens'); ok(s.icons === 80, 'ícones carregados ' + s.icons); ok(s.mats === 16, 'materiais ' + s.mats);
+  ok(s.gear === 104, 'GEAR = 80 de conjunto + 24 avulsas'); ok(s.icons === 104, 'ícones carregados ' + s.icons); ok(s.mats === 16, 'materiais ' + s.mats);
   ok(s.inv === 2 && s.eq.arma && s.coins === 500 && s.cleared.length === 3, 'migração de save + presente ' + JSON.stringify(s));
   // stats da arma
   const st0 = await pg.evaluate(() => { gearCache = null; return gear().st; });

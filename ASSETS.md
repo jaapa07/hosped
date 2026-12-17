@@ -18,5 +18,10 @@ Tudo listado aqui existe em `assets/`. Origem: pacotes enviados pelo usuário (0
 - **Arma, capa, anel, amuleto (40):** pixel art 24×24 desenhada por código, com paleta por conjunto, contorno automático e ampliação ×5. **Provisórios.** Prompts para a arte final em `docs/PROMPTS_ARTE.md`.
 - Gerador: script Python fora do repositório (recolorização + desenho). Os PNG gerados são a fonte.
 
+## Ícones do Pacote 13 parte 2 (v5.2)
+- `equipamentos/AV01–AV24.png`: armas avulsas em 6 formatos, pixel art desenhada por código. **Provisórias** (prompts em `docs/PROMPTS_ARTE.md`).
+- `consumiveis/C01–C20.png`, `cristais/K01–K12.png`, `reliquias/R01–R12.png`: itens do atlas do Pacote 03 recoloridos.
+- `icons/icon-180/192/512.png` (v5.1): ícone de atalho feito a partir do retrato de alma 01.
+
 ## Não existe ainda
 Nenhum asset dos Pacotes 14–22 foi produzido: cenários novos, clima, molduras de interface, retratos emocionais, cinemáticas, sprites do chefe final, animações novas. Ver PENDENCIAS.md.

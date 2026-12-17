@@ -29,7 +29,7 @@ ficam com você (Corrente de Almas) e mudam o que você pode fazer.
 | Pacote | Estado |
 |---|---|
 | 01–12 | Integrados (v1–v4). |
-| 13 Equipamentos | **Núcleo integrado (v5)**: 80 peças, 7 raridades, bônus 2/4/8, 10 elementos, inventário, forja, +10, venda, desmontagem, 16 materiais, nível 1–50. Faltam: 24 armas extras, 20 consumíveis, 12 cristais, 12 relíquias. |
+| 13 Equipamentos | **Completo (v5–v5.2)**: 80 peças de conjunto + 24 armas avulsas, 7 raridades, bônus 2/4/8, 10 elementos, 6 traços, inventário, forja, +10, venda, desmontagem, 16 materiais, 20 consumíveis (cinto R/F), 12 cristais (engaste), 12 relíquias (3 espaços), loja, nível 1–50. |
 | 14–22 | Não iniciados no código. Arte depende de geração de imagem (ver PENDENCIAS.md). |
 
 ## Celular (v5.1)
@@ -48,6 +48,13 @@ desenhada por código (pixel art 24×24). Os ícones desenhados por código são
 - Artefato privado no claude.ai (slug 62f473c0-298b-4820-985f-213ed0c95d10, versão 1797477947-3b11), acesso só do dono.
 - ZIPs de entrega: até 29 MB, nome `Hospedeiro-NN-Nome-01.zip`.
 
+## Pacote 13 parte 2 (v5.2): onde está
+- Dados: `TRAITS`, `AV_DEF` (armas avulsas entram em `GEAR` com `set: 'AV'`), `CONSUMABLES`, `CRYSTALS`, `RELICS`, logo após `INV_CAP`.
+  Use `iconKey(G)`, `itemEl(G)` e `itemMat(G)` em vez de supor que toda peça tem conjunto.
+- Lógica: `relic()`, `checkRelics()`, `useCons()`, `tickBuffs()`, `buffV()`, `lootMul()`, `lootExtra()`, antes de `// ---- talentos: helpers`.
+- Interface: `drawItens()`, `cycleCrystal()`, `drawBeltHud()`; botões de cinto em `touchButtons()`.
+- Save: `cons`, `crys`, `relics`, `relEq`, `belt`, `kos`, `gift13b`; peças guardam o cristal em `it.k`.
+
 ## Próxima tarefa
-Pacote 13, parte 2: armas extras, consumíveis, cristais (engaste), relíquias. Depois Pacote 15 (clima/VFX) e 16 (interface
-móvel), que são majoritariamente código. Pacote 14 (cenários) depende de arte.
+Pacote 16 (3 slots de save, exportar/importar, controle de videogame) e Pacote 15 (clima e dia/noite por código).
+Pacote 14 (cenários) depende de arte.

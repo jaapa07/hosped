@@ -28,6 +28,13 @@ fases em 65% e 30% e janelas de vulnerabilidade (×1,5 de dano; fora delas ×0,7
 - Forja: conjunto liberado ao libertar a região; Devorador após um chefe; Primordial após 4 memórias.
 - Catálogo completo: `docs/EQUIPAMENTOS.md`.
 
+## Armas avulsas, consumíveis, cristais e relíquias (v5.2)
+- Armas avulsas: sem bônus de conjunto; compensam com chance de elemento maior e um traço. Executor (dano em quem está com menos de 30% da vida), Berserker (dano com a sua vida abaixo de 40%), Vampiro (rouba vida a cada golpe), Colosso (dano em elites e chefes), Tempestade (a cada 6 acertos seguidos, elemento garantido e dano extra), Colheita (energia por nocaute).
+- Consumíveis: comprados na loja ou achados; usados pelo cinto (R/F). Intervalo de 0,6 s entre usos; não funcionam sem corpo.
+- Cristais: um engaste por peça. Atributo fixo ou +10% de chance de elemento.
+- Relíquias: passivas globais; três espaços (níveis 1, 10 e 25); recompensas de marcos, não de sorte.
+- Lista completa: `docs/EQUIPAMENTOS.md`.
+
 ## Elementos
 Impacto (empurrão e atordoamento), Elétrico (raio no inimigo próximo), Fogo (queimadura por 3 s), Gelo (congela),
 Sombra (corte extra), Água (onda), Sangue (rouba vida), Máquina (escudo), Alma (energia), Primordial (elemento aleatório).

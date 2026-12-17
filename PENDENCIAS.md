@@ -5,11 +5,9 @@ Não há ferramenta de geração de imagem nesta sessão. Arte nova só por reco
 Prompts detalhados para a arte que falta: `docs/PROMPTS_ARTE.md`.
 
 ## Pacote 13 — parte 2
-- [ ] 24 armas extras (dados + ícones)
-- [ ] 20 consumíveis (dados + ícones; o atlas de itens já tem poções e comidas que podem servir de base)
-- [ ] 12 cristais com engaste em peças
-- [ ] 12 relíquias (passivas globais)
-- [ ] Arte final para 40 ícones provisórios (arma, capa, anel, amuleto)
+- [x] 24 armas avulsas, 20 consumíveis, 12 cristais, 12 relíquias (v5.2)
+- [ ] Arte final para 64 ícones provisórios (40 de arma, capa, anel e amuleto dos conjuntos + 24 armas avulsas)
+- [ ] Balanceamento fino de preços, chances de saque e valores dos traços com jogo real
 
 ## Pacotes 14–22
 | Pacote | Viável só com código | Depende de arte |

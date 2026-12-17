@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## v5.2 — Pacote 13, parte 2
+- 24 armas avulsas (adaga, machado, foice, martelo, lança, espada) com 6 traços: Executor, Berserker, Vampiro, Colosso, Tempestade e Colheita. Caem de inimigos e chefes e podem ser forjadas (aba "Armas avulsas" da forja, liberadas por nível).
+- 20 consumíveis: cura, regeneração, energia, escudo, invulnerabilidade, bomba, granada de gelo, recarga, ímã, fortuna e bônus temporários de dano, defesa, velocidade e crítico. Cinto com 2 espaços (teclas R e F; no celular, 2 botões abaixo do HUD). Efeitos ativos aparecem no HUD.
+- 12 cristais de engaste: 7 de atributo e 5 de elemento. Um engaste por peça; trocar devolve o cristal antigo; vender ou desmontar a peça também devolve.
+- 12 relíquias com passivas globais, até 3 equipadas (espaços nos níveis 1, 10 e 25). Liberadas por chefes de região, nível 20, oito regiões, 300 nocautes e oito memórias. Saves antigos recebem as relíquias que já conquistaram.
+- Loja na nova aba "Itens" do inventário: consumíveis e cristais (cristais a partir do nível 8).
+- Saques: baús e chefes deixam cristais e consumíveis; elites deixam cristais.
+- Presente único: 3 Poções Pequenas e 2 Maçãs, já no cinto.
+- 68 ícones novos (24 armas desenhadas por código, provisórias; 44 itens recoloridos do atlas do Pacote 03).
+- Abas do inventário e da forja sem seta sobre o texto.
+
 ## v5.1 — Celular
 - Tela desenhada na resolução real do aparelho (até 2x): texto e HUD nítidos em vez de esticados.
 - Toques valem na página inteira: o analógico pode começar nas faixas pretas ao lado do jogo.
