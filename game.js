@@ -810,11 +810,22 @@ function touchButtons() {
   ];
 }
 
+// área de toque: no celular, um botão pequeno aceita toques um pouco fora da borda (o mais próximo vence)
+function hitButton(gx, gy, isTouch) {
+  const slop = isTouch ? (scene === 'stage' ? 8 : Math.max(8, 20 / viewScale)) : 0;
+  let best = null, bd = Infinity;
+  for (const b of uiButtons) {
+    const dx = Math.max(b.x - gx, 0, gx - (b.x + b.w)), dy = Math.max(b.y - gy, 0, gy - (b.y + b.h));
+    const d = Math.hypot(dx, dy);
+    if (d === 0) return b;
+    if (d <= slop && d < bd) { bd = d; best = b; }
+  }
+  return best;
+}
 function handleDown(id, gx, gy) {
   audio();
-  for (const b of uiButtons) {
-    if (gx >= b.x && gx <= b.x + b.w && gy >= b.y && gy <= b.y + b.h) { SFX.ui(); b.cb(); return; }
-  }
+  const hb = hitButton(gx, gy, id !== 'm');
+  if (hb) { SFX.ui(); hb.cb(); return; }
   if (scene === 'stage' && usingTouch) {
     for (const b of touchButtons()) {
       if (Math.hypot(gx - b.x, gy - b.y) <= b.r + 10) { touch.buttons[id] = b.k; keys[b.k] = true; pressed[b.k] = true; return; }
@@ -827,17 +838,50 @@ function handleUp(id) {
   if (touch.stick && touch.stick.id === id) touch.stick = null;
   const k = touch.buttons[id]; if (k) { keys[k] = false; delete touch.buttons[id]; }
 }
-cv.addEventListener('touchstart', e => {
+// toques valem na página inteira, inclusive nas faixas pretas ao lado da tela do jogo
+addEventListener('touchstart', e => {
   e.preventDefault(); usingTouch = true;
   for (const t of e.changedTouches) { const p = toGame(t.clientX, t.clientY); handleDown(t.identifier, p.x, p.y); }
 }, { passive: false });
-cv.addEventListener('touchmove', e => {
+addEventListener('touchmove', e => {
   e.preventDefault();
   for (const t of e.changedTouches) { const p = toGame(t.clientX, t.clientY); handleMove(t.identifier, p.x, p.y); }
 }, { passive: false });
-const endTouch = e => { e.preventDefault(); for (const t of e.changedTouches) handleUp(t.identifier); };
-cv.addEventListener('touchend', endTouch, { passive: false });
-cv.addEventListener('touchcancel', endTouch, { passive: false });
+let triedFullscreen = false;
+const endTouch = e => {
+  e.preventDefault(); for (const t of e.changedTouches) handleUp(t.identifier);
+  if (e.type === 'touchend') {
+    audio(); // iOS só libera o som num gesto completo
+    if (!triedFullscreen) { triedFullscreen = true; enterFullscreen(); }
+  }
+};
+addEventListener('touchend', endTouch, { passive: false });
+addEventListener('touchcancel', endTouch, { passive: false });
+['gesturestart', 'gesturechange', 'dblclick', 'contextmenu'].forEach(ev => addEventListener(ev, e => e.preventDefault(), { passive: false }));
+const isFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const canFullscreen = () => !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+function enterFullscreen() {
+  const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req || isFullscreen()) return;
+  try {
+    const r = req.call(el, { navigationUI: 'hide' });
+    const lock = () => { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} };
+    if (r && r.then) r.then(lock).catch(() => {}); else lock();
+  } catch (e) {}
+}
+function exitFullscreen() { const f = document.exitFullscreen || document.webkitExitFullscreen; if (f && isFullscreen()) try { f.call(document); } catch (e) {} }
+// soltar tudo quando o app perde o foco (ligação, troca de app, notificação)
+function releaseInputs() { for (const k in keys) keys[k] = false; touch.stick = null; touch.buttons = {}; }
+addEventListener('blur', releaseInputs);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    releaseInputs(); persist();
+    if (scene === 'stage') scene = 'pause';
+    if (AC && AC.state === 'running') AC.suspend().catch(() => {});
+  }
+});
+addEventListener('pagehide', () => persist());
+const portraitMQ = matchMedia('(orientation: portrait) and (pointer: coarse)');
 cv.addEventListener('mousedown', e => { const p = toGame(e.clientX, e.clientY); handleDown('m', p.x, p.y); });
 addEventListener('mouseup', () => handleUp('m'));
 addEventListener('mousemove', e => { const p = toGame(e.clientX, e.clientY); mouse.x = p.x; mouse.y = p.y; handleMove('m', p.x, p.y); });
@@ -852,14 +896,24 @@ function inputAxis() {
   return { x, y };
 }
 
+// a tela é desenhada na resolução real do aparelho (até 2x), para o texto não ficar borrado
+let renderScale = 1;
 function resize() {
-  const vw = innerWidth, vh = innerHeight;
+  const vv = window.visualViewport, vw = vv ? vv.width : innerWidth, vh = vv ? vv.height : innerHeight;
   viewScale = Math.min(vw / W, vh / H);
   const cw = Math.floor(W * viewScale), ch = Math.floor(H * viewScale);
   cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
-  viewOX = (vw - cw) / 2; viewOY = (vh - ch) / 2;
+  viewOX = (innerWidth - cw) / 2; viewOY = (innerHeight - ch) / 2;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const bw = Math.min(2560, Math.max(W, Math.round(cw * dpr)));
+  if (cv.width !== bw) { cv.width = bw; cv.height = Math.round(bw * H / W); }
+  renderScale = cv.width / W;
+  ctx.imageSmoothingEnabled = false;
 }
-addEventListener('resize', resize); resize();
+addEventListener('resize', resize);
+addEventListener('orientationchange', () => setTimeout(resize, 250));
+if (window.visualViewport) visualViewport.addEventListener('resize', resize);
+resize();
 
 // ================================================================ desenho util
 function text(str, x, y, { size = 16, color = '#fff', align = 'left', weight = 800, shadow = true, base = 'alphabetic' } = {}) {
@@ -969,6 +1023,8 @@ function updateParticles(dt) {
     if (p.z < 0) { p.z = 0; p.vz *= -0.3; p.vx *= 0.7; }
   }
   particles = particles.filter(p => p.life > 0);
+  const cap = usingTouch ? 350 : 700; // teto para não travar celulares
+  if (particles.length > cap) particles.splice(0, particles.length - cap);
   for (const p of popups) { p.life -= dt; p.y -= 40 * dt; }
   popups = popups.filter(p => p.life > 0);
   for (const f of fxs) f.t += dt;
@@ -3291,6 +3347,7 @@ function drawSettings(dt) {
     if (resetArm > performance.now()) { const m = save.mute; save = DEFAULT_SAVE(); save.mute = m; persist(); selectedRegion = 6; resetArm = 0; }
     else resetArm = performance.now() + 3000;
   }, { style: 'ghost', size: 14 });
+  if (canFullscreen()) button(isFullscreen() ? 'Tela cheia   Ligada' : 'Tela cheia   Desligada', 290, 240, 240, 42, () => { isFullscreen() ? exitFullscreen() : enterFullscreen(); }, { style: 'ghost', size: 15 });
   text('O progresso fica salvo só neste navegador.', 54, 360, { size: 12, color: '#bdb2cc', weight: 500, shadow: false });
   button('← Início', 24, H - 58, 110, 36, () => { SFX.back(); scene = settingsBack; }, { style: 'flat', size: 14 });
   if (pressed.pause) scene = settingsBack;
@@ -3842,7 +3899,8 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   sceneT += dt;
   uiButtons = [];
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (scene === 'stage' && portraitMQ.matches) scene = 'pause'; // celular em pé: pausa até girar
+  ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
   ctx.clearRect(0, 0, W, H);
   switch (scene) {
     case 'loading': drawLoading(); break;

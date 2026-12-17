@@ -17,6 +17,15 @@ SHOTS=/tmp/ node tests/t7-equipamentos.js
 | t6 (v4) | criaturas das 8 regiões, clipes de combo | sem erros |
 | t2, t3 (antigos) | fluxo de fases, chefe, missões, defesa | sem erros |
 
+## v5.1 — celular (emulação)
+`tests/t8-celular.js` emula iPhone 13 e Pixel 7 na horizontal no Chromium e usa eventos de toque reais (multitoque via protocolo do navegador).
+13/13 verificações OK em cada aparelho, sem erros: resolução nativa, navegação só por toque, toque perto da borda de botão pequeno,
+analógico começando na faixa preta, soco junto com o analógico, nada preso ao soltar, teto de partículas, pausa ao sair do app,
+continuar por toque, tela cheia no primeiro toque, pausa com o celular em pé, resolução correta ao girar de volta.
+Regressões de computador (t6, t7) continuam passando.
+**Emulação não é um aparelho real:** o Safari do iPhone não permite tela cheia em páginas (só pelo atalho na tela inicial), e
+desempenho, som e toque reais não foram medidos.
+
 ## Verificação visual
 Capturas do inventário (mochila, detalhe com comparação, forja, materiais), drops em fase e HUD revisadas a olho.
 Corrigido: rótulo da aba Mochila ficava sob a seta.

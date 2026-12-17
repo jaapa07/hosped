@@ -4,11 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Hospedeiro">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="theme-color" content="#07060f">
 <title>Hospedeiro</title>
 <meta name="claude:search" content="Protótipo jogável de beat 'em up 2.5D em pixel art. O jogador é um espírito que nocauteia inimigos e possui os corpos deles, explorando um mapa de oito ilhas com arenas e chefes. Brawler de rolagem lateral com controles de teclado e de toque.">
 <style>
-  html, body { margin: 0; height: 100%; background: #07060f; overflow: hidden; touch-action: none;
+  html, body { margin: 0; height: 100%; background: #07060f; overflow: hidden; touch-action: none; overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
   canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; background: #000; }

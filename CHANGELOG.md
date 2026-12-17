@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## v5.1 — Celular
+- Tela desenhada na resolução real do aparelho (até 2x): texto e HUD nítidos em vez de esticados.
+- Toques valem na página inteira: o analógico pode começar nas faixas pretas ao lado do jogo.
+- Botões pequenos aceitam toque até ~20 px fora da borda (o mais próximo vence); na fase, 8 px para não roubar o analógico.
+- Tela cheia e trava na horizontal no primeiro toque (Android); botão "Tela cheia" em Ajustes onde o navegador permite.
+- Pausa automática ao trocar de app, receber ligação ou virar o celular em pé; som suspenso em segundo plano; progresso salvo ao sair.
+- Controles soltos ao perder o foco (nada fica "preso" apertado).
+- Som liberado também no fim do toque (exigência do iOS).
+- Bloqueio de zoom por pinça, toque duplo, menu de toque longo e rolagem elástica.
+- Teto de partículas: 350 no celular, 700 no computador.
+- Manifesto e ícones para "Adicionar à tela inicial": abre em tela cheia e na horizontal.
+
 ## v5 — Auditoria + Pacote 13 (núcleo)
 ### Auditoria (Etapa 1)
 - Ícones de talento T01–T40 reconvertidos: o redimensionamento deixava franja magenta. Agora usa alfa pré-multiplicado e zera pixels com alfa < 20.

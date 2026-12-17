@@ -32,6 +32,12 @@ ficam com você (Corrente de Almas) e mudam o que você pode fazer.
 | 13 Equipamentos | **Núcleo integrado (v5)**: 80 peças, 7 raridades, bônus 2/4/8, 10 elementos, inventário, forja, +10, venda, desmontagem, 16 materiais, nível 1–50. Faltam: 24 armas extras, 20 consumíveis, 12 cristais, 12 relíquias. |
 | 14–22 | Não iniciados no código. Arte depende de geração de imagem (ver PENDENCIAS.md). |
 
+## Celular (v5.1)
+- `resize()` ajusta `cv.width` à resolução do aparelho (até 2x, máx. 2560 px) e `renderScale`; o laço aplica
+  `ctx.setTransform(renderScale…)`. Todo desenho continua em coordenadas 896×504. Não use `setTransform` em outro lugar.
+- Toques são ouvidos na janela inteira; `hitButton()` dá margem extra a botões pequenos no toque.
+- Pausa automática: `visibilitychange` e celular em pé (`portraitMQ`). Tela cheia: `enterFullscreen()`.
+
 ## Limitação de ferramentas
 Esta sessão não tem ferramenta de geração de imagem. Toda arte nova foi feita por recolorização de assets existentes ou
 desenhada por código (pixel art 24×24). Os ícones desenhados por código são **provisórios**. Prompts para a arte final em

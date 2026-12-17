@@ -24,8 +24,12 @@ Prompts detalhados para a arte que falta: `docs/PROMPTS_ARTE.md`.
 | Etapa 7 | ajustes de combate | animações novas |
 | Etapa 8 | bestiário, 100 conquistas, arena, boss rush, NG+ | ícones de conquista |
 
+## Celular
+- [ ] Testar em aparelhos reais (iPhone e Android): desempenho, som, sensação do toque.
+- [ ] Opção de tamanho e posição dos botões de toque; vibração ao acertar.
+- [ ] Telas muito largas (20:9) ficam com faixas pretas; aproveitar a largura exigiria refazer o layout em 896×504.
+
 ## Achados da auditoria ainda abertos
-- Partículas sem limite: colocar teto (~600) para celulares.
 - Folhas H do Pacote 11 não são usadas (o jogo usa o atlas A).
 - Ataques de chefe usam padrões genéricos (investida, faixas, pulsos), não específicos de cada chefe.
 - Vida dos JSON é escalada no código (inimigos ×0,5, chefes ×0,34); documentar ou ajustar nos dados.
