@@ -80,7 +80,9 @@ const W8 = (pg, ms) => pg.waitForTimeout(ms);
   await setup();
   await pg.evaluate(() => { const e = game.enemies[0]; e.frozen = 2; e.burn = { t: 3, tick: 0.5, dmg: 1 }; e.shockT = 1; });
   await W8(pg, 300);
-  s = await vk(); ok(s.shard >= 4 && s.fire >= 1 && s.bolt >= 1, 'congelado, queimando e eletrizado ' + JSON.stringify({ shard: s.shard, fire: s.fire, bolt: s.bolt }));
+  // as faíscas elétricas surgem em rajadas: junta o máximo de 8 amostras para não depender de um único quadro
+  s = {}; for (let i = 0; i < 8; i++) { const q = await vk(); for (const k in q) s[k] = Math.max(s[k] || 0, q[k]); await W8(pg, 60); }
+  ok(s.shard >= 4 && s.fire >= 1 && s.bolt >= 1, 'congelado, queimando e eletrizado ' + JSON.stringify({ shard: s.shard, fire: s.fire, bolt: s.bolt }));
   await pg.screenshot({ path: out + 'p15-estados.png' });
   // veneno: tira vida mas não mata
   s = await pg.evaluate(async () => { const p = game.player; p.hp = 3; p.poison = { t: 1.2, tick: 0.01, dmg: 50 }; let min = 99; const g = game; for (let i = 0; i < 150; i++) { g.locked = false; g.t = 0; await new Promise(q => requestAnimationFrame(q)); min = Math.min(min, p.hp); } return [Math.round(min * 100) / 100, p.poison]; });

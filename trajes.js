@@ -51,11 +51,14 @@ function trajeFrame(img, key, fr, fw, ax, ay, cols, a) {
   g.drawImage(img, sx, sy, fw, fw, 0, 0, fw, fw);
 
   const B = BASE_SCALE, X = v => v / B + ax, Y = v => v / B + ay;
-  const hx = X(a[0]), hy = Y(a[1]), bx = X(a[2]), by = Y(a[3]), gx = X(a[4]), gy = Y(a[5]);
+  const hx = X(a[0]), hy = Y(a[1]), by = Y(a[3]);
   const lx = X(a[6]), ly = Y(a[7]), rx = X(a[8]), ry = Y(a[9]), Hp = Math.max(60, a[10] / B);
+  // ajustes por corpo do pacote Equipamentos-20 (traje82): centro e largura do peito, escala de mãos e pés, elmo
+  const id = +key.slice(1), A = ajuste82({ heroId: id }, a), u = A.u, k = A.k;
+  const bx = X(A.chest), gx = X(A.hand), gy = Y(A.wrist), ext = u[8];
   const rH = Hp * .14, feet = Math.max(ly, ry);
-  // hy marca o alto da cabeça (gerado pela silhueta); o centro da cabeça fica rH abaixo
-  const neck = hy + rH * 2.05, waist = by + (feet - by) * .18, tw = Hp * .165;
+  // hy marca o alto da cabeça (gerado pela silhueta); o pescoço fica cerca de dois raios abaixo
+  const neck = hy + rH * 2.05, waist = by + (feet - by) * .18, tw = u[7] * k / B * .5;
   const O = P.out, regions = [];
   const piece = (slot, half, x, y, w, h, path) => {
     const o = O[slot]; if (!o) return; const bx0 = trajeBoxOf(o.im, o.k, half); if (!bx0) return;
@@ -67,12 +70,12 @@ function trajeFrame(img, key, fr, fw, ax, ay, cols, a) {
   piece('armadura', null, bx - tw * 1.15, neck - 2, tw * 2.3, waist - neck + 6,
     q => { q.beginPath(); q.ellipse(bx, (neck + waist) / 2, tw * 1.08, (waist - neck) / 2 + 3, 0, 0, 7); });
   // botas: cada pé com uma metade do ícone (o par)
-  const bw = Hp * .2, bh = Hp * .19;
+  const bw = Hp * .2 * ext, bh = Hp * .19 * ext;
   for (const [fx, fy, half] of [[lx, ly, 0], [rx, ry, 1]])
     piece('botas', half, fx - bw / 2, fy - bh + 2, bw, bh,
       q => { q.beginPath(); q.rect(fx - bw * .62, fy - bh, bw * 1.24, bh + 4); });
   // luva: na mão da frente
-  const gr = Hp * .085;
+  const gr = Hp * .085 * ext;
   piece('luvas', 1, gx - gr * 1.1, gy - gr * 1.2, gr * 2.2, gr * 2.4,
     q => { q.beginPath(); q.ellipse(gx, gy, gr * 1.15, gr * 1.25, 0, 0, 7); });
   // sombra do desenho por cima das peças e recorte final pela silhueta
@@ -80,9 +83,15 @@ function trajeFrame(img, key, fr, fw, ax, ay, cols, a) {
     for (const r of regions) { g.save(); r(g); g.clip(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = .55; g.drawImage(sh, 0, 0); g.restore(); }
     g.globalCompositeOperation = 'destination-in'; g.drawImage(img, sx, sy, fw, fw, 0, 0, fw, fw); g.globalCompositeOperation = 'source-over';
   }
-  // elmo por cima da cabeça, sem cobrir o rosto: a base fica na altura da testa
+  // elmo: deslocamento lateral, avanço em movimento, largura e ajuste vertical por corpo (capacete81 do pacote
+  // Equipamentos-20); a base da peça fica na testa, para não cobrir o rosto
   const e = O.elmo, eb = e && trajeBoxOf(e.im, e.k);
-  if (eb) { const w = rH * 2.5, h = Math.min(w * eb[3] / eb[2], rH * 2.1); g.drawImage(e.im, eb[0], eb[1], eb[2], eb[3], hx - w / 2, hy + rH * .7 - h, w, h); }
+  if (eb) {
+    const moving = key[0] !== 'h' || (fr >= 1 && fr <= 6);
+    const [cx, cy, w] = capacete81({ heroId: id, state: moving ? 'run' : 'idle' }, a[0], a[1], k);
+    const W2 = w * k / B * .86, H2 = Math.min(W2 * eb[3] / eb[2], rH * 2.1);
+    g.drawImage(e.im, eb[0], eb[1], eb[2], eb[3], X(cx) - W2 / 2, hy + rH * .7 + (cy - a[1]) / B - H2, W2, H2);
+  }
   trajeCache.set(ck, c);
   if (trajeCache.size > TRAJE_MAX) trajeCache.delete(trajeCache.keys().next().value);
   return [c, ck];

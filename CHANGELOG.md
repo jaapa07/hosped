@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## v8.4 — Ajustes de equipamento por corpo (pacote Equipamentos-20)
+- Mesclada a tabela `traje82` do pacote (com `capacete81` e `ajuste82`), mantendo as peças pintadas no corpo da v8.3.
+- Armadura: centro e largura do peito próprios de cada um dos 20 corpos, com inclinação quando a cabeça vai à frente.
+- Botas e luva: tamanho por corpo; a luva e o anel seguem o ponto da mão ajustado.
+- Elmo: deslocamento lateral, avanço em corrida e ataque e largura por corpo. A base continua na testa (como na v8.3),
+  porque a altura original do pacote cobria o rosto de vários corpos.
+- Capa atrás do peito ajustado, com largura por corpo. Arma com escala por corpo, presa à mão no golpe e ao lado do
+  peito parada. Anel de volta, pequeno, na mão.
+- Provador do Santuário com margem maior em cima para chifres.
+- Os 104 ícones do pacote são idênticos aos do projeto; nenhum foi trocado.
+
 ## v8.3 — Peças vestidas no corpo
 - Elmo, armadura, luvas e botas deixaram de ser ícones colados sobre o personagem (a armadura caía na cintura, o elmo
   tapava o rosto e as botas pareciam figurinhas). Agora a arte de cada peça é recortada pela silhueta do próprio quadro

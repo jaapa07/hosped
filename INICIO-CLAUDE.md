@@ -1,4 +1,8 @@
-# HOSPEDEIRO 8.3 · Continuidade
+# HOSPEDEIRO 8.4 · Continuidade
+
+**8.4:** `traje82` (game.js, antes de armor8) guarda os ajustes por corpo; `ajuste82` e `capacete81` são usados por
+armor8 (capa, amuleto, anel), wear7 (arma) e trajes.js (peito, botas, luva e elmo). Para ajustar um corpo, edite a linha
+dele em `traje82`; o elmo usa a largura e os deslocamentos dela, mas a base fica na testa.
 
 **8.3:** as peças (elmo, armadura, luvas, botas) são pintadas no quadro do sprite por `trajes.js`, recortadas pela silhueta,
 usando os mesmos encaixes de mount81. Para ajustar uma região, mexa nas medidas em `trajeFrame` (neck, waist, tw, bw, gr,

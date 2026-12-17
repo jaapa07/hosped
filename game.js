@@ -3961,7 +3961,7 @@ function drawTitle(dt) {
   button('Espaços', 392, 282, 100, 44, () => { slotsBack = 'title'; scene = 'slots'; }, { style: 'flat', size: 15 });
   if (save.lastWin) button('Última vitória', 30, H - 58, 130, 36, () => { resultData = Object.assign({}, save.lastWin, { region: save.lastWin.report?.mode?.startsWith('limiar')?{...regionByI(save.lastWin.ri),nome:save.lastWin.report.name}:regionByI(save.lastWin.ri), win: true, replay: true }); scene = 'result'; sceneT = 0; resultView = 'rotas'; }, { style: 'flat', size: 14 });
   button('Ajustes', W - 130, H - 58, 100, 36, () => { settingsBack = 'title'; scene = 'settings'; }, { style: 'flat', size: 14 });
-  text('v8.3', W - 12, H - 10, { size: 10, align: 'right', color: '#8a80a8', weight: 600, shadow: false });
+  text('v8.4', W - 12, H - 10, { size: 10, align: 'right', color: '#8a80a8', weight: 600, shadow: false });
   if (pressed.confirm) goMap();
 }
 
@@ -4960,8 +4960,8 @@ function wear7(p,x,y,sc,r={}){
  const w=skin8('arma')
  rigTransform81(p,x,y,sc,r)
  if(w){
- const G=GEAR_BY_ID[w.id],im=IMG.eq[iconKey(G)],s=41+G.rar*2,attack=p.state==='attack'||p.state==='airatk'
- const at=r.a||mount81['h'+p.heroId][0];ctx.translate(attack?at[4]:at[2]-17,attack?at[5]:at[3]+4);const group=G.id.startsWith('AV')?Math.floor((Number(G.id.slice(2))-1)/4):Number(G.id.slice(1,3))%6
+ const G=GEAR_BY_ID[w.id],im=IMG.eq[iconKey(G)],s=(41+G.rar*2)*traje82[p.heroId][9],attack=p.state==='attack'||p.state==='airatk'
+ const at=r.a||mount81['h'+p.heroId][0];const body=ajuste82(p,at);ctx.translate(attack?body.hand:body.chest-body.u[7]*.46,attack?body.wrist:body.cy+9);const group=G.id.startsWith('AV')?Math.floor((Number(G.id.slice(2))-1)/4):Number(G.id.slice(1,3))%6
  const k=Math.min(1,p.t/(p.atkDur||.4))
  if(attack)ctx.translate(2*Math.sin(k*Math.PI),-2*Math.sin(k*Math.PI))
  ctx.rotate(attack?[-.45+1.55*k,-.68+1.98*k,-.52+2*k,-.74+2.14*k*k,.8,.3+Math.sin(k*6)*.82][group]:Math.PI*.95)
@@ -5226,10 +5226,44 @@ function rigTransform81(p,x,y,sc,r){
  ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(r.rot||0)
  ctx.scale(p.facing*sc/BASE_SCALE*(r.qx||1),sc/BASE_SCALE*(r.qy||1));ctx.globalAlpha=r.alpha??1
 }
+// Pacote Equipamentos-20 (por ID): elmo x,y,largura,altura; avanço em movimento; peito x,y,largura; tamanho das extremidades; tamanho da arma.
+const traje82=[null,
+ [3,0,31,28,3,3,-9,37,.96,.97],
+ [9,1,31,27,5,3,-9,34,.91,.93],
+ [5,1,35,29,2,3,-10,43,1.1,1.02],
+ [3,1,32,28,3,1,-8,35,.95,.92],
+ [12,2,31,27,5,4,-8,33,.91,.9],
+ [4,1,34,30,2,3,-8,41,1.03,1],
+ [4,-3,32,29,2,3,-10,39,1,.97],
+ [12,2,31,27,4,4,-8,34,.92,.91],
+ [6,1,34,29,2,2,-8,39,.98,1],
+ [11,1,31,28,5,3,-9,35,.92,.94],
+ [4,0,35,30,2,2,-8,44,1.12,1.04],
+ [3,-2,31,27,3,3,-9,34,.93,.91],
+ [0,-4,34,29,1,2,-10,41,1.04,1],
+ [9,2,30,27,4,3,-8,33,.9,.91],
+ [4,-1,36,31,3,3,-9,45,1.12,1.05],
+ [0,0,35,29,1,3,-9,41,1.04,1],
+ [0,-1,32,29,3,2,-8,36,.96,.95],
+ [-1,-5,32,28,3,2,-9,34,.93,.92],
+ [5,-1,35,31,4,4,-10,45,1.13,1.06],
+ [3,0,33,29,4,2,-9,38,.99,.98]]
+function capacete81(p,hx,hy,z){
+ const [dx,dy,w,h,step]=traje82[p.heroId]
+ const k=clamp(z,.92,1.03),moving=['attack','run','dash','airatk'].includes(p.state)
+ return [hx+(dx+(moving?step:0))*k,hy+dy*k,w*k/z,h*k/z]
+}
+function ajuste82(p,a){
+ const [hx,hy,bx,by,gx,gy,lx,ly,rx,ry,h]=a
+ const u=traje82[p.heroId],k=clamp(h/100,.84,1.05)
+ const lean=clamp((hx+u[0]-bx)*.26,-4,8)
+ const chest=bx+u[5]*k+lean,cy=by+u[6]*k
+ return {u,k,chest,cy,hand:gx-2*k,wrist:gy+1,boot:u[8],cross:Math.abs(rx-lx)<16&&Math.abs(ry-ly)<6}
+}
 function armor8(p,x,y,sc,behind,r={}){
  if(['down','dodge','dead'].includes(p.state)||home8().hide)return
  const [hx,hy,bx,by,gx,gy,lx,ly,rx,ry,height]=r.a||mount81['h'+p.heroId][0]
- const z=clamp(height/100,.72,1.06)
+ const {u,k:z,chest,cy,hand,wrist}=ajuste82(p,r.a||mount81['h'+p.heroId][0])
  rigTransform81(p,x,y,sc,r)
  const draw=(s,cx,cy,w,h,side=-1)=>{
   const it=skin8(s);if(!it)return
@@ -5237,10 +5271,10 @@ function armor8(p,x,y,sc,behind,r={}){
   const ww=Math.round(z*w),hh=Math.round(z*h)
   ctx.drawImage(im,side<0?0:side*64,0,side<0?128:64,128,Math.round(cx-ww/2),Math.round(cy-hh/2),ww,hh)
  }
- if(behind){ctx.translate(bx-11*z,by-8*z);ctx.rotate((p.state==='run'?.87:.36)+Math.sin((p.anim||0)*6)*.14);draw('capa',-6,27*z,42,64)}
+ if(behind){ctx.translate(chest-u[7]*.33*z,cy-7*z);ctx.rotate((p.state==='run'?.87:.36)+Math.sin((p.anim||0)*6)*.14);draw('capa',-5,29*z,u[7]+6,66)}
  else{
  // elmo, armadura, luvas e botas são pintados no corpo (trajes.js); aqui fica só o amuleto, pequeno, no peito
-  draw('amuleto',bx+1,(hy+by)/2+6*z,9,10)
+  draw('amuleto',chest+3*z,cy-5*z,11,13);draw('anel',hand+3*z,wrist+3*z,7,7)
  }
  ctx.restore()
 }
@@ -5248,8 +5282,8 @@ function mannequin81(t){
  const state=['idle','run','attack'][preview81],duration=clipDur('soco',heroSpeed({heroId:choice8}))
  const f={state,heroId:choice8,anim:t,facing:1,clip:'soco',atkDur:duration,t:(t*.58)%duration}
  const [im,key,fr,fw=192,ax=96,ay=187,cols=0]=pose(f),r={a:mount81[key]?.[fr],preview:true}
- const x=164,y=367,sc=1.02
- ctx.save();ctx.beginPath();ctx.rect(22,114,311,278);ctx.clip()
+ const x=164,y=372,sc=1.02
+ ctx.save();ctx.beginPath();ctx.rect(22,108,311,284);ctx.clip()
  orbit7(170,266,102,[choice8]);wings81(f,x,y,sc,r);armor8(f,x,y,sc,true,r)
  const suit=trajeFrame(im,key,fr,fw,ax,ay,cols,r.a)
  if(suit)drawSprite(suit[0],suit[1],0,x,y,sc,1,{},fw,ax,ay,0);else drawSprite(im,key,fr,x,y,sc,1,{},fw,ax,ay,cols)
