@@ -60,7 +60,7 @@ const DAY_PHASES = [
   { id: 'manha', nome: 'Manhã', icon: '☀', mul: [255, 236, 214], mulA: 0.10, add: [255, 224, 170], addA: 0.08, dark: 0 },
   { id: 'tarde', nome: 'Tarde', icon: '☀', mul: [255, 255, 255], mulA: 0, add: [255, 255, 255], addA: 0, dark: 0 },
   { id: 'por', nome: 'Pôr do sol', icon: '◐', mul: [255, 150, 110], mulA: 0.34, add: [255, 120, 60], addA: 0.10, dark: 0.08 },
-  { id: 'noite', nome: 'Noite', icon: '☾', mul: [70, 84, 150], mulA: 0.58, add: [90, 110, 255], addA: 0.04, dark: 0.35 },
+  { id: 'noite', nome: 'Noite', icon: '☾', mul: [96, 110, 170], mulA: 0.5, add: [90, 110, 255], addA: 0.05, dark: 0.26 },
 ];
 const dayPhaseI = t => Math.floor(((t % 1) + 1) % 1 * 4) % 4;
 const dayPhase = t => DAY_PHASES[dayPhaseI(t === undefined ? save.dayT : t)];
@@ -392,7 +392,7 @@ function wxDrawGrade() {
   if (!WX.region) return;
   const g = game;
   // céu fechado quando chove
-  const L = WX.layers, oc = L.has('tempestade') ? 0.42 : L.has('chuva_forte') || L.has('nevasca') ? 0.3 : L.has('chuva_leve') ? 0.16 : 0;
+  const L = WX.layers, oc = L.has('tempestade') ? 0.2 : L.has('chuva_forte') || L.has('nevasca') ? 0.14 : L.has('chuva_leve') ? 0.07 : 0; // v9.9.2: chuva escurece menos
   if (oc && prefs.wx) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; const v = Math.round(255 * (1 - oc * 0.6)); ctx.fillStyle = `rgb(${v - 8},${v - 4},${v + 8 > 255 ? 255 : v + 8})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }
   if (prefs.day) {
     const G = dayGrade(save.dayT), k = WX.def.grade;

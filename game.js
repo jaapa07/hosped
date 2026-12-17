@@ -4000,7 +4000,7 @@ function drawTitle(dt) {
   button('Ajustes', W - 130, H - 58, 100, 36, () => { settingsBack = 'title'; scene = 'settings'; }, { style: 'flat', size: 14 });
   button(reg98().aula?'Repetir tutorial':'Aprender a jogar',54,341,220,42,iniciar95,{style:'ghost',size:15,arrow:false});
   button('Conquistas',284,341,208,42,abrir98,{style:'ghost',size:15,arrow:false});
-  text('v9.9.1', W - 12, H - 10, { size: 10, align: 'right', color: '#8a80a8', weight: 600, shadow: false });
+  text('v9.9.2', W - 12, H - 10, { size: 10, align: 'right', color: '#8a80a8', weight: 600, shadow: false });
   if (pressed.confirm) goMap();
 }
 

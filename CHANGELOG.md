@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v9.9.2 — Chuva e noite menos escuras
+- Chuva escurece bem menos o cenário: tempestade 0,42 → 0,20; chuva forte/nevasca 0,30 → 0,14; garoa 0,16 → 0,07
+  (`wxDrawGrade` em clima.js).
+- Noite mais clara: tinta azul mais leve e vinheta menor (`DAY_PHASES`, fase noite). Ainda dá para ver que é noite.
+- Brilho médio medido no Porto: noite com tempestade 33 → 52, tarde com tempestade 82 → 97, noite seca 41 → 59.
+
 ## v9.9.1 — Base 9.9 + passo um pouco mais rápido
 - Projeto atualizado para a entrega 9.9 (Jogo + Recursos). Novidades da 8.7 à 9.9 estão em V8.7.md, V9.3.md, V9.4.md,
   V9.9.md e QA-9.9.md.
