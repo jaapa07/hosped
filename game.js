@@ -3,6 +3,9 @@
    As almas dos corpos anteriores ficam com você (Corrente de Almas).
    Canvas 2D puro, sem dependências. Resolução interna 896x504 (16:9). */
 'use strict';
+// Equipamentos só dão atributos: nada é desenhado no personagem (elmo, armadura, luvas, botas, capa, arma, amuleto,
+// anel e asas do conjunto completo). Troque para true para voltar a desenhá-los (trajes.js, armor8, wear7).
+const VISUAL_EQUIP=false;
 var practiceSave8=null;let storageWarning81=false;let frameErr82=0,errNote82=0;
 
 // ================================================================ base
@@ -3614,11 +3617,11 @@ function drawFighter(f) {
   if (f.state === 'guard') { ctx.strokeStyle = `rgba(93,255,168,${f.guardT < 0.22 ? 0.9 : 0.4})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(sx + f.facing * 30 * sc / BASE_SCALE, sy - 60 * sc / BASE_SCALE, 14, 46 * sc / BASE_SCALE, 0, 0, Math.PI * 2); ctx.stroke(); }
   if (f.state === 'dodge') drawSprite(img, key, fr, sx - f.facing * 22, sy, sc, f.facing, { alpha: 0.3, tint: FACTIONS[f.faction].cor, tintA: 0.6 }, fw, fax, fay, cols);
   const rig=f.isPlayer?{a:mount81[key]?.[fr],rot,alpha,qx,qy}:null
-  if(rig){wings81(f,sx+ox,sy+oy,sc,rig);armor8(f,sx+ox,sy+oy,sc,true,rig)}
-  const suit=rig&&trajeFrame(img,key,fr,fw,fax,fay,cols,rig.a);
+  if(rig){wings81(f,sx+ox,sy+oy,sc,rig);if(VISUAL_EQUIP)armor8(f,sx+ox,sy+oy,sc,true,rig)}
+  const suit=rig&&VISUAL_EQUIP&&trajeFrame(img,key,fr,fw,fax,fay,cols,rig.a);
   if(suit)drawSprite(suit[0], suit[1], 0, sx + ox, sy + oy, sc, f.facing, { rot, alpha, flash: f.flash, tint, tintA, qx, qy }, fw, fax, fay, 0);
   else drawSprite(img, key, fr, sx + ox, sy + oy, sc, f.facing, { rot, alpha, flash: f.flash, tint, tintA, qx, qy }, fw, fax, fay, cols);
-  if(rig){armor8(f,sx+ox,sy+oy,sc,false,rig);wear7(f,sx+ox,sy+oy,sc,rig)}if(f.nem8)badge8(f,sx,sy);if (f.state === 'power') drawAttachedMagic(f, sx, sy, sc);
+  if(rig&&VISUAL_EQUIP){armor8(f,sx+ox,sy+oy,sc,false,rig);wear7(f,sx+ox,sy+oy,sc,rig)}if(f.nem8)badge8(f,sx,sy);if (f.state === 'power') drawAttachedMagic(f, sx, sy, sc);
   if (f.isPlayer && game.scarab > 0) drawSprite(IMG.mag[20], 'mg20', 2, sx, sy - 150 * sc / BASE_SCALE + Math.sin(game.t * 4) * 3, 0.16, 1, { alpha: 0.85 }, 192, 96, 96);
   if (f.state === 'ko' && g.possessTarget === f) {
     const by = f.y - 70 - Math.sin(g.t * 5) * 4;
@@ -3961,7 +3964,7 @@ function drawTitle(dt) {
   button('Espaços', 392, 282, 100, 44, () => { slotsBack = 'title'; scene = 'slots'; }, { style: 'flat', size: 15 });
   if (save.lastWin) button('Última vitória', 30, H - 58, 130, 36, () => { resultData = Object.assign({}, save.lastWin, { region: save.lastWin.report?.mode?.startsWith('limiar')?{...regionByI(save.lastWin.ri),nome:save.lastWin.report.name}:regionByI(save.lastWin.ri), win: true, replay: true }); scene = 'result'; sceneT = 0; resultView = 'rotas'; }, { style: 'flat', size: 14 });
   button('Ajustes', W - 130, H - 58, 100, 36, () => { settingsBack = 'title'; scene = 'settings'; }, { style: 'flat', size: 14 });
-  text('v8.4', W - 12, H - 10, { size: 10, align: 'right', color: '#8a80a8', weight: 600, shadow: false });
+  text('v8.5', W - 12, H - 10, { size: 10, align: 'right', color: '#8a80a8', weight: 600, shadow: false });
   if (pressed.confirm) goMap();
 }
 
@@ -4937,7 +4940,7 @@ function orbit7(x,y,r,ids){
 }
 function wings81(p,x,y,sc,r={}){
  if(['dead','down','dodge'].includes(p.state))return
- const full=Object.values(gear().sets).includes(8),a=soul7()
+ const full=VISUAL_EQUIP&&Object.values(gear().sets).includes(8),a=soul7()
  rigTransform81(p,x,y,sc,r);const now=r.preview?performance.now()/1000:game.t
  const dark=!r.preview&&a.h<20&&game.chain.length>=2&&game.fury>=90
  if(dark||full){
@@ -5031,7 +5034,7 @@ function hub7(){
  btn(heroById(pick7).nome+'   ›',153,396,227,cycle)
  line('Atributos do conjunto',505,153,338,20)
  Object.entries(gear().st).forEach(([k,v],i)=>line(STAT_NOME[k]+'   '+STAT_FMT(k,v),506,188+i*27,320,14))
- line('8 peças iguais ativam a aura e +10% de dano.',505,388,335,12,tone7())
+ line(VISUAL_EQUIP?'8 peças iguais ativam a aura e +10% de dano.':'8 peças do mesmo conjunto dão +10% de dano.',505,388,335,12,tone7())
  btn('Abrir mochila',504,405,300,()=>{if(back7==='inventory'){scene='inventory';invTab='mochila'}else openInventory(back7==='sanctuary'?'sanctuary':'map')})
  }else if(tab7===3){
  const w=equippedItem('arma')
@@ -5313,7 +5316,8 @@ function hall8(){
  const pay=(v,fn)=>{if(save.coins<v){info8='Faltam '+(v-save.coins)+' moedas.';return}save.coins-=v;fn();persist();SFX.chest()}
  l('SANTUÁRIO',26,39,290,25);l('Refúgio nível '+a.rank+'   /   '+save.coins+' moedas',324,35,282,15,'#ffd990')
  b('Mapa',751,11,118,goMap);if(pressed.pause)goMap()
- ;['Refúgio','Dimensões','Visuais','Vínculos','Nêmesis'].forEach((s,i)=>b(s,24+i*171,63,164,()=>{page8=i;info8=''},page8===i))
+ ;if(!VISUAL_EQUIP&&page8===2)page8=0
+ ;(VISUAL_EQUIP?[0,1,2,3,4]:[0,1,3,4]).forEach((i,n,L)=>{const w=L.length===5?164:211,step=L.length===5?171:214;b(['Refúgio','Dimensões','Visuais','Vínculos','Nêmesis'][i],24+n*step,63,w,()=>{page8=i;info8=''},page8===i)})
  const cycle=()=>{choice8=save.known[(save.known.indexOf(choice8)+1)%save.known.length];a.favorite=choice8;persist();info8=''}
  if(page8===0){
  ctx.drawImage(IMG.rift8[1],25,121,504,284)

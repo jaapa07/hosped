@@ -1,4 +1,4 @@
-// v8.3: peças vestidas no corpo (trajes.js). Uso: python3 -m http.server 8765 &  node tests/t17-trajes.js
+// v8.5: equipamentos só dão atributos (VISUAL_EQUIP=false); o módulo trajes.js continua funcionando se for religado. Uso: python3 -m http.server 8765 &  node tests/t17-trajes.js
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 896, height: 504 } });
@@ -44,6 +44,20 @@ const { chromium } = require('playwright');
   ok('nada vaza fora da silhueta abaixo do pescoço', r.leak === 0, String(r.leak));
   ok('quadro fica em cache', r.cached);
   ok('"Ocultar armadura" desliga a pintura', r.hidden === null);
+  const v = await pg.evaluate(() => {
+    const eq = new Set(Object.values(IMG.eq)); let drawn = 0;
+    const di = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (im, ...r) { if (eq.has(im) && this.canvas.id === 'game') drawn++; return di.call(this, im, ...r); };
+    startStage(0, 13); const p = game.player;
+    for (const st of ['idle', 'run', 'attack']) { p.state = st; for (let i = 0; i < 10; i++) { p.anim = i / 10; p.t = i / 40; uiButtons = []; drawStage(); } }
+    const inStage = drawn;
+    game = null; open8(2); uiButtons = []; hall8();
+    CanvasRenderingContext2D.prototype.drawImage = di;
+    return { VISUAL_EQUIP, inStage, page: page8, tab: uiButtons.some(b => b.label === 'Visuais'), dano: gear().st.atk };
+  });
+  ok('equipamento não é desenhado no personagem durante a fase', !v.VISUAL_EQUIP && v.inStage === 0, JSON.stringify(v));
+  ok('aba Visuais some do Santuário', !v.tab && v.page !== 2);
+  ok('equipamento continua dando atributos', v.dano > 0, 'dano +' + v.dano);
   ok('sem erros de página', !err.length, JSON.stringify(err));
   await b.close();
   process.exit(res.every(Boolean) ? 0 : 1);

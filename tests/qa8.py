@@ -22,8 +22,11 @@ with sync_playwright() as P:
   snap('ref');hit(695,355);assert e('home8().rank')==2
   hit(692,305);assert e('save.cons.C01')>=5
   e('''()=>{for(let i=1;i<=8;i++){let v=addItem("S03-"+i,true);save.equip[SLOTS[i-1]]=v.u}gearCache=null}''')
+  names=['Refúgio','Dimensões','Visuais','Vínculos','Nêmesis']
   for i in [2,3,4,1]:
-   hit(96+i*171,82);assert e('page8')==i;snap('tab'+str(i))
+   if i==2 and not e('VISUAL_EQUIP'):continue  # v8.5: sem aba Visuais
+   bx=e('n=>{const b=uiButtons.find(o=>o.label===n);return b&&[b.x+b.w/2,b.y+b.h/2]}',names[i])
+   hit(bx[0],bx[1]);assert e('page8')==i;snap('tab'+str(i))
   hit(118,250);assert e('game.realm8')==0
   print('OK menus',touch,flush=True)
   for i in range(8):

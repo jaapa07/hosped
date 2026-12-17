@@ -14,11 +14,15 @@ with sync_playwright() as p:
  for x,y in [(593,140),(783,140),(600,190)]:
   click(x,y);ev('uiButtons.find(o=>o.label==="Voltar").cb()');t.wait_for_timeout(170)
   assert ev('scene')=='sanctuary'
- click(450,80)
- for i in range(3):
-  click(69+i*102,402);assert ev('preview81')==i
-  t.screenshot(path='/tmp/pose81'+str(i)+'.png')
- click(181,444);ev('goMap();open8()');assert ev('choice8')==14
+ # v8.5: sem aba Visuais (equipamento só dá atributos); a prévia só roda se VISUAL_EQUIP for religado
+ if ev('VISUAL_EQUIP'):
+  click(450,80)
+  for i in range(3):
+   click(69+i*102,402);assert ev('preview81')==i
+   t.screenshot(path='/tmp/pose81'+str(i)+'.png')
+  click(181,444);ev('goMap();open8()');assert ev('choice8')==14
+ else:
+  assert not ev('uiButtons.some(b=>b.label==="Visuais")')
  print(ev("""()=>{let n=0;for(const [key,arr] of Object.entries(mount81)){
  let id=+key.slice(1),f={heroId:id,anim:0,facing:1,t:.1,clip:'soco',state:key[0]==='c'?'attack':'idle'}
  for(const a of arr){if(a.length!==11||!a.every(Number.isFinite))throw Error(key);for(let d of [-1,1]){f.facing=d;let rig={a,preview:true};wings81(f,150,300,.6,rig);armor8(f,150,300,.6,true,rig);armor8(f,150,300,.6,false,rig);wear7(f,150,300,.6,rig);n++}}}

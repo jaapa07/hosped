@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## v8.5 — Equipamentos só dão atributos
+- Os equipamentos deixaram de aparecer no personagem: nada de elmo, armadura, luvas, botas, capa, arma, amuleto, anel
+  nem asas do conjunto completo. Continuam dando todos os atributos, passivas, cristais, traços e bônus de conjunto
+  (8 peças iguais seguem dando +10% de dano). Inventário, forja, ícones e mochila não mudaram.
+- A aba Visuais do Santuário saiu (não havia mais o que mostrar); as outras quatro abas ficaram mais largas.
+- Asas e aura da forma do Abismo e da humanidade (Fenda) continuam, porque não são equipamento.
+- Para voltar a desenhar as peças, troque `VISUAL_EQUIP` para `true` no topo de game.js. O código de trajes (trajes.js,
+  armor8, wear7, traje82) foi mantido.
+- Testes: t17 confere que nada do equipamento é desenhado na fase e que os atributos continuam; qa8 e qa81 se adaptam
+  à ausência da aba Visuais.
+
 ## v8.4 — Ajustes de equipamento por corpo (pacote Equipamentos-20)
 - Mesclada a tabela `traje82` do pacote (com `capacete81` e `ajuste82`), mantendo as peças pintadas no corpo da v8.3.
 - Armadura: centro e largura do peito próprios de cada um dos 20 corpos, com inclinação quando a cabeça vai à frente.

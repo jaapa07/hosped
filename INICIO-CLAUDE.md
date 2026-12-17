@@ -1,4 +1,7 @@
-# HOSPEDEIRO 8.4 · Continuidade
+# HOSPEDEIRO 8.5 · Continuidade
+
+**8.5:** a pedido do dono do projeto, equipamentos não são desenhados no personagem (`VISUAL_EQUIP=false` no topo de
+game.js); só dão atributos. A aba Visuais do Santuário fica oculta. Não religue sem pedido.
 
 **8.4:** `traje82` (game.js, antes de armor8) guarda os ajustes por corpo; `ajuste82` e `capacete81` são usados por
 armor8 (capa, amuleto, anel), wear7 (arma) e trajes.js (peito, botas, luva e elmo). Para ajustar um corpo, edite a linha
