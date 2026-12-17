@@ -27,15 +27,39 @@ Para jogar, abra `index.html` por um servidor local (por exemplo `python3 -m htt
 - **Poderes das almas:** 20 especiais próprios (Roda em Brasa, Corvo do Vazio, Lótus do Amanhecer, Campo Magnético, Selo do Escaravelho e outros) com animação, magia, som e recarga. Um corpo com o poder liberado troca o especial de facção pelo poder da alma, e o Eco dessa alma também passa a usá-lo. Os chefes já lutam com o poder deles.
 - **Dissolução:** lacaios viram pó ao cair, corpos abandonados se desfazem e o corpo novo se forma do pó ao ser possuído.
 - **Lacaios sem alma:** mascarados, goblins, robôs e espectros não podem ser possuídos e nunca são enganados pelo disfarce.
+- **Inimigos da região** (24, três por ilha): também sem alma, cada um com um papel e um aviso antes de agir.
+  - Flanco: dá a volta e salta pelas costas.
+  - Veloz: salta para onde você estava.
+  - Pesado: planta os pés e avança em linha reta. O Pé de Neve salta e faz tremor; a Escama Ácida gira a cauda.
+  - Controle: marca o piso e deixa um perigo nele. Pode ser poça quente, pulso que empurra de faixa, água que deixa lento, gelo que congela, satélite que cai, nuvem ou puxão.
+  - Guarda: bloqueia o primeiro golpe de frente e revida. As costas ficam expostas.
+  - Suporte: o Doutor Frasco cura aliados e a Noiva da Névoa os deixa intocáveis por um pulso.
+  - As ondas de cada ilha seguem `encontros.json`, misturadas com corpos possuíveis e lacaios.
+- **Chefes de região** (8): cada ilha termina com uma elite possuível (o herói-chefe antigo) e depois o chefe da região.
+  - O chefe tem 3 fases, que trocam a 65% e a 30% da vida. Cada fase tem seu quadro, sua regra e seus tempos de aviso e de vulnerabilidade.
+  - Os ataques sempre avisam antes no piso: investida numa faixa, faixas que explodem (alternadas a partir da fase 2) e pulsos de fora para dentro na fase 3.
+  - Depois de cada ataque, o chefe fica **vulnerável** e leva 50% a mais de dano; fora dessa janela, leva 30% a menos.
+  - Ao cair, deixa a **memória da região**. As memórias aparecem no mapa.
+- **Combos** (atlas de 14 quadros por herói):
+  - O soco virou sequência de soco, chute e gancho final, que lança o alvo.
+  - A esquiva baixa só é invulnerável entre 45 e 200 ms.
+  - A defesa perfeita tem janela de 115 ms; logo depois, SOCO faz o **contra-ataque** de dois golpes.
+  - Quem cai usa os quadros de queda e levanta.
+  - Os tempos de cada clipe seguem a velocidade do corpo, de 0,8 a 1,22.
+- **Talentos** (mapa → Talentos): 16 pontos em 4 ramos (Fúria, Guarda, Alma e Trilha) com 40 passivas.
+  - Abrir um ramo custa 1 ponto, e cada talento custa mais 1.
+  - Um talento que sustenta outro ativo não pode ser removido. Fora isso, dá para refazer a configuração livremente.
+  - A ordem das proteções contra golpe fatal é Selo do Escaravelho, depois Última fortaleza, depois Renascença.
+  - Cada ilha tem 3 baús (dois soltos e o do guardião) para os talentos de baú.
 - **Cenário:** caixas e barris quebráveis soltam comida, poção e moedas. Depois do chefe, um portal leva para fora.
-- **Mapa:** 8 ilhas que vão sendo liberadas em sequência, cada uma com 3 arenas e um chefe. Todo corpo possuído entra na coleção e pode ser escolhido como corpo inicial.
+- **Mapa:** 8 ilhas que vão sendo liberadas em sequência, cada uma com 3 arenas, uma elite e um chefe. Todo corpo possuído entra na coleção e pode ser escolhido como corpo inicial.
 
 ## Controles
 
 | Ação | Teclado | Toque |
 |---|---|---|
 | Mover | Setas ou WASD | Arrastar na metade esquerda |
-| Soco (combo de 3) | J ou Z | SOCO |
+| Soco (soco, chute, gancho; contra-ataque após defesa perfeita) | J ou Z | SOCO |
 | Pulo (soco no ar) | K, X ou Espaço | PULO |
 | Especial | L ou C | ESPEC |
 | Possuir | E ou V | POSSUIR |
@@ -53,10 +77,16 @@ Para jogar, abra `index.html` por um servidor local (por exemplo `python3 -m htt
   - `cenarios/` (1536 × 504) e `ilhas/` (448 × 448).
   - `musicas/` (um loop por ilha e um do mapa) e `sons/` (efeitos).
   - `especiais/` (movimentos, magias, golpes e sons dos 20 poderes), `dissolucao/` (morte e renascimento) e `almas/` (retratos e sinais do Diário).
+  - `chefes/` (B01–B08, 3 quadros de 320 px, um por fase), `inimigos/` (E01–E24, 3 poses de 192 px), `combos/` (A01–A20, atlas de 14 quadros) e `talentos/` (T01–T40, ícones de 64 px).
+  - Os sprites novos foram reduzidos a 256 cores, sem perda visível. Assim ocupam um terço do tamanho.
 
 ## Limitações conhecidas
 
 - Os cenários têm uma tela de largura e se repetem espelhados. Camadas separadas permitiriam paralaxe real.
-- Lacaios usam 4 quadros para tudo. Os heróis não têm caminhada de inimigo nem quadros de queda ao chão (o jogo gira o quadro de dano).
+- Lacaios usam 4 quadros para tudo, e os inimigos da região usam 3 (parado, avanço e ação). Os chefes têm um quadro por fase e se movem por efeito, sem animação de caminhada.
+- A vida dos JSON foi reduzida para o dano dos corpos: os inimigos ficam com metade e os chefes com 34%. O balanceamento ainda não foi ajustado em jogo.
+- Os ataques dos chefes usam três padrões comuns (investida, faixas e pulsos) com a cor e os tempos de cada um. Regras únicas, como cópias falsas, casulos que curam ou a ordem da coroa, aparecem só como texto da fase. Só a Órbita Zero tem efeito próprio: ela puxa o jogador para o centro.
+- O talento Arquivo vivo dá 20% a mais de moedas ao liberar um poder, porque o jogo não tem experiência. Os talentos de energia usam a barra de fúria.
+- Os quadros novos do pacote 11 vêm em dois formatos (H e A). O jogo usa só o atlas A, que já contém as 5 poses novas.
 - Telas de título, resultado, Coleção e Ajustes seguem o pacote de menus; o mapa ainda usa o visual anterior.
 - O progresso fica só no navegador (localStorage).
