@@ -1,4 +1,11 @@
 # Hospedeiro (protótipo)
+ 
+**Versão 8.1** — Comece por INICIO-CLAUDE.md. As instruções e notas abaixo são históricas.
+ 
+**Atualização 8.0** — Leia V8.md e Hospedeiro-8.0-QA.md. Os registros abaixo descrevem versões anteriores.
+ 
+**Versão 7.0** — Leia V7.md primeiro. As notas de versões anteriores abaixo são históricas.
+
 
 Brawler 2.5D em pixel art. Você é um espírito lutador: nocauteia inimigos e **possui o corpo deles**.
 

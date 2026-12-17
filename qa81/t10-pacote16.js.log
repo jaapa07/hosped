@@ -1,0 +1,25 @@
+OK   save antigo continua no espaço 1 [777,7]
+OK   som desligado migrado para preferências
+OK   título mostra espaço em uso
+OK   tela de espaços: 1 em uso + 2 vazios
+OK   novo jogo no espaço 2 {"slot":2,"coins":0,"cleared":0,"k":true,"g":null}
+OK   espaço 1 preservado
+OK   troca de espaço ida e volta [1,777,4321]
+OK   código exportado e lido de volta
+OK   códigos inválidos recusados [true,true,true]
+OK   campos estranhos e tipos errados descartados {"c":0,"l":3,"own":false}
+OK   importar em espaço vazio grava direto [777,1,null]
+OK   substituir espaço ocupado pede confirmação 777,999
+OK   apagar pede confirmação antes
+OK   ajustes alteram preferências {"slot":1,"music":0.6,"sfx":1,"mute":false,"vib":true,"shake":false,"touchSize":1.2,"touchAlpha":0.9,"wx":2,"day":true}
+OK   volume da música aplicado 0.252
+OK   tela de controles abre
+OK   preferências persistem após recarregar
+OK   controle move o foco no título [true,"Coleção"]
+OK   botão A ativa o botão focado (título → mapa) map
+OK   controle move o personagem (140 → 228)
+OK   botão X ataca run → attack
+OK   Start pausa
+OK   Start volta ao jogo e tempo de jogo conta ["stage",true]
+OK   sem erros de página 
+0

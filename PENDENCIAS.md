@@ -1,12 +1,11 @@
 # PENDÊNCIAS
 
-## Limitação principal
-Não há ferramenta de geração de imagem nesta sessão. Arte nova só por recolorização ou pixel art desenhada por código.
-Prompts detalhados para a arte que falta: `docs/PROMPTS_ARTE.md`.
+## Arte v5.7
+Consulte V5.7.md para o estado atual dos equipamentos.
 
 ## Pacote 13 — parte 2
 - [x] 24 armas avulsas, 20 consumíveis, 12 cristais, 12 relíquias (v5.2)
-- [ ] Arte final para 64 ícones provisórios (40 de arma, capa, anel e amuleto dos conjuntos + 24 armas avulsas)
+- [x] 104 ícones dos equipamentos em PNG transparente (v5.7)
 - [ ] Balanceamento fino de preços, chances de saque e valores dos traços com jogo real
 
 ## Pacotes 14–22

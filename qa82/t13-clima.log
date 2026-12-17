@@ -1,0 +1,27 @@
+OK   clima das 8 dimensões, hora inicial, reservas fixas {"reg":8,"dayT":0.05,"pool":1320,"prefs":[2,true]}
+OK   8 dimensões × 4 horas com camadas e rótulo
+OK   rótulo da noite
+OK   Reino Congelado à noite tem aurora reflexos,neve,aurora
+OK   Santuário à noite tem vaga-lumes e cachoeira
+OK   os 24 climas aparecem em alguma dimensão 
+OK   tempestade com chuva e relâmpago {"n":237,"bolt":true,"cap":640}
+OK   teto de partículas respeitado e objetos reaproveitados {"live":632,"cap":640,"free":268,"all":900}
+OK   modo leve (120) e desligado (0)
+OK   o tempo passa e a fase muda de Manhã para Tarde [0,1,0.2521]
+OK   dia e noite desligado congela a hora
+OK   faíscas de impacto {"spark":6,"flash":1}
+OK   acerto crítico com estrela {"spark":20,"flash":2,"star":1,"shock":1}
+OK   onda de choque
+OK   explosão da bomba {"fire":30,"smoke":56}
+OK   congelado, queimando e eletrizado {"shard":8,"fire":9,"bolt":1}
+OK   veneno tira vida sem matar e acaba [1,null]
+OK   bolhas de veneno
+OK   cura, escudo e invulnerável {"pillar":1,"glyph":13,"hex":1}
+OK   subir de nível {"pillar":1,"shock":3}
+OK   absorção espiritual no nocaute 6
+OK   teletransporte na possessão
+OK   quebra de armadura e rastro de movimento {"shard":10,"trail":3}
+OK   reserva de efeitos de combate respeitada
+OK   hora do dia fica no save
+OK   ajustes de clima e de dia e noite
+OK   sem erros 

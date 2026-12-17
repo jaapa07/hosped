@@ -9,6 +9,13 @@ python3 -m http.server 8765 &
 SHOTS=/tmp/ node tests/t7-equipamentos.js
 ```
 
+## v8.2 — QA de ponta a ponta
+Relatório completo em `Hospedeiro-8.2-QA.md` e registros em `qa82/`.
+- Herdados: t7 21/21, t8 26 (13 por aparelho), t9 17/17, t10 24/24, t11 2/2, t12 11/11, t13 27/27, t14 14/14, t15 OK, qa81, qa8 e stress8 OK.
+- Novos: `t16-robustez.js` 9/9. `q1-telas.js`: 46 telas × 2 perfis, sem erros. `q2-campanha.js`: 8/8 ilhas só com entradas (corpo
+  invulnerável). `q3-saves.js`: código da v5.6 abre e códigos com campos estragados não quebram.
+- Nenhum teste em aparelho ou controle físico.
+
 ## v5 (17/12/2026)
 | Teste | O que cobre | Resultado |
 |---|---|---|

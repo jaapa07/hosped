@@ -1,0 +1,11 @@
+OK   pulo simples {"max":64,"jumps":1,"z":0,"j":0}
+OK   pulo duplo sobe mais (64 → 122) e zera ao pousar
+OK   sem terceiro pulo no ar
+OK   supremo bloqueado sem fúria cheia
+OK   supremo gasta a fúria e deixa invulnerável ["supreme",0,true]
+OK   supremo acerta todos ao redor [35,53,35]
+OK   supremo causa mais dano que o especial (10 → 35)
+OK   tecla T aciona o supremo
+OK   sem erros 
+OK   botão SUPREMO no toque
+OK   sem erros no celular 

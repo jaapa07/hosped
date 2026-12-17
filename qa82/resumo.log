@@ -1,0 +1,23 @@
+t7-equipamentos exit=0 ok=21 fail=0
+t8-celular exit=0 ok=26 fail=0
+t9-itens exit=0 ok=17 fail=0
+t10-pacote16 exit=0 ok=24 fail=0
+t11-toque16 exit=0 ok=2 fail=0
+t12-pulo-supremo exit=0 ok=11 fail=0
+t13-clima exit=0 ok=27 fail=0
+t14-talentos exit=0 ok=14 fail=0
+t15-fenda exit=0 ok=1 fail=0
+qa81 exit=0 OK navegação, prévia, corpo escolhido, encaixes, aviso e recuperação
+qa8 exit=0 OK 200 combinações renderizadas, regente, roubo dos 8 chefes, agarrão, fuga, abandono
+stress8 exit=0 OK sem troca de cena atrasada
+OK    código da v5.6 lido na 8.1 {"level":12,"coins":321,"cleared":[0,1],"abyss":{},"sanctuary":{}}
+OK    código estragado 1 mapa:ok santuario:ok fenda:ok fase:ok limiar:ok {"h":0,"form":"Entidade do Abismo","rank":1,"coins":321}
+OK    código estragado 2 mapa:ok santuario:ok fenda:ok fase:ok limiar:ok {"h":100,"form":"Guardião das Almas","rank":1,"coins":321}
+OK    código estragado 3 mapa:ok santuario:ok fenda:ok fase:ok limiar:ok {"h":60,"form":"Hospedeiro Consciente","rank":1,"coins":321}
+ERROS []
+toque/forja: alvo de toque pequeno "Conjuntos" 96x22
+toque/forja: alvo de toque pequeno "Armas avulsas" 120x22
+ERROS []
+FIM {"cleared":8,"fim":["Pacto dos vivos"],"scene":"map","lastWin":true} ERROS []
+
+[exited with code 0]

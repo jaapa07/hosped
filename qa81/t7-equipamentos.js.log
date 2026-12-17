@@ -1,0 +1,26 @@
+OK   GEAR = 80 de conjunto + 24 avulsas
+OK   ícones carregados 104
+OK   materiais 16
+OK   migração de save + presente {"inv":2,"eq":{"arma":1,"botas":2},"coins":500,"lvl":1,"cleared":[0,1,6],"gear":104,"icons":104,"mats":16}
+OK   arma dá ataque {"atk":11,"hp":0,"def":1,"crit":0,"vel":2.5,"fury":0,"heal":0}
+OK   botão Inventário no mapa
+OK   cena inventory
+OK   Equipar
+OK   armadura equipada
+OK   nível mínimo bloqueia S10
+OK   aprimorar +3 [16,[3,17.439999999999998,4880]]
+OK   venda exige confirmação
+OK   vendido após confirmar
+OK   desmontar dá material
+OK   forjar S02-5
+no button Forjar
+OK   S10 bloqueado na forja
+OK   voltar ao mapa
+OK   XP ganho [[0,6],[78,6]]
+pickups ["cons","comida","cons","mat","moeda","moeda"]
+OK   coleta de equipamento
+OK   Inventário na pausa
+scene after back pause
+OK   persistência após reload {"inv":8,"p":3,"gift":true}
+ERRS []
+0

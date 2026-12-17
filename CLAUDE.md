@@ -1,4 +1,11 @@
 # CLAUDE.md — estado real do projeto HOSPEDEIRO
+ 
+**Versão 8.1** — Comece por INICIO-CLAUDE.md. As instruções e notas abaixo são históricas.
+ 
+**Atualização 8.0** — Leia V8.md e Hospedeiro-8.0-QA.md. Os registros abaixo descrevem versões anteriores.
+ 
+**Versão 7.0** — Leia V7.md primeiro. As notas de versões anteriores abaixo são históricas.
+
 
 Arquivo de continuidade entre sessões. Atualize ao fim de cada etapa. Descreve só o que existe de fato.
 
@@ -70,10 +77,8 @@ ficam com você (Corrente de Almas) e mudam o que você pode fazer.
   de nível, ganhar memória, libertar dimensão e aos 300 nocautes. `fixTalents()` roda no carregamento e em `loadSlot`.
 - Campos de save: `talEarned` (último total avisado), `talentReset` (mostra o aviso de árvore reiniciada).
 
-## Limitação de ferramentas
-Esta sessão não tem ferramenta de geração de imagem. Toda arte nova foi feita por recolorização de assets existentes ou
-desenhada por código (pixel art 24×24). Os ícones desenhados por código são **provisórios**. Prompts para a arte final em
-`docs/PROMPTS_ARTE.md`. Não declare assets que não existem.
+## Equipamentos v5.7
+Leia V5.7.md. Os 104 ícones foram substituídos. Preserve os IDs e use calculateGear para comparar trocas.
 
 ## Repositório e entrega
 - Repositório: github.com/jaapa07/hosped, branch `main`.

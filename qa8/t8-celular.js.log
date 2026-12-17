@@ -1,0 +1,29 @@
+iPhone OK   resolução nativa {"bw":1216,"css":"608px","rs":1.3571428571428572,"vs":0.6785714285714286,"ox":71}
+iPhone OK   tocar Entrar → map
+iPhone OK   botão pequeno aceita toque perto da borda
+iPhone OK   voltar por toque
+iPhone OK   analógico começando na faixa preta move (140→207)
+iPhone OK   soco junto com o analógico (multitoque): attack
+iPhone OK   nada fica preso ao soltar
+iPhone OK   teto de partículas 350
+iPhone OK   pausa ao sair do app
+iPhone OK   continuar por toque
+iPhone OK   entrou em tela cheia no primeiro toque
+iPhone OK   pausa com celular em pé
+iPhone OK   resolução volta ao girar
+iPhone ERRS []
+Pixel OK   resolução nativa {"bw":1280,"css":"640px","rs":1.4285714285714286,"vs":0.7142857142857143,"ox":111.5}
+Pixel OK   tocar Entrar → map
+Pixel OK   botão pequeno aceita toque perto da borda
+Pixel OK   voltar por toque
+Pixel OK   analógico começando na faixa preta move (140→215)
+Pixel OK   soco junto com o analógico (multitoque): attack
+Pixel OK   nada fica preso ao soltar
+Pixel OK   teto de partículas 350
+Pixel OK   pausa ao sair do app
+Pixel OK   continuar por toque
+Pixel OK   entrou em tela cheia no primeiro toque
+Pixel OK   pausa com celular em pé
+Pixel OK   resolução volta ao girar
+Pixel ERRS []
+0

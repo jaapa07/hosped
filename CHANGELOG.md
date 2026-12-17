@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## v8.2 — QA de ponta a ponta e robustez
+Feita sobre a 8.1 recebida. Nenhuma regra de jogo, ID, preço ou formato de save (HOSP1, chaves, 3 espaços) mudou.
+- Um erro numa tela não trava mais o jogo. Antes, o laço de quadros parava e a tela congelava. Agora a fase vai para a
+  pausa (a partida continua) e as outras telas voltam ao mapa, com o aviso "Algo falhou nesta tela. O progresso está salvo.".
+- Os campos novos do save (`abyss` e `sanctuary`) são validados ao carregar ou importar: humanidade fica entre 0 e 100,
+  nível do refúgio entre 1 e 5, contadores não negativos, mapas sempre como objeto, e um Nêmesis com corpo, ilha ou nível
+  inválido é descartado. Antes, um código editado à mão ou corrompido (por exemplo, humanidade −50 ou rival numa ilha
+  inexistente) derrubava o mapa, o Santuário e a Fenda. Nível de refúgio negativo deixava "Ampliar" com preço negativo.
+- O aviso de estado ("Tempo lento/acelerado", "Treino 30 s", "Agarrado", "Especial roubado") saiu de cima do nome da
+  fase e fica logo abaixo da faixa do título.
+- No Santuário, "Nível 1" passou a "Refúgio nível 1", para não confundir com o nível do personagem.
+- Nas arenas do Limiar o HUD não mostra mais um clima que não é desenhado ali.
+- Novo teste `tests/t16-robustez.js` (9 verificações) e scripts de QA `q1-telas.js`, `q2-campanha.js` e `q3-saves.js`.
+  Registros em `qa82/`. Relatório: `Hospedeiro-8.2-QA.md`.
+
 ## v5.6 — Pontos de talento conquistados
 - Os 16 pontos de talento não vêm mais todos de uma vez. Agora são conquistados: 2 no início (dá para abrir um ramo e
   aprender o primeiro nó), +1 nos níveis 10, 20, 30 e 40, +1 por memória de chefe de região (8), +1 por libertar as 8

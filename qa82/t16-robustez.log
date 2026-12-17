@@ -1,0 +1,10 @@
+OK    código estragado 1 abre todas as telas {"out":[],"h":0,"ends":"object","rank":1,"trips":1,"rival":null,"form":"Entidade do Abismo"}
+OK    código estragado 2 abre todas as telas {"out":[],"h":100,"ends":"object","rank":1,"trips":1,"rival":null,"form":"Guardião das Almas"}
+OK    código estragado 3 abre todas as telas {"out":[],"h":60,"ends":"object","rank":1,"trips":1,"form":"Hospedeiro Consciente"}
+OK    erro numa tela não trava o laço de quadros {"scene":"map","note":true,"n":1}
+OK    erro na fase leva à pausa com a partida intacta 
+OK    Santuário mostra "Refúgio nível" 
+OK    aviso do Reino do Tempo abaixo da faixa do título 219
+OK    arena do Limiar não mostra clima que não desenha 
+OK    sem erros de página (fora os forçados) []
+exit=0

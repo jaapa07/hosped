@@ -1,0 +1,19 @@
+OK   dados e ícones {"gear":104,"av":24,"cons":20,"cry":12,"rel":12}
+OK   presente de consumíveis e cinto ["C01","C06"]
+OK   relíquias retroativas por região liberada {"c":{"C01":3,"C06":2},"belt":["C01","C06"],"rel":["R01","R02","R06"],"eq":["R01"]}
+OK   arma avulsa equipada com traço ["executor",15]
+OK   cristal engastado soma atributo [12,[18,1,"K01"]]
+OK   trocar o engaste devolve o cristal
+OK   loja e cinto [1930,1,["C01","C16"]]
+OK   segundo espaço de relíquia no nível 10
+OK   forjar arma avulsa
+OK   Bateria Viva: começa com 50 de energia
+OK   tecla R usa a poção [31,[57,2]]
+OK   bomba fere inimigos na tela [[45,45,45],[]]
+OK   óleo de lâmina: +25% de dano
+OK   saque de chefe ["cry","cry","cons","cons"]
+OK   coleta de cristais
+OK   botões de cinto no toque
+OK   persistência {"belt":["C01","C10"],"rel":["R02","R06"],"k":true}
+ERRS []
+0

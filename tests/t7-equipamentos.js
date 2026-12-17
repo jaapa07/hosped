@@ -89,11 +89,11 @@ const W8 = (pg, ms) => pg.waitForTimeout(ms);
   const after = await pg.evaluate(() => ({ xp: [save.xp, save.level], pk: __hosp.game.pickups.map(p => p.kind) }));
   ok(after.xp[0] !== xp0[0] || after.xp[1] > xp0[1], 'XP ganho ' + JSON.stringify([xp0, after.xp]));
   console.log('pickups', JSON.stringify(after.pk));
+  const inv0 = await pg.evaluate(() => save.inv.length);
   // forçar drops e coletar
   await pg.evaluate(() => { const g = __hosp.game; dropGear(g.player.x + 20, g.player.y, 'S02'); dropMat(g.player.x - 20, g.player.y, 'M02', 2); });
   await W8(pg, 300);
   await pg.screenshot({ path: out + 'p13-drop.png' });
-  const inv0 = await pg.evaluate(() => save.inv.length);
   await pg.evaluate(() => { const g = __hosp.game; g.pickups.forEach(p => { p.x = g.player.x; p.y = g.player.y; p.z = 0; p.vz = 0; }); });
   await W8(pg, 1500);
   ok(await pg.evaluate(() => save.inv.length) > inv0, 'coleta de equipamento');
