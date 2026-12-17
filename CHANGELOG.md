@@ -8,6 +8,8 @@
   porque a altura original do pacote cobria o rosto de vários corpos.
 - Capa atrás do peito ajustado, com largura por corpo. Arma com escala por corpo, presa à mão no golpe e ao lado do
   peito parada. Anel de volta, pequeno, na mão.
+- Elmo encontra a cabeça no próprio desenho de cada pose (topo e centro dos pixels perto do ponto de encaixe), porque
+  em alguns corpos, como o Tigre, o ponto ficava acima e atrás da cabeça e o elmo flutuava.
 - Provador do Santuário com margem maior em cima para chifres.
 - Os 104 ícones do pacote são idênticos aos do projeto; nenhum foi trocado.
 

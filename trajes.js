@@ -83,14 +83,27 @@ function trajeFrame(img, key, fr, fw, ax, ay, cols, a) {
     for (const r of regions) { g.save(); r(g); g.clip(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = .55; g.drawImage(sh, 0, 0); g.restore(); }
     g.globalCompositeOperation = 'destination-in'; g.drawImage(img, sx, sy, fw, fw, 0, 0, fw, fw); g.globalCompositeOperation = 'source-over';
   }
-  // elmo: deslocamento lateral, avanço em movimento, largura e ajuste vertical por corpo (capacete81 do pacote
-  // Equipamentos-20); a base da peça fica na testa, para não cobrir o rosto
+  // elmo: procura a cabeça no próprio desenho (topo e centro dos pixels perto do ponto de encaixe), porque em alguns
+  // corpos e poses o ponto de encaixe fica acima ou atrás da cabeça real. Largura, deslocamento lateral e avanço em
+  // movimento vêm de capacete81 (pacote Equipamentos-20); a base da peça fica na testa, sem cobrir o rosto.
   const e = O.elmo, eb = e && trajeBoxOf(e.im, e.k);
   if (eb) {
     const moving = key[0] !== 'h' || (fr >= 1 && fr <= 6);
     const [cx, cy, w] = capacete81({ heroId: id, state: moving ? 'run' : 'idle' }, a[0], a[1], k);
-    const W2 = w * k / B * .86, H2 = Math.min(W2 * eb[3] / eb[2], rH * 2.1);
-    g.drawImage(e.im, eb[0], eb[1], eb[2], eb[3], X(cx) - W2 / 2, hy + rH * .7 + (cy - a[1]) / B - H2, W2, H2);
+    let top = hy, mid = X(cx);
+    try {
+      const al = gs.getImageData(0, 0, fw, fw).data, x0 = Math.max(0, Math.round(mid - rH * 1.7)), x1 = Math.min(fw - 1, Math.round(mid + rH * 1.7));
+      const y0 = Math.max(0, Math.round(hy - rH * 1.2)), y1 = Math.min(fw - 1, Math.round(hy + rH * 1.6));
+      let found = -1;
+      for (let y = y0; y <= y1 && found < 0; y++) { let n = 0; for (let x = x0; x <= x1; x++) if (al[(y * fw + x) * 4 + 3] > 120) n++; if (n >= 3) found = y; }
+      if (found >= 0) {
+        let sx2 = 0, n = 0;
+        for (let y = found; y < Math.min(fw, found + rH * 1.5); y++) for (let x = x0; x <= x1; x++) if (al[(y * fw + x) * 4 + 3] > 120) { sx2 += x; n++; }
+        top = found; if (n) mid = sx2 / n;
+      }
+    } catch (err) { /* sem leitura de pixels: usa o ponto de encaixe */ }
+    const W2 = w * k / B * .92, H2 = Math.min(W2 * eb[3] / eb[2], rH * 2.1);
+    g.drawImage(e.im, eb[0], eb[1], eb[2], eb[3], mid - W2 / 2, top + rH * .95 + (cy - a[1]) / B * .5 - H2, W2, H2);
   }
   trajeCache.set(ck, c);
   if (trajeCache.size > TRAJE_MAX) trajeCache.delete(trajeCache.keys().next().value);
