@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## v9.9.4 — MVP: primeira sessão mais curta e justa
+- Avaliação completa em MVP.md (robôs sem invencibilidade e carregamento em 4G simulado).
+- Primeira ilha: ao perder o corpo, espírito protegido por 2 s e "corpo à deriva" se não houver corpo caído (até 2x).
+  Robô simples: 1/8 → 10/10 vitórias; robô atento: 4/8 → 9/10. Outras ilhas sem mudança.
+- Carregamento: ~4,6 MB (Supremos, Limiar, talentos, chefes das outras ilhas) vão para depois do título.
+  Título em 4G bom: 16,3 s → 12,6 s. Proteção contra imagem ainda não carregada.
+- Primeiro acesso: tutorial em destaque no título; mapa do jogador novo com 6 botões (o resto aparece depois da primeira partida).
+- Novos scripts: tests/mvp-robo.js e tests/mvp-carga.js.
+
 ## v9.9.3 — HUD sem sobreposições, clima no jogo, botões e controle personalizáveis
 - HUD: nome do corpo não encosta mais em "Feras · Médio" (a largura era medida com a fonte errada); nomes longos encolhem.
 - Nêmesis: a placa sobe acima da barra de vida e o rótulo "ELITE" não aparece mais por baixo dela.

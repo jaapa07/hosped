@@ -10,6 +10,8 @@ var practiceSave8=null;let storageWarning81=false;let frameErr82=0,errNote82=0;
 const W = 896, H = 504;
 const cv = document.getElementById('game');
 const ctx = cv.getContext('2d');
+// rede de segurança (v9.9.4): imagem que ainda não chegou é só pulada, em vez de derrubar o quadro
+ctx.drawImage = function (img, ...r) { if (!img || (img instanceof HTMLImageElement && !img.complete)) return; return CanvasRenderingContext2D.prototype.drawImage.call(this, img, ...r); };
 ctx.imageSmoothingEnabled = false;
 
 const FRAME = 192, ANCHOR_X = 96, ANCHOR_Y = 187;
@@ -1140,8 +1142,7 @@ let loaded = 0, toLoad = 0, loadError = null;
 async function loadAll() {
   const jobs = [];
   const add = (src, cb) => { toLoad++; jobs.push(loadImg(src).then(im => { cb(im); loaded++; })); };
-  for(let i=1;i<=24;i++)add('assets/supremos/'+pad2(i)+'.png',im=>SUP87[i]=im);
-  IMG.rift8=[];for(let i=0;i<8;i++)add('assets/limiar/'+i+'.webp',im=>IMG.rift8[i]=im)
+  IMG.rift8=[];
   HEROES.forEach(h => {
     const n = String(h.id).padStart(2, '0');
     add(`assets/herois/${n}.webp`, im => IMG.hero[h.id] = im);
@@ -1157,8 +1158,7 @@ async function loadAll() {
   HEROES.forEach(h => add(`assets/almas/retratos/${pad2(h.id)}.webp`, im => IMG.ret[h.id] = im));
   ['espirito', 'selo', 'missoes', 'vinculos'].forEach(k => add(`assets/almas/sinais/${k}.webp`, im => IMG.sig[k] = im));
   Object.keys(CREATURES).forEach(k => add(`assets/inimigos/${k}.webp`, im => IMG.crt[k] = im));
-  BOSSES.forEach(b => add(`assets/chefes/${b.id}.webp`, im => IMG.boss[b.id] = im));
-  TALENTS.forEach(t => add(`assets/talentos/${t.id}.webp`, im => IMG.tal[t.id] = im));
+  BOSSES.filter(b => b.r === 6).forEach(b => add(`assets/chefes/${b.id}.webp`, im => IMG.boss[b.id] = im)); // chefe do Porto (primeira ilha)
   await Promise.all(jobs);
 }
 // segunda leva (especiais e dissolução), carregada em segundo plano depois do título
@@ -1166,6 +1166,11 @@ let extraLoaded = false;
 function loadExtra() {
   const jobs = [];
   const add = (src, cb) => jobs.push(loadImg(src).then(cb).catch(() => {}));
+  // MVP (v9.9.4): o que não aparece na primeira sessão vem depois do título, antes do resto (≈4,6 MB a menos na espera)
+  for (let i = 1; i <= 24; i++) add('assets/supremos/' + pad2(i) + '.png', im => SUP87[i] = im);
+  for (let i = 0; i < 8; i++) add('assets/limiar/' + i + '.webp', im => IMG.rift8[i] = im);
+  BOSSES.filter(b => b.r !== 6).forEach(b => add(`assets/chefes/${b.id}.webp`, im => IMG.boss[b.id] = im));
+  TALENTS.forEach(t => add(`assets/talentos/${t.id}.webp`, im => IMG.tal[t.id] = im));
   HEROES.forEach(h => {
     const n = pad2(h.id);
     add(`assets/especiais/movimentos/${n}.webp`, im => IMG.mov[h.id] = im);
@@ -2205,6 +2210,28 @@ function dropItem(x, y, kind) {
   const sprite = kind === 'moeda' ? 'moeda' : kind === 'pocao' ? 'pocao_vermelha' : game.region.food;
   game.pickups.push({ x, y: clamp(y, game.region.band[0], game.region.band[1]), t: 0, kind, sprite, vz: 160, z: 10, foe: kind === 'moeda' });
 }
+// MVP (v9.9.4): na primeira ilha, perder o corpo não encerra a partida na hora. O espírito fica 2 s protegido e,
+// se não houver corpo caído por perto, um "corpo à deriva" cai ao lado (até 2 vezes por partida). Nas outras ilhas nada muda.
+function reserve99(g) {
+  if (!g.tutorial || g.aula || !g.spirit) return;
+  g.spirit.invul = 2;
+  const has = g.enemies.some(e => e.state === 'ko' && !e.minion && e.koTime > 2 && Math.abs(e.x - g.spirit.x) < W * 0.7);
+  if (has || (g.reserve99 || 0) >= 2) return;
+  g.reserve99 = (g.reserve99 || 0) + 1;
+  g.queued.push({ t: 0.7, fn: () => {
+    if (!g.spirit || g.over) return;
+    const ids = save.known.filter(id => id !== g.lastBody), id = ids.length ? ids[Math.floor(Math.random() * ids.length)] : (g.lastBody || 13);
+    const foe = g.enemies.find(e => e.alive && (e.boss || e.chefe)) || g.enemies.find(e => e.alive);
+    const side = foe ? -Math.sign(foe.x - g.spirit.x || 1) : 1;
+    const x = clamp(g.spirit.x + side * 140, g.camX + 60, g.camX + W - 60), y = clamp(g.spirit.y, g.region.band[0], g.region.band[1]);
+    const e = new Fighter(id, x, y, { facing: -side });
+    e.hp = 0; e.state = 'ko'; e.koTime = 9; e.z = 0; e.vz = 0; e.reserve99 = true; e.vacated8 = true;
+    g.enemies.push(e);
+    burst(x, y, 40, '#b9a7ff', 26, 220, 3, 0.7); SFX.spirit && SFX.spirit();
+    popup(x, y - 120, 'CORPO À DERIVA', '#d8ccff', 15);
+    showTip('Um corpo caiu perto de você. Encoste nele e POSSUA!', 4, true);
+  } });
+}
 function loseBody(decayed) {
   rumble(260, 1);
   const g = game, p = g.player;
@@ -2214,6 +2241,7 @@ function loseBody(decayed) {
   g.lastBody = p.heroId; g.shield = null;
   if (g.enemies.some(e => e.chefe && e.alive)) g.bossFalls++;
   g.spirit = { x: p.x, y: p.y, z: 40, t: 8, max: 8, invul: 0.6 };
+  reserve99(g);
   showBanner(decayed ? 'SEU CORPO APODRECEU' : 'CORPO DESTRUÍDO', 1.8);
   showTip('Você é só espírito! Encoste num corpo caído e POSSUA antes que o tempo acabe.', 5, true);
   SFX.spirit();
@@ -4102,9 +4130,11 @@ function drawTitle(dt) {
   button('Espaços', 392, 282, 100, 44, () => { slotsBack = 'title'; scene = 'slots'; }, { style: 'flat', size: 15 });
   if (save.lastWin) button('Última vitória', 30, H - 58, 130, 36, () => { resultData = Object.assign({}, save.lastWin, { region: save.lastWin.report?.mode?.startsWith('limiar')?{...regionByI(save.lastWin.ri),nome:save.lastWin.report.name}:regionByI(save.lastWin.ri), win: true, replay: true }); scene = 'result'; sceneT = 0; resultView = 'rotas'; }, { style: 'flat', size: 14 });
   button('Ajustes', W - 130, H - 58, 100, 36, () => { settingsBack = 'title'; scene = 'settings'; }, { style: 'flat', size: 14 });
-  button(reg98().aula?'Repetir tutorial':'Aprender a jogar',54,341,220,42,iniciar95,{style:'ghost',size:15,arrow:false});
+  const tutNovo = !reg98().aula && novato99();
+  if (tutNovo) { ctx.globalAlpha = 0.35 + 0.25 * Math.sin(t * 4); roundRect(50, 337, 228, 50, 12, null, '#ffd25d'); ctx.globalAlpha = 1; }
+  button(reg98().aula?'Repetir tutorial':tutNovo?'Aprender a jogar · 1 min':'Aprender a jogar',54,341,220,42,iniciar95,{style:tutNovo?'primary':'ghost',size:15,arrow:false});
   button('Conquistas',284,341,208,42,abrir98,{style:'ghost',size:15,arrow:false});
-  text('v9.9.3', W - 12, H - 10, { size: 10, align: 'right', color: '#8a80a8', weight: 600, shadow: false });
+  text('v9.9.4', W - 12, H - 10, { size: 10, align: 'right', color: '#8a80a8', weight: 600, shadow: false });
   if (pressed.confirm) goMap();
 }
 
@@ -4148,6 +4178,8 @@ function drawSettings(dt) {
   backButton(settingsBack, () => goBack(settingsBack));
 }
 
+// MVP (v9.9.4): jogador novo (ainda não trocou de corpo nem libertou ilha) vê menos opções no mapa; o resto aparece depois da primeira partida
+const novato99 = () => !save.cleared.length && !save.abyss?.ng && !(save.memorias || []).length && !(save.former || []).length;
 let resetArm = 0;
 function drawMap() {
   const t = performance.now() / 1000;
@@ -4203,15 +4235,19 @@ function drawMap() {
 
   const pend = HEROES.filter(h => ['disponivel', 'retorno'].includes(mState(h.id))).length;
   button(pend ? `Diário (${pend})` : 'Diário', 402, 12, 113, 28, () => openDiary('map'), { style: 'ghost', size: 12 });
-  button('Ressonâncias', 521, 12, 113, 28, () => { scene = 'book'; }, { style: 'ghost', size: 12 });
+  const nov = novato99();
+  if (!nov) button('Ressonâncias', 521, 12, 113, 28, () => { scene = 'book'; }, { style: 'ghost', size: 12 });
   const nNew = save.inv.filter(x => x.n).length;
   button(nNew ? `Inventário (${nNew} novos)` : 'Inventário', W - 332, 46, 160, 28, () => openInventory('map'), { style: 'ghost', size: 12 });
-  button(talentFree() ? `Talentos (${talentFree()} pts)` : 'Talentos', W - 166, 46, 150, 28, () => openTalents('map'), { style: talentFree() > 0 ? 'primary' : 'ghost', size: 12 });
+  if (!nov) button(talentFree() ? `Talentos (${talentFree()} pts)` : 'Talentos', W - 166, 46, 150, 28, () => openTalents('map'), { style: talentFree() > 0 ? 'primary' : 'ghost', size: 12 });
   button('Ajustes', 640, 12, 120, 28, () => { settingsBack = 'map'; scene = 'settings'; }, { style: 'ghost', size: 12 });
   if (backButton('title', () => goBack('title'))) return;
-  button('Santuário',283,12,113,28,()=>open8(),{style:'ghost',size:13});
+  if (nov) text('Jogue o Porto dos Corsários para abrir Santuário, Talentos, Fenda e mais.', 18, 96, { size: 12, color: '#ffd25d', weight: 700 });
   button('Conquistas',412,52,118,30,abrir98,{style:'ghost',size:13,arrow:false});
-  button('Fenda das almas',254,52,153,30,()=>open7(),{style:'primary',size:13});
+  if (!nov) {
+    button('Santuário',283,12,113,28,()=>open8(),{style:'ghost',size:13});
+    button('Fenda das almas',254,52,153,30,()=>open7(),{style:'primary',size:13});
+  }
   if (pressed.confirm && unl) { scene = 'select'; sceneT = 0; }
 }
 
@@ -5254,7 +5290,7 @@ function begin8(g){
  if(!m.startsWith('limiar'))return
  const i=g.realm8=Number(m.slice(6))
  g.region={...g.region,nome:world8[i][0],band:[362,449]}
- g.player.y=402;g.back8=IMG.rift8[i];g.flip8=flipped(g.back8);g.decor=[];g.guard.x=g.guard.chestX=4000
+ g.player.y=402;g.back8=IMG.rift8[i]||IMG.stage[g.region.i];g.flip8=flipped(g.back8);g.decor=[];g.guard.x=g.guard.chestX=4000
  z.waves=[[null,'E'+pad2(3*i+1)],['E'+pad2(3*i+2),null],['elite','E'+pad2(3*i+3)]]
  if(i===1)g.bridges8=[255,600]
  if(i===3)z.waves.push([null,'elite'],['chefe'])
