@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v9.9.5 — Curva de dificuldade por ilha
+- Cada ilha tem sua própria força de inimigos (`DIFF99`), subindo na ordem da campanha. Antes ilhas do mesmo perigo
+  destoavam (Distrito mais fácil que o Porto; degrau brusco no Reino Congelado). Detalhes e medições em MVP.md, seção 7.
+- Novo teste: tests/mvp-campanha.js (campanha inteira com progresso) e tests/mvp-campanha-soma.js.
+
 ## v9.9.4 — MVP: primeira sessão mais curta e justa
 - Avaliação completa em MVP.md (robôs sem invencibilidade e carregamento em 4G simulado).
 - Primeira ilha: ao perder o corpo, espírito protegido por 2 s e "corpo à deriva" se não houver corpo caído (até 2x).

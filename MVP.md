@@ -71,3 +71,32 @@ Com o projeto servido na porta 8765:
 - `node tests/mvp-robo.js simples 10` e `node tests/mvp-robo.js atento 10` (primeira ilha, sem invencibilidade)
 - `node tests/mvp-robo.js atento 5 2` (outra ilha, para comparar a curva)
 - `node tests/mvp-carga.js` (tempo até o título em 4G simulado)
+
+## 7. Curva de dificuldade das ilhas (v9.9.5)
+
+Medida com `tests/mvp-campanha.js`: o robô atento joga a campanha inteira na ordem do jogo, levando nível, talentos
+(aprende os livres) e a melhor peça de cada encaixe de uma ilha para a outra, com até 3 tentativas por ilha.
+Antes: 4 campanhas. Depois: 12 campanhas.
+
+| Ilha (ordem) | Perigo | Tentativas antes | Tentativas agora | Vida final antes | Vida final agora |
+|---|---|---|---|---|---|
+| Porto dos Corsários | 0 | 1,00 | 1,00 | 56% | 61% |
+| Distrito Industrial | 1 | 1,00 | 1,25 | 90% | 65% |
+| Cidade Neon | 1 | 1,00 | 1,42 | 66% | 65% |
+| Santuário Escarlate | 2 | 1,00 | 1,25 | 28% | 73% |
+| Estação Orbital | 2 | 2,00 | 1,25 | 60% | 45% |
+| Reino Congelado | 3 | 2,50 | 1,64 | 17% | 48% |
+| Laboratório Abandonado | 3 | 2,00 | 1,80 | 42% | 41% |
+| Castelo da Lua Sangrenta | 4 | 2,00 | 2,14 | 100% (1 vitória) | 25% |
+
+- **Problema:** a força dos inimigos vinha só do perigo (0–4). Ilhas com o mesmo perigo ficavam muito diferentes: o
+  Distrito era mais fácil que o Porto e o Reino Congelado era um degrau brusco.
+- **Ajuste:** cada ilha ganhou um valor próprio em `DIFF99` (topo de `startStage`, game.js):
+  Porto 0 · Distrito 1,6 · Cidade 1,8 · Santuário 2,4 · Estação 2,5 · Reino 2,65 · Laboratório 2,9 · Castelo 3,4.
+  Vida dos inimigos = +15% por ponto, dano = +12% por ponto (mesma fórmula de antes). Estrelas de perigo no mapa e
+  regras de liberação não mudaram.
+- Para deixar uma ilha mais fácil ou mais difícil, mude só o número dela em `DIFF99` (0,2 já faz diferença).
+- Robô não é gente: a ordem de dificuldade é confiável, a dificuldade absoluta precisa ser confirmada com jogadores.
+  Com 3 tentativas por ilha, o robô completou a campanha em 5 de 12 vezes; pessoas costumam tentar mais vezes e
+  aprender os padrões dos chefes.
+- Para repetir: `node tests/mvp-campanha.js atento 3 > c1.log` (rode 4 em paralelo) e `node tests/mvp-campanha-soma.js c*.log`.

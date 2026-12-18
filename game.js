@@ -1763,11 +1763,15 @@ let sceneT = 0;
 const ZW = 960;
 const ZONE_GAP = 640;
 
+// Curva de dificuldade (v9.9.5): força dos inimigos por ilha, subindo na ordem da campanha.
+// Antes usava só o "perigo" (0–4), e ilhas do mesmo perigo ficavam fáceis ou difíceis demais (ver MVP.md).
+// O perigo (★) do mapa e as regras de liberação continuam usando region.tier.
+const DIFF99 = { 6: 0, 0: 1.6, 1: 1.8, 2: 2.4, 4: 2.5, 3: 2.65, 5: 2.9, 7: 3.4 };
 function startStage(regionI, heroId, mode="campanha") {
   if(mode==='prova'&&!apto94(heroId))return;
   if(mode==='treino'){practiceSave8=save;save=structuredClone(save);gearCache=null}
   const region = regionByI(regionI);
-  const tierMul = 1 + 0.15 * region.tier;
+  const dif = DIFF99[region.i] ?? region.tier, tierMul = 1 + 0.15 * dif;
   const zones = [0, 1, 2].map(i => ({ x: 260 + i * (ZW + ZONE_GAP), started: false, cleared: false, waves: [], queue: [] }));
   // ondas do pacote 10 (inimigos da região) misturadas com corpos possuíveis (null) e lacaios
   const ond = ENCOUNTERS[region.i], more = region.tier >= 3 ? ['minion'] : [];
@@ -1778,7 +1782,7 @@ function startStage(regionI, heroId, mode="campanha") {
   const length = zones[2].x + ZW + 40;
   const gx = zones[0].x + ZW + ZONE_GAP * 0.5;
   game = {
-    region, tierMul, dmgMul: 1 + 0.12 * region.tier,
+    region, tierMul, dmgMul: 1 + 0.12 * dif,
     zones, zoneIdx: 0, locked: false, length,
     camX: 0, shake: 0, hitstop: 0, t: 0,
     enemies: [], corpses: [], projectiles: [], pickups: [], ghosts: [], queued: [],
@@ -4134,7 +4138,7 @@ function drawTitle(dt) {
   if (tutNovo) { ctx.globalAlpha = 0.35 + 0.25 * Math.sin(t * 4); roundRect(50, 337, 228, 50, 12, null, '#ffd25d'); ctx.globalAlpha = 1; }
   button(reg98().aula?'Repetir tutorial':tutNovo?'Aprender a jogar · 1 min':'Aprender a jogar',54,341,220,42,iniciar95,{style:tutNovo?'primary':'ghost',size:15,arrow:false});
   button('Conquistas',284,341,208,42,abrir98,{style:'ghost',size:15,arrow:false});
-  text('v9.9.4', W - 12, H - 10, { size: 10, align: 'right', color: '#8a80a8', weight: 600, shadow: false });
+  text('v9.9.5', W - 12, H - 10, { size: 10, align: 'right', color: '#8a80a8', weight: 600, shadow: false });
   if (pressed.confirm) goMap();
 }
 
